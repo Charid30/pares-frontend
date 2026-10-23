@@ -23,6 +23,14 @@ export interface UserDirectionInfo {
   accronyme: string;
 }
 
+/** État du profil DRH de l'agent connecté (signataire des conventions et attestations). */
+export interface EtatDrh {
+  estTitulaire: boolean;
+  interim: { id: number; dateDebut: string; dateFin: string } | null;
+  estSignataireActif: boolean;
+  etapesRequises: ('SIGNATURE' | 'CACHET')[];
+}
+
 export interface User {
   idusers: number;
   username: string;
@@ -41,6 +49,7 @@ export interface User {
   directions?: UserDirectionInfo[]; // direction(s) de l'agent connecté (via son service)
   lectureGlobaleModules?: string[]; // modules pour lesquels un rôle lectureGlobale donne CONSULTER
   globalActionPermissions?: UserPermission[]; // permissions d'action uniquement via rôle lectureGlobale
+  drh?: EtatDrh | null; // profil DRH (titulaire ou intérimaire en cours), null sinon
 }
 
 export interface LoginResponse {
@@ -151,6 +160,7 @@ export class AuthService {
               directions: response.data.directions ?? current.directions,
               lectureGlobaleModules: response.data.lectureGlobaleModules ?? current.lectureGlobaleModules,
               globalActionPermissions: response.data.globalActionPermissions ?? current.globalActionPermissions,
+              drh: response.data.drh ?? null,
             };
             localStorage.setItem('user', JSON.stringify(updated));
             this.currentUserSubject.next(updated);
@@ -214,6 +224,15 @@ export class AuthService {
    */
   getToken(): string | null {
     return this.tokenInMemory;
+  }
+
+  /** Met à jour l'état DRH de la session (après le dépôt de la signature ou du cachet). */
+  setEtatDrh(drh: EtatDrh | null): void {
+    const current = this.currentUserSubject.value;
+    if (!current) return;
+    const updated: User = { ...current, drh };
+    localStorage.setItem('user', JSON.stringify(updated));
+    this.currentUserSubject.next(updated);
   }
 
   getCurrentUser(): User | null {

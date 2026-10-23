@@ -1,0 +1,73 @@
+<div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+    <div>
+      <h3 class="text-sm font-bold text-gray-900">Intérim</h3>
+      <p class="text-xs text-gray-500">Pendant un intérim, seul l'intérimaire signe, avec sa signature et le cachet de la DRH.</p>
+    </div>
+    @if (!formulaireOuvert && vue.titulaire) {
+      <button type="button" (click)="formulaireOuvert = true; erreur = ''"
+        class="text-xs py-2 px-3 rounded-lg bg-[#c0392b] hover:bg-[#96281b] text-white font-semibold">Nommer un intérimaire</button>
+    }
+  </div>
+
+  @if (formulaireOuvert) {
+    <div class="px-5 py-4 border-b border-gray-100 bg-gray-50/60 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <label class="block text-xs font-semibold text-gray-700 sm:col-span-3">
+        Agent intérimaire
+        <select [(ngModel)]="agentId" class="mt-1 w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm">
+          <option [ngValue]="null" disabled>Choisir un agent</option>
+          @for (a of agents; track a.idagents) {
+            <option [ngValue]="a.idagents">{{ a.nom }} {{ a.prenom }} — {{ a.matricule }}{{ a.direction ? ' (' + a.direction + ')' : '' }}</option>
+          }
+        </select>
+      </label>
+      <label class="block text-xs font-semibold text-gray-700">
+        Du
+        <input type="date" [(ngModel)]="dateDebut" [min]="aujourdhui" class="mt-1 w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm">
+      </label>
+      <label class="block text-xs font-semibold text-gray-700">
+        Au (inclus)
+        <input type="date" [(ngModel)]="dateFin" [min]="dateDebut || aujourdhui" class="mt-1 w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm">
+      </label>
+      <div class="flex items-end justify-end gap-2">
+        <button type="button" (click)="formulaireOuvert = false"
+          class="text-xs py-2 px-3 rounded-lg border border-gray-200 text-gray-600 hover:bg-white">Annuler</button>
+        <button type="button" (click)="nommer()" [disabled]="envoi"
+          class="text-xs py-2 px-3 rounded-lg bg-[#c0392b] hover:bg-[#96281b] text-white font-semibold disabled:opacity-50">
+          {{ envoi ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (erreur) {
+    <p class="mx-5 mt-3 text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{{ erreur }}</p>
+  }
+
+  @if (vue.interims.length) {
+    <ul class="divide-y divide-gray-100">
+      @for (i of vue.interims; track i.id) {
+        <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+          <div>
+            <p class="text-sm font-semibold text-gray-900">{{ i.agent?.prenom }} {{ i.agent?.nom }}
+              <span class="ml-1 text-[11px] font-semibold px-2 py-0.5 rounded-full {{ statuts[i.statut].classe }}">{{ statuts[i.statut].libelle }}</span>
+            </p>
+            <p class="text-xs text-gray-500">
+              Du {{ formatDate(i.dateDebut) }} au {{ formatDate(i.dateFin) }} · nommé par {{ i.nommePar }}
+              @if (i.statut === 'EN_COURS' || i.statut === 'A_VENIR') {
+                · signature {{ i.signatureDeposee ? 'déposée' : 'pas encore déposée' }}
+              }
+              @if (i.arreteLe) { · arrêté le {{ formatDate(i.arreteLe) }} par {{ i.arretePar }} }
+            </p>
+          </div>
+          @if (i.statut === 'EN_COURS' || i.statut === 'A_VENIR') {
+            <button type="button" (click)="arreter(i)"
+              class="text-xs py-2 px-3 rounded-lg border border-gray-200 text-gray-700 hover:border-[#c0392b] hover:text-[#c0392b]">Arrêter</button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="px-5 py-6 text-xs text-gray-400 text-center">Aucun intérim enregistré.</p>
+  }
+</div>
