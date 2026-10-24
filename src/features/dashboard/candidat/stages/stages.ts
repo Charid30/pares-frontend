@@ -2,7 +2,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, ChangeDetectorRef, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
@@ -98,6 +98,8 @@ const STATUTS_BLOQUANTS = ['EN_ATTENTE', 'EN_COURS_DE_TRAITEMENT', 'ACCEPTE', 'P
 })
 export class Stages implements OnInit {
   private readonly confirmService = inject(ConfirmService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
 
   readonly stepsCreate = [1, 2, 3, 4, 5];
@@ -573,6 +575,12 @@ export class Stages implements OnInit {
           this.mesDemandesStage = response.data;
         }
         this.isLoading = false;
+        // Bouton « Nouvelle demande de stage » du tableau de bord : /dashboard/candidat/stages?nouvelle=1.
+        // Ouvert AVANT detectChanges, pour que la fenêtre parte dans le même cycle d'affichage (sinon NG0100).
+        if (this.route.snapshot.queryParamMap.get('nouvelle') === '1') {
+          this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+          this.ouvrirModal();
+        }
         this.cdr.detectChanges();
       },
       error: (error) => {
