@@ -26,16 +26,6 @@
     </div>
   }
 
-  @if (messageSucces) {
-    <div class="flex flex-wrap items-center justify-between gap-2 p-4 bg-green-50 border border-green-100 rounded-xl">
-      <p class="text-xs text-green-700">{{ messageSucces }}</p>
-      @if (!etapesRequises.length) {
-        <button type="button" (click)="allerAuTableauDeBord()"
-          class="text-xs py-2 px-3 rounded-lg bg-[#c0392b] hover:bg-[#96281b] text-white font-semibold">Aller au tableau de bord</button>
-      }
-    </div>
-  }
-
   <!-- Signature et cachet -->
   <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
     @for (t of typesImage; track t) {
@@ -61,7 +51,7 @@
             }
           </div>
           @if (t === 'signature' || peutDeposerCachet) {
-            <button type="button" (click)="enDepot = t; messageSucces = ''"
+            <button type="button" (click)="enDepot = t"
               [class]="aDepose(t) ? 'mt-3 w-full text-xs py-2 px-3 rounded-lg font-semibold border border-gray-200 text-gray-700 hover:border-[#c0392b] hover:text-[#c0392b]' : 'mt-3 w-full text-xs py-2 px-3 rounded-lg font-semibold bg-[#c0392b] hover:bg-[#96281b] text-white'">
               {{ aDepose(t) ? 'Remplacer' : 'Déposer' }}
             </button>

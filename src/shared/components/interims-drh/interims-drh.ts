@@ -1,9 +1,11 @@
 // interims-drh.ts — Intérims du profil DRH : liste, nomination sur une période, arrêt.
 // Utilisé par le DRH titulaire (espace agent) et par l'admin (même écran, routes /admin).
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AgentDrh, DrhService, InterimDrh, VueDrh } from '../../../core/services/drh.service';
+import { ConfirmService } from '../../../core/services/confirm.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-interims-drh',
@@ -12,6 +14,7 @@ import { AgentDrh, DrhService, InterimDrh, VueDrh } from '../../../core/services
   templateUrl: './interims-drh.html',
 })
 export class InterimsDrh implements OnInit {
+  private readonly toastService = inject(ToastService);
   @Input({ required: true }) vue!: VueDrh;
   @Input() admin = false;
   @Output() vueChange = new EventEmitter<VueDrh>();
@@ -21,7 +24,6 @@ export class InterimsDrh implements OnInit {
   agentId: number | null = null;
   dateDebut = '';
   dateFin = '';
-  erreur = '';
   envoi = false;
 
   readonly aujourdhui = new Date().toISOString().slice(0, 10);
@@ -31,6 +33,12 @@ export class InterimsDrh implements OnInit {
     TERMINE:  { libelle: 'Terminé', classe: 'bg-gray-100 text-gray-600' },
     ARRETE:   { libelle: 'Arrêté', classe: 'bg-gray-100 text-gray-600' },
   };
+
+  private readonly confirmService = inject(ConfirmService);
+
+  private demanderConfirmation(titre: string, message: string, confirmer: string, onConfirm: () => void, danger = false): void {
+    this.confirmService.demander({ titre, message: message.replace(/<[^>]+>/g, ''), confirmer, danger }).then(ok => { if (ok) onConfirm(); });
+  }
 
   constructor(private drhService: DrhService, private cdr: ChangeDetectorRef) {}
 
@@ -43,10 +51,10 @@ export class InterimsDrh implements OnInit {
     });
   }
 
-  nommer(): void {
-    if (!this.agentId || !this.dateDebut || !this.dateFin) { this.erreur = 'Choisissez l\'agent et la période'; return; }
+  async nommer(): Promise<void> {
+    if (!this.agentId || !this.dateDebut || !this.dateFin) { this.toastService.erreur('Choisissez l\'agent et la période'); return; }
+    if (!(await this.confirmService.demander({ titre: 'Nommer l\'intérimaire', message: 'Pendant la période choisie, seul l\'intérimaire signera les conventions et attestations.', confirmer: 'Nommer' }))) return;
     this.envoi = true;
-    this.erreur = '';
     this.drhService.nommerInterim({ agentId: Number(this.agentId), dateDebut: this.dateDebut, dateFin: this.dateFin }, this.admin).subscribe({
       next: (res) => {
         this.envoi = false;
@@ -55,16 +63,17 @@ export class InterimsDrh implements OnInit {
         this.vueChange.emit(res.data);
         this.cdr.detectChanges();
       },
-      error: (err) => { this.envoi = false; this.erreur = err.error?.message || 'Échec'; this.cdr.detectChanges(); },
+      error: (err) => { this.envoi = false; this.toastService.erreur(err.error?.message || 'Échec'); this.cdr.detectChanges(); },
     });
   }
 
   arreter(interim: InterimDrh): void {
     const nom = interim.agent ? `${interim.agent.prenom} ${interim.agent.nom}` : 'cet agent';
-    if (!confirm(`Arrêter l'intérim de ${nom} ? Le DRH titulaire redevient signataire.`)) return;
-    this.drhService.arreterInterim(interim.id, this.admin).subscribe({
-      next: (res) => { this.vueChange.emit(res.data); this.cdr.detectChanges(); },
-      error: (err) => { this.erreur = err.error?.message || 'Échec'; this.cdr.detectChanges(); },
+    this.demanderConfirmation('Arrêter l\'intérim', `Arrêter l'intérim de <strong>${nom}</strong> ? Le DRH titulaire redevient signataire.`, 'Arrêter', () => {
+      this.drhService.arreterInterim(interim.id, this.admin).subscribe({
+        next: (res) => { this.vueChange.emit(res.data); this.cdr.detectChanges(); },
+        error: (err) => { this.toastService.erreur(err.error?.message || 'Échec'); this.cdr.detectChanges(); },
+      });
     });
   }
 

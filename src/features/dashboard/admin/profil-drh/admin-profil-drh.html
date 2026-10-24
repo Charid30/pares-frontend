@@ -8,9 +8,6 @@
   @if (erreur) {
     <p class="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{{ erreur }}</p>
   }
-  @if (succes) {
-    <p class="text-xs text-green-700 bg-green-50 border border-green-100 rounded-lg px-3 py-2">{{ succes }}</p>
-  }
 
   @if (vue) {
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
@@ -27,7 +24,7 @@
         </div>
         @if (!modeNomination) {
           <div class="flex gap-2">
-            <button type="button" (click)="modeNomination = true; erreur = ''; succes = ''"
+            <button type="button" (click)="modeNomination = true; erreur = ''"
               class="text-xs py-2 px-3 rounded-lg bg-[#c0392b] hover:bg-[#96281b] text-white font-semibold">
               {{ vue.titulaire ? 'Changer de DRH' : 'Nommer le DRH' }}
             </button>

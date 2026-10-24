@@ -8,6 +8,8 @@ import { AuthService } from '../../../../../core/services/auth.service';
 import { SearchService } from '../../../../../core/services/search.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs/operators';
+import { ToastService } from '../../../../../core/services/toast.service';
+import { ConfirmService } from '../../../../../core/services/confirm.service';
 
 interface Candidat {
   idcandidats: number;
@@ -51,6 +53,8 @@ interface Rapport {
   templateUrl: './agent-rapports.html',
 })
 export class AgentRapports implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
+  private readonly toastService = inject(ToastService);
 
   // Recherche : barre « Rechercher… » du header de l'espace agent (comme l'admin)
   private readonly rechercheHeader = (() => {
@@ -69,7 +73,6 @@ export class AgentRapports implements OnInit {
   isLoading = false;
   filtreStatut = '';
   search = '';
-  successMessage = '';
   erreur = '';
 
   // Modal détail
@@ -162,7 +165,6 @@ export class AgentRapports implements OnInit {
     this.selected = r;
     this.showModal = true;
     this.erreur = '';
-    this.successMessage = '';
   }
 
   fermerModal(): void { this.showModal = false; this.selected = null; }
@@ -182,11 +184,12 @@ export class AgentRapports implements OnInit {
     this.attestationFile = input.files?.[0] ?? null;
   }
 
-  confirmerDecision(): void {
+  async confirmerDecision(): Promise<void> {
     if (!this.selected || !this.decisionType) return;
     if (!this.commentaire.trim()) return;
     if (this.decisionType === 'REFUSE' && !this.motifRefus.trim()) return;
     if (this.decisionType === 'VALIDE' && this.peutCreerAttestation && !this.attestationFile) return;
+    if (!(await this.confirmService.demander({ titre: this.decisionType === 'VALIDE' ? 'Valider le rapport' : 'Rejeter le rapport', message: this.decisionType === 'VALIDE' ? 'Le rapport sera validé et le candidat notifié.' : 'Le rapport sera rejeté et le candidat notifié.', confirmer: this.decisionType === 'VALIDE' ? 'Valider' : 'Rejeter', danger: this.decisionType !== 'VALIDE' }))) return;
     this.soumission = true;
 
     const body: Record<string, unknown> = {
@@ -204,24 +207,22 @@ export class AgentRapports implements OnInit {
             this.soumission = false;
             this.showDecisionModal = false;
             this.showModal = false;
-            this.successMessage = 'Rapport validé et attestation uploadée avec succès.';
+            this.toastService.succes('Rapport validé et attestation uploadée avec succès.');
             this.charger();
-            setTimeout(() => { this.successMessage = ''; this.cdr.detectChanges(); }, 4000);
           });
         } else {
           this.soumission = false;
           this.showDecisionModal = false;
           this.showModal = false;
-          this.successMessage = this.decisionType === 'VALIDE'
+          this.toastService.succes(this.decisionType === 'VALIDE'
             ? 'Rapport validé avec succès.'
-            : 'Rapport rejeté.';
+            : 'Rapport rejeté.');
           this.charger();
-          setTimeout(() => { this.successMessage = ''; this.cdr.detectChanges(); }, 4000);
         }
       },
       error: (err) => {
         this.soumission = false;
-        this.erreur = err.error?.message || 'Une erreur est survenue.';
+        this.toastService.erreur(err.error?.message || 'Une erreur est survenue.');
         this.cdr.detectChanges();
       },
     });
@@ -238,9 +239,8 @@ export class AgentRapports implements OnInit {
       next: onDone,
       error: () => {
         // rapport validé mais attestation échouée — on affiche un avertissement
-        this.successMessage = 'Rapport validé. L\'upload de l\'attestation a échoué — réessayez via le bouton "Remplacer l\'attestation".';
+        this.toastService.succes('Rapport validé. L\'upload de l\'attestation a échoué — réessayez via le bouton "Remplacer l\'attestation".');
         this.charger();
-        setTimeout(() => { this.successMessage = ''; this.cdr.detectChanges(); }, 6000);
         onDone();
       },
     });
@@ -266,9 +266,8 @@ export class AgentRapports implements OnInit {
     this.uploadAttestation(this.selected, this.attestationRemplacement, () => {
       this.soumissionAttestation = false;
       this.showAttestationModal = false;
-      this.successMessage = 'Attestation uploadée avec succès.';
+      this.toastService.succes('Attestation uploadée avec succès.');
       this.charger();
-      setTimeout(() => { this.successMessage = ''; this.cdr.detectChanges(); }, 4000);
     });
   }
 
@@ -279,7 +278,7 @@ export class AgentRapports implements OnInit {
     const filename = this.selected.rapportPdf_filename || `rapport_${this.selected.idrapport}.pdf`;
     this.http.get(`${this.apiUrl}/stages/rapports/${this.selected.idrapport}/download`, { responseType: 'blob' }).subscribe({
       next: (blob) => this.ouvrirBlob(blob, filename, mode),
-      error: () => { this.erreur = 'Impossible de charger le rapport.'; this.cdr.detectChanges(); },
+      error: () => { this.toastService.erreur('Impossible de charger le rapport.'); this.cdr.detectChanges(); },
     });
   }
 

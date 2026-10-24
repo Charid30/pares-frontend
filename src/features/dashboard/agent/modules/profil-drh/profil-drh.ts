@@ -1,12 +1,13 @@
 // profil-drh.ts — Espace du DRH (titulaire ou intérimaire en cours) : signature et cachet à déposer
 // (étape obligatoire à la connexion, voir drhEtapeGuard), puis gestion des intérims par le titulaire.
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService, EtatDrh } from '../../../../../core/services/auth.service';
 import { DrhService, VueDrh } from '../../../../../core/services/drh.service';
 import { DepotImageDrh } from '../../../../../shared/components/depot-image-drh/depot-image-drh';
 import { InterimsDrh } from '../../../../../shared/components/interims-drh/interims-drh';
+import { ToastService } from '../../../../../core/services/toast.service';
 
 type TypeImage = 'signature' | 'cachet';
 
@@ -17,12 +18,12 @@ type TypeImage = 'signature' | 'cachet';
   templateUrl: './profil-drh.html',
 })
 export class ProfilDrh implements OnInit, OnDestroy {
+  private readonly toastService = inject(ToastService);
   etat: EtatDrh | null = null;
   vue: VueDrh | null = null;
   images: Record<TypeImage, string | null> = { signature: null, cachet: null };
   enDepot: TypeImage | null = null;
   readonly typesImage: TypeImage[] = ['signature', 'cachet'];
-  messageSucces = '';
 
   constructor(
     private authService: AuthService,
@@ -77,14 +78,16 @@ export class ProfilDrh implements OnInit, OnDestroy {
     this.enDepot = null;
     const restaient = this.etapesRequises.length;
     this.appliquerEtat(etat);
-    this.messageSucces = type === 'cachet' ? 'Cachet enregistré.' : 'Signature enregistrée.';
     if (restaient && !etat.etapesRequises.length) {
-      this.messageSucces += ' Votre profil DRH est complet : vous pouvez accéder à votre espace.';
+      // Étape obligatoire terminée : accès à l'espace agent
+      this.toastService.succes('Profil DRH complet', 'Votre signature et le cachet sont enregistrés.');
+      this.router.navigate(['/dashboard/agent']);
+      return;
     }
+    this.toastService.succes(type === 'cachet' ? 'Cachet enregistré' : 'Signature enregistrée');
     this.cdr.detectChanges();
   }
 
-  allerAuTableauDeBord(): void { this.router.navigate(['/dashboard/agent']); }
 
   formatDate(d: string | null | undefined): string {
     return d ? new Date(d).toLocaleDateString('fr-FR') : '';

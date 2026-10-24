@@ -1,9 +1,11 @@
 // admin-rapports.ts — Liste et traitement des rapports de stage (admin)
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
+import { ToastService } from '../../../../core/services/toast.service';
+import { ConfirmService } from '../../../../core/services/confirm.service';
 
 interface Candidat {
   idcandidats: number;
@@ -47,6 +49,8 @@ export interface Rapport {
   templateUrl: './admin-rapports.html',
 })
 export class AdminRapports implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
+  private readonly toastService = inject(ToastService);
 
   private readonly apiUrl = environment.apiUrl;
 
@@ -55,7 +59,6 @@ export class AdminRapports implements OnInit {
   isLoading = false;
   filtreStatut = '';
   search = '';
-  successMessage = '';
   erreur = '';
 
   // Modal détail
@@ -130,7 +133,7 @@ export class AdminRapports implements OnInit {
 
   voirDetail(r: Rapport): void {
     this.selected = r; this.showModal = true;
-    this.erreur = ''; this.successMessage = '';
+    this.erreur = '';
   }
   fermerModal(): void { this.showModal = false; this.selected = null; }
 
@@ -145,10 +148,11 @@ export class AdminRapports implements OnInit {
     this.attestationFile = (event.target as HTMLInputElement).files?.[0] ?? null;
   }
 
-  confirmerDecision(): void {
+  async confirmerDecision(): Promise<void> {
     if (!this.selected || !this.decisionType) return;
     if (!this.commentaire.trim()) return;
     if (this.decisionType === 'REFUSE' && !this.motifRefus.trim()) return;
+    if (!(await this.confirmService.demander({ titre: this.decisionType === 'VALIDE' ? 'Valider le rapport' : 'Rejeter le rapport', message: this.decisionType === 'VALIDE' ? 'Le rapport sera validé et le candidat notifié.' : 'Le rapport sera rejeté et le candidat notifié.', confirmer: this.decisionType === 'VALIDE' ? 'Valider' : 'Rejeter', danger: this.decisionType !== 'VALIDE' }))) return;
     this.soumission = true;
 
     const body: Record<string, unknown> = {
@@ -164,20 +168,18 @@ export class AdminRapports implements OnInit {
         if (this.decisionType === 'VALIDE' && this.attestationFile && this.selected) {
           this.uploadAttestation(this.selected, this.attestationFile, () => {
             this.soumission = false; this.showDecisionModal = false; this.showModal = false;
-            this.successMessage = 'Rapport validé et attestation uploadée avec succès.';
+            this.toastService.succes('Rapport validé et attestation uploadée avec succès.');
             this.charger();
-            setTimeout(() => { this.successMessage = ''; this.cdr.detectChanges(); }, 4000);
           });
         } else {
           this.soumission = false; this.showDecisionModal = false; this.showModal = false;
-          this.successMessage = this.decisionType === 'VALIDE' ? 'Rapport validé avec succès.' : 'Rapport rejeté.';
+          this.toastService.succes(this.decisionType === 'VALIDE' ? 'Rapport validé avec succès.' : 'Rapport rejeté.');
           this.charger();
-          setTimeout(() => { this.successMessage = ''; this.cdr.detectChanges(); }, 4000);
         }
       },
       error: (err) => {
         this.soumission = false;
-        this.erreur = err.error?.message || 'Une erreur est survenue.';
+        this.toastService.erreur(err.error?.message || 'Une erreur est survenue.');
         this.cdr.detectChanges();
       },
     });
@@ -192,9 +194,8 @@ export class AdminRapports implements OnInit {
     this.http.post(`${this.apiUrl}/stages/documents`, fd).subscribe({
       next: onDone,
       error: () => {
-        this.successMessage = 'Rapport validé. L\'upload de l\'attestation a échoué — réessayez via le bouton "Remplacer l\'attestation".';
+        this.toastService.succes('Rapport validé. L\'upload de l\'attestation a échoué — réessayez via le bouton "Remplacer l\'attestation".');
         this.charger();
-        setTimeout(() => { this.successMessage = ''; this.cdr.detectChanges(); }, 6000);
         onDone();
       },
     });
@@ -212,9 +213,8 @@ export class AdminRapports implements OnInit {
     this.soumissionAttestation = true;
     this.uploadAttestation(this.selected, this.attestationRemplacement, () => {
       this.soumissionAttestation = false; this.showAttestationModal = false;
-      this.successMessage = 'Attestation uploadée avec succès.';
+      this.toastService.succes('Attestation uploadée avec succès.');
       this.charger();
-      setTimeout(() => { this.successMessage = ''; this.cdr.detectChanges(); }, 4000);
     });
   }
 
@@ -223,7 +223,7 @@ export class AdminRapports implements OnInit {
     const filename = this.selected.rapportPdf_filename || `rapport_${this.selected.idrapport}.pdf`;
     this.http.get(`${this.apiUrl}/stages/rapports/${this.selected.idrapport}/download`, { responseType: 'blob' }).subscribe({
       next: (blob) => this.ouvrirBlob(blob, filename, mode),
-      error: () => { this.erreur = 'Impossible de charger le rapport.'; this.cdr.detectChanges(); },
+      error: () => { this.toastService.erreur('Impossible de charger le rapport.'); this.cdr.detectChanges(); },
     });
   }
 
