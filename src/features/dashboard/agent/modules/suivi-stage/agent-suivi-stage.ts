@@ -1,5 +1,7 @@
 // src/features/dashboard/agent/modules/suivi-stage/agent-suivi-stage.ts
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+// Suivi des stagiaires en stage (épuré, 2026-10-24) : chiffres utiles, filtre par type, tri, liste claire
+// sur ordinateur et cartes sur téléphone, fenêtre de détail sobre.
+import { ChangeDetectorRef, Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -9,7 +11,6 @@ import { SearchService } from '../../../../../core/services/search.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs/operators';
 import { environment } from '../../../../../environments/environment';
-import { StatCard } from '../../../../../shared/components/stat-card/stat-card';
 
 interface SuiviStage {
   idstage: number;
@@ -28,10 +29,13 @@ interface SuiviStage {
   candidat?: { idcandidats: number; nom: string; prenom: string; email: string; telephone?: string };
 }
 
+type Tri = 'fin' | 'avancement' | 'nom';
+type Urgence = 'proche' | 'bientot' | 'normal';
+
 @Component({
   selector: 'app-agent-suivi-stage',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, StatCard],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './agent-suivi-stage.html',
 })
 export class AgentSuiviStage implements OnInit {
@@ -46,12 +50,24 @@ export class AgentSuiviStage implements OnInit {
       .subscribe(term => { this.search = term.trim(); this.filtrer(); cdr.markForCheck(); });
   })();
 
+  readonly types = [
+    { valeur: '', libelle: 'Tous' },
+    { valeur: 'SOUTENANCE', libelle: 'Soutenance' },
+    { valeur: 'PERFECTIONNEMENT', libelle: 'Perfectionnement' },
+  ];
+  readonly tris: { valeur: Tri; libelle: string }[] = [
+    { valeur: 'fin', libelle: 'Fin la plus proche' },
+    { valeur: 'avancement', libelle: 'Avancement' },
+    { valeur: 'nom', libelle: 'Nom' },
+  ];
+
   stages: SuiviStage[] = [];
   stagesFiltres: SuiviStage[] = [];
   loading = false;
   erreur = '';
   search = '';
   filtreType = '';
+  tri: Tri = 'fin';
   showDetailModal = false;
   detailItem: SuiviStage | null = null;
 
@@ -89,41 +105,76 @@ export class AgentSuiviStage implements OnInit {
   }
 
   filtrer(): void {
-    this.stagesFiltres = this.stages.filter(s => {
-      const nom = `${s.candidat?.nom || ''} ${s.candidat?.prenom || ''} ${s.candidat?.email || ''}`.toLowerCase();
-      const matchSearch = !this.search || nom.includes(this.search.toLowerCase());
-      const matchType = !this.filtreType || s.typeStage === this.filtreType;
-      return matchSearch && matchType;
+    const terme = this.search.toLowerCase();
+    const liste = this.stages.filter(s => {
+      const nom = `${s.candidat?.nom || ''} ${s.candidat?.prenom || ''} ${s.candidat?.email || ''} ${s.domaineStage || ''}`.toLowerCase();
+      return (!terme || nom.includes(terme)) && (!this.filtreType || s.typeStage === this.filtreType);
     });
+    const jours = (s: SuiviStage) => (s.joursRestants ?? Number.MAX_SAFE_INTEGER);
+    const nom = (s: SuiviStage) => `${s.candidat?.nom || ''} ${s.candidat?.prenom || ''}`.trim().toLowerCase();
+    liste.sort((a, b) => this.tri === 'fin' ? jours(a) - jours(b)
+      : this.tri === 'avancement' ? this.getAvancement(b) - this.getAvancement(a)
+      : nom(a).localeCompare(nom(b), 'fr'));
+    this.stagesFiltres = liste;
   }
 
-  effacerFiltres(): void {
-    this.filtreType = '';
+  choisirType(valeur: string): void {
+    this.filtreType = valeur;
     this.filtrer();
   }
 
-  getInitiales(s: SuiviStage): string {
-    if (!s.candidat) return '?';
-    return ((s.candidat.nom?.[0] || '') + (s.candidat.prenom?.[0] || '')).toUpperCase() || '?';
-  }
+  // ── Chiffres ─────────────────────────────────────────────────────────────
 
-  /** Moyenne des durées en mois, affichée en jours (×30) */
-  get moyenneDuree(): string {
-    if (!this.stages.length) return '—';
+  get finSous30Jours(): number { return this.stages.filter(s => (s.joursRestants ?? 999) <= 30).length; }
+  get finSous7Jours(): number { return this.stages.filter(s => (s.joursRestants ?? 999) <= 7).length; }
+
+  /** Durée moyenne prévue, en mois (une décimale) */
+  get dureeMoyenne(): string {
     const valides = this.stages.filter(s => s.dureeStage);
     if (!valides.length) return '—';
-    const somme = valides.reduce((acc, s) => acc + (s.dureeStage || 0), 0);
-    const moyMois = somme / valides.length;
-    return Math.round(moyMois * 30).toString();
+    const moy = valides.reduce((acc, s) => acc + (s.dureeStage || 0), 0) / valides.length;
+    return moy.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  }
+
+  // ── Affichage ────────────────────────────────────────────────────────────
+
+  getInitiales(s: SuiviStage): string {
+    if (!s.candidat) return '?';
+    return ((s.candidat.prenom?.[0] || '') + (s.candidat.nom?.[0] || '')).toUpperCase() || '?';
+  }
+
+  nomComplet(s: SuiviStage): string {
+    return `${s.candidat?.prenom || ''} ${s.candidat?.nom || ''}`.trim() || '—';
   }
 
   getTypeLabel(type: string): string {
-    const labels: Record<string, string> = {
-      SOUTENANCE: 'Soutenance',
-      PERFECTIONNEMENT: 'Perfectionnement',
-    };
+    const labels: Record<string, string> = { SOUTENANCE: 'Soutenance', PERFECTIONNEMENT: 'Perfectionnement' };
     return labels[type] || type;
   }
+
+  urgence(s: SuiviStage): Urgence {
+    const j = s.joursRestants ?? 999;
+    return j <= 7 ? 'proche' : j <= 30 ? 'bientot' : 'normal';
+  }
+
+  libelleRestant(s: SuiviStage): string {
+    const j = s.joursRestants;
+    if (j === null || j === undefined) return '';
+    if (j <= 0) return 'Se termine aujourd\'hui';
+    return j === 1 ? '1 jour restant' : `${j} jours restants`;
+  }
+
+  getAvancement(s: SuiviStage): number {
+    if (!s.dateDebutEffective || !s.dateFinEffective) return 0;
+    const debut = new Date(s.dateDebutEffective).getTime();
+    const fin = new Date(s.dateFinEffective).getTime();
+    const now = Date.now();
+    if (now <= debut) return 0;
+    if (now >= fin) return 100;
+    return Math.round(((now - debut) / (fin - debut)) * 100);
+  }
+
+  // ── Détail ───────────────────────────────────────────────────────────────
 
   voirDetail(s: SuiviStage): void {
     this.detailItem = s;
@@ -136,13 +187,8 @@ export class AgentSuiviStage implements OnInit {
     this.detailItem = null;
   }
 
-  getAvancement(s: SuiviStage): number {
-    if (!s.dateDebutEffective || !s.dateFinEffective) return 0;
-    const debut = new Date(s.dateDebutEffective).getTime();
-    const fin = new Date(s.dateFinEffective).getTime();
-    const now = Date.now();
-    if (now <= debut) return 0;
-    if (now >= fin) return 100;
-    return Math.round(((now - debut) / (fin - debut)) * 100);
+  @HostListener('document:keydown.escape')
+  fermerAvecEchap(): void {
+    if (this.showDetailModal) { this.fermerDetail(); this.cdr.detectChanges(); }
   }
 }
