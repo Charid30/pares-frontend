@@ -1649,7 +1649,7 @@
 
       <!-- Modal Creer Attestation -->
       <div *ngIf="selectedRapport && modalMode === 'attestation'">
-        <div class="bg-gradient-to-r from-teal-500 to-teal-600 px-6 py-4">
+        <div class="px-6 py-4" style="background: linear-gradient(135deg, #c0392b, #96281b)">
           <div class="flex items-center justify-between">
             <h3 class="text-xl font-bold text-white">Creer une attestation</h3>
             <button (click)="closeModal()" class="p-2 hover:bg-white/20 rounded-lg transition-colors text-white">
@@ -1662,8 +1662,8 @@
 
         <div class="p-6 max-h-[70vh] overflow-y-auto">
           <!-- Infos candidat -->
-          <div class="bg-teal-50 rounded-xl p-4 mb-6">
-            <p class="text-sm text-teal-800">
+          <div class="bg-gray-50 rounded-xl p-4 mb-6">
+            <p class="text-sm text-gray-700">
               Vous allez creer une attestation de stage pour <strong>{{ getCandidatNameFromRapport(selectedRapport) }}</strong>
               suite a la validation de son rapport.
             </p>
@@ -1677,7 +1677,7 @@
               </label>
               <input type="date"
                      [(ngModel)]="attestationForm.dateEmission"
-                     class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all">
+                     class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-200 focus:border-[#c0392b] transition-all">
             </div>
 
             <div>
@@ -1691,7 +1691,7 @@
                        class="hidden"
                        id="attestationFile">
                 <label for="attestationFile"
-                       class="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-teal-500 hover:bg-teal-50 transition-all">
+                       class="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-[#c0392b] hover:bg-red-50 transition-all">
                   <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                   </svg>
@@ -1701,12 +1701,12 @@
                 </label>
               </div>
               <p class="text-xs text-gray-500 mt-1">Le fichier PDF de l'attestation signee (max 5 Mo)</p>
-              <div *ngIf="attestationForm.attestationFile" class="mt-2 flex items-center gap-2 p-2 bg-teal-50 rounded-lg">
-                <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div *ngIf="attestationForm.attestationFile" class="mt-2 flex items-center gap-2 p-2 bg-gray-50 rounded-lg">
+                <svg class="w-5 h-5 text-[#c0392b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span class="text-sm text-teal-700">{{ attestationForm.attestationFile.name }}</span>
-                <button type="button" (click)="attestationForm.attestationFile = null" class="ml-auto text-teal-600 hover:text-teal-800">
+                <span class="text-sm text-gray-700">{{ attestationForm.attestationFile.name }}</span>
+                <button type="button" (click)="attestationForm.attestationFile = null" class="ml-auto text-gray-500 hover:text-[#c0392b]">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
@@ -1722,7 +1722,7 @@
           </button>
           <button (click)="createAttestation()"
                   [disabled]="submitting"
-                  class="px-6 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 transition-colors flex items-center gap-2">
+                  class="px-6 py-2 bg-[#c0392b] text-white rounded-lg hover:bg-[#96281b] disabled:opacity-50 transition-colors flex items-center gap-2">
             <span *ngIf="submitting" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
             {{ submitting ? 'Creation...' : 'Creer l\'attestation' }}
           </button>
