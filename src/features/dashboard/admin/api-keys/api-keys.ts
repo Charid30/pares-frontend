@@ -299,7 +299,7 @@ export class ApiKeys implements OnInit {
     const classes: Record<string, string> = {
       'LECTURE': 'bg-blue-100 text-blue-700',
       'ECRITURE': 'bg-orange-100 text-orange-700',
-      'LECTURE_ECRITURE': 'bg-purple-100 text-purple-700',
+      'LECTURE_ECRITURE': 'bg-sky-100 text-sky-700',
     };
     return classes[scope] || 'bg-gray-100 text-gray-600';
   }

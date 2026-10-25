@@ -1174,7 +1174,7 @@ export class StagesList implements OnInit, OnDestroy {
       'REJETE': 'bg-red-100 text-red-700',
       'EXPIRE': 'bg-gray-100 text-gray-700',
       'PROLONGE': 'bg-indigo-100 text-indigo-700',
-      'RAPPORT_SOUMIS': 'bg-purple-100 text-purple-700',
+      'RAPPORT_SOUMIS': 'bg-sky-100 text-sky-700',
       'PROGRAMMATION_EN_COURS': 'bg-blue-100 text-blue-700 border-blue-200',
       'SUSPENDU': 'bg-orange-100 text-orange-700 border-orange-200',
       'ANNULE': 'bg-gray-100 text-gray-500 border-gray-200',

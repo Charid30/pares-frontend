@@ -428,7 +428,7 @@ export class AidesList implements OnInit {
       'ALIMENTAIRE':   'bg-orange-100 text-orange-700',
       'SANTE':         'bg-red-100 text-red-700',
       'EDUCATION':     'bg-blue-100 text-blue-700',
-      'LOGEMENT':      'bg-purple-100 text-purple-700',
+      'LOGEMENT':      'bg-sky-100 text-sky-700',
       'EMPLOI':        'bg-emerald-100 text-emerald-700',
       'AUTRE':         'bg-gray-100 text-gray-700',
     };

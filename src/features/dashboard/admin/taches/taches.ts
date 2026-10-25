@@ -147,7 +147,7 @@ export class Taches implements OnInit, OnDestroy {
     const map: Record<string, string> = {
       stage:       'bg-amber-100 text-amber-700',
       recrutement: 'bg-primary-100 text-primary-700',
-      aide:        'bg-purple-100 text-purple-700',
+      aide:        'bg-sky-100 text-sky-700',
       offre:       'bg-secondary-100 text-secondary-700',
     };
     return map[type] || 'bg-gray-100 text-gray-600';

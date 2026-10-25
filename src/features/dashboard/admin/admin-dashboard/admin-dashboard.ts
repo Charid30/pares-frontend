@@ -38,7 +38,7 @@ export class AdminDashboard implements OnInit, AfterViewInit {
   stagesDonut: StagesDonut = {
     labels: ['En attente', 'En traitement', 'Acceptés', 'En cours', 'Terminés', 'Rejetés'],
     values: [0, 0, 0, 0, 0, 0],
-    colors: ['#F59E0B', '#6366F1', '#10B981', '#3B82F6', '#8B5CF6', '#EF4444'],
+    colors: ['#F59E0B', '#6366F1', '#10B981', '#3B82F6', '#0EA5E9', '#EF4444'],
   };
   audiencesStats: AudiencesStats = { total: 0, enAttente: 0, acceptees: 0, rejetees: 0 };
 
@@ -520,7 +520,7 @@ export class AdminDashboard implements OnInit, AfterViewInit {
       candidat: 'bg-blue-100 text-blue-600',
       stage: 'bg-yellow-100 text-yellow-600',
       offre: 'bg-secondary-100 text-secondary-600',
-      aide: 'bg-purple-100 text-purple-600'
+      aide: 'bg-sky-100 text-sky-600'
     };
     return colors[type] || colors['candidat'];
   }

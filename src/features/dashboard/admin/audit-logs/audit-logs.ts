@@ -156,7 +156,7 @@ export class AuditLogs implements OnInit, OnDestroy {
   getModuleColor(module: string): { bg: string; text: string } {
     const map: Record<string, { bg: string; text: string }> = {
       STAGE:       { bg: '#fef3c7', text: '#92400e' },
-      RECRUTEMENT: { bg: '#ede9fe', text: '#5b21b6' },
+      RECRUTEMENT: { bg: '#e0f2fe', text: '#075985' },
       OFFRE:       { bg: '#ecfdf5', text: '#065f46' },
       AIDE:        { bg: '#fff7ed', text: '#9a3412' },
       AUDIENCE:    { bg: '#f0f9ff', text: '#075985' },

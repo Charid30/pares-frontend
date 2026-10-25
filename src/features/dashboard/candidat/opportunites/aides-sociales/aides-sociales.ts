@@ -398,7 +398,7 @@ export class AidesSociales implements OnInit {
       'MEDICAL':     'bg-red-100 text-red-700',
       'FUNERAILLES': 'bg-gray-100 text-gray-700',
       'MARIAGE':     'bg-pink-100 text-pink-700',
-      'NAISSANCE':   'bg-purple-100 text-purple-700',
+      'NAISSANCE':   'bg-sky-100 text-sky-700',
       'LOGEMENT':    'bg-orange-100 text-orange-700',
       'AUTRE':       'bg-gray-100 text-gray-700',
     };

@@ -425,7 +425,7 @@ export class AgentLayout implements OnInit, OnDestroy {
   getEventColor(type: string): string {
     const map: Record<string, string> = {
       CANDIDATURES:     'bg-indigo-100 text-indigo-700',
-      CANDIDATS:        'bg-violet-100 text-violet-700',
+      CANDIDATS:        'bg-sky-100 text-sky-700',
       STAGE:            'bg-emerald-100 text-emerald-700',
       SUIVI_STAGE:      'bg-teal-100 text-teal-700',
       OFFRE:            'bg-amber-100 text-amber-700',

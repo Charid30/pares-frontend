@@ -390,7 +390,7 @@ export class OffresCommerciales implements OnInit {
   getTypeClass(type: string): string {
     const classes: Record<string, string> = {
       'VENTE':        'bg-blue-100 text-blue-700',
-      'PARTENARIAT':  'bg-purple-100 text-purple-700',
+      'PARTENARIAT':  'bg-sky-100 text-sky-700',
       'DISTRIBUTION': 'bg-green-100 text-green-700',
       'SERVICE':      'bg-orange-100 text-orange-700',
       'AUTRE':        'bg-gray-100 text-gray-700',

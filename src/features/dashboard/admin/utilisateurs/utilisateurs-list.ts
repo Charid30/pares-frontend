@@ -749,7 +749,7 @@ export class UtilisateursList implements OnInit, OnDestroy {
       case 'AGENT_RH':        return 'bg-blue-100 text-blue-700';
       case 'AGENT_FINANCIER': return 'bg-green-100 text-green-700';
       case 'AGENT_COMMERCIAL':return 'bg-yellow-100 text-yellow-700';
-      default:                return 'bg-purple-100 text-purple-700';
+      default:                return 'bg-sky-100 text-sky-700';
     }
   }
 

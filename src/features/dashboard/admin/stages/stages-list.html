@@ -255,7 +255,7 @@
             <td class="px-4 py-4">
               <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-sm text-white"
-                     [ngClass]="stage.typeStage === 'SOUTENANCE' ? 'bg-gradient-to-br from-purple-400 to-purple-600' : 'bg-gradient-to-br from-primary-400 to-primary-600'">
+                     [ngClass]="stage.typeStage === 'SOUTENANCE' ? 'bg-gradient-to-br from-sky-400 to-sky-600' : 'bg-gradient-to-br from-primary-400 to-primary-600'">
                   {{ getInitials(stage) }}
                 </div>
                 <div class="min-w-0">
@@ -271,7 +271,7 @@
               <div *ngIf="stage.domaineStage" class="min-w-0">
                 <p class="text-xs font-medium text-gray-700 leading-relaxed">{{ stage.domaineStage }}</p>
                 <span class="inline-block mt-0.5 px-2 py-0.5 text-[10px] font-semibold rounded-full"
-                      [ngClass]="stage.typeStage === 'SOUTENANCE' ? 'bg-purple-100 text-purple-600' : 'bg-indigo-50 text-indigo-600'">
+                      [ngClass]="stage.typeStage === 'SOUTENANCE' ? 'bg-sky-100 text-sky-600' : 'bg-indigo-50 text-indigo-600'">
                   {{ getTypeLabel(stage.typeStage) }}
                 </span>
               </div>
@@ -389,7 +389,7 @@
           <!-- Ligne 1 : Avatar gradient (couleur selon type) + Candidat + Statut -->
           <div class="flex items-center gap-3 w-full">
             <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-sm text-white"
-                 [ngClass]="stage.typeStage === 'SOUTENANCE' ? 'bg-gradient-to-br from-purple-400 to-purple-600' : 'bg-gradient-to-br from-red-400 to-red-600'">
+                 [ngClass]="stage.typeStage === 'SOUTENANCE' ? 'bg-gradient-to-br from-sky-400 to-sky-600' : 'bg-gradient-to-br from-red-400 to-red-600'">
               {{ getCandidatName(stage).charAt(0) }}
             </div>
             <div class="flex-1 min-w-0">
@@ -416,7 +416,7 @@
               </svg>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
-                      [ngClass]="stage.typeStage === 'SOUTENANCE' ? 'bg-purple-100 text-purple-700' : 'bg-red-50 text-[#c0392b]'">
+                      [ngClass]="stage.typeStage === 'SOUTENANCE' ? 'bg-sky-100 text-sky-700' : 'bg-red-50 text-[#c0392b]'">
                   {{ getTypeLabel(stage.typeStage) }}
                 </span>
                 <span class="text-xs text-gray-500 truncate">{{ stage.domaineStage }}</span>

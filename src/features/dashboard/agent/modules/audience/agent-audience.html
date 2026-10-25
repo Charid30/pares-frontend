@@ -140,7 +140,7 @@
                 <td class="px-5 py-4">
                   <span class="text-xs px-2 py-0.5 rounded-full font-medium border"
                         [ngClass]="d.modeSoumission === 'FICHIER'
-                          ? 'bg-purple-50 text-purple-600 border-purple-100'
+                          ? 'bg-sky-50 text-sky-600 border-sky-100'
                           : 'bg-cyan-50 text-cyan-600 border-cyan-100'">
                     {{ d.modeSoumission === 'FICHIER' ? '📄 PDF' : '📝 Formulaire' }}
                   </span>
@@ -249,7 +249,7 @@
             <div class="bg-gray-50 rounded-xl p-3 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs px-2 py-0.5 rounded-full font-medium border bg-white"
-                      [ngClass]="d.modeSoumission === 'FICHIER' ? 'text-purple-600 border-purple-100' : 'text-cyan-600 border-cyan-100'">
+                      [ngClass]="d.modeSoumission === 'FICHIER' ? 'text-sky-600 border-sky-100' : 'text-cyan-600 border-cyan-100'">
                   {{ d.modeSoumission === 'FICHIER' ? '📄 PDF' : '📝 Formulaire' }}
                 </span>
                 <span class="text-xs text-gray-400">{{ d.dateAudience | date:'dd/MM/yyyy' }} à {{ d.heureAudience }}</span>
@@ -345,7 +345,7 @@
           <div>
             <p class="text-xs text-gray-500 mb-1">Mode</p>
             <span class="text-xs px-2 py-0.5 rounded-full font-medium"
-                  [ngClass]="detailDemande.modeSoumission === 'FICHIER' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600'">
+                  [ngClass]="detailDemande.modeSoumission === 'FICHIER' ? 'bg-sky-100 text-sky-700' : 'bg-gray-100 text-gray-600'">
               {{ detailDemande.modeSoumission === 'FICHIER' ? '📄 PDF' : '📝 Formulaire' }}
             </span>
           </div>

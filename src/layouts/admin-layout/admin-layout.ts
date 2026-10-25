@@ -116,7 +116,7 @@ export class AdminLayout implements OnInit, OnDestroy {
       icon: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
       route: '/admin/aides-sociales',
       badgeKey: 'aidesEnAttente',
-      badgeColor: 'bg-purple-500'
+      badgeColor: 'bg-sky-500'
     },
     {
       label: 'Audiences',
@@ -361,7 +361,7 @@ export class AdminLayout implements OnInit, OnDestroy {
 
   getActivityColor(type: string): string {
     const map: Record<string, string> = {
-      candidat:    'bg-violet-100 text-violet-700',
+      candidat:    'bg-sky-100 text-sky-700',
       stage:       'bg-emerald-100 text-emerald-700',
       recrutement: 'bg-blue-100 text-blue-700',
     };

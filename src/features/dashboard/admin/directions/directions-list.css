@@ -24,8 +24,8 @@
   transition: background 0.15s;
 }
 .service-checkbox-item:hover {
-  background: #f5f3ff;
+  background: #fef2f2; /* rouge très pâle (charte SONABHY) */
 }
 .service-checkbox-item.selected {
-  background: #ede9fe;
+  background: #fee2e2;
 }

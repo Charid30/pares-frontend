@@ -45,8 +45,8 @@ const MODULE_ICONS: Record<string, string> = {
 
       <!-- En-tête module -->
       <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-2xl bg-violet-100 flex items-center justify-center">
-          <svg class="w-6 h-6 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center">
+          <svg class="w-6 h-6 text-[#c0392b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" [attr.d]="moduleIcon" />
           </svg>
         </div>
@@ -61,7 +61,7 @@ const MODULE_ICONS: Record<string, string> = {
         <h3 class="text-sm font-semibold text-gray-700 mb-3">Vos permissions sur ce module</h3>
         <div class="flex flex-wrap gap-2" *ngIf="actions.length > 0">
           <span *ngFor="let action of actions"
-                class="flex items-center gap-1.5 px-3 py-1.5 bg-violet-50 text-violet-700 border border-violet-200 text-sm font-medium rounded-xl">
+                class="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-[#96281b] border border-red-200 text-sm font-medium rounded-xl">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
@@ -79,7 +79,7 @@ const MODULE_ICONS: Record<string, string> = {
           <h3 class="font-semibold text-gray-900">{{ moduleLabel }}</h3>
           <button *ngIf="canCreate"
                   class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-xl shadow-sm transition-colors"
-                  style="background:#7c3aed">
+                  style="background:#c0392b">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>

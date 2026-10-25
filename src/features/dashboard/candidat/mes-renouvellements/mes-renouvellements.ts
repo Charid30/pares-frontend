@@ -202,7 +202,7 @@ export class MesRenouvellements implements OnInit {
       EN_COURS:             'bg-indigo-100 text-indigo-700 border-indigo-200',
       EXPIRE:               'bg-orange-100 text-orange-600 border-orange-200',
       TERMINE:              'bg-gray-100 text-gray-500 border-gray-200',
-      RAPPORT_SOUMIS:       'bg-purple-100 text-purple-700 border-purple-200',
+      RAPPORT_SOUMIS:       'bg-sky-100 text-sky-700 border-sky-200',
       REJETE:               'bg-red-100 text-red-700 border-red-200',
     };
     return map[status] ?? 'bg-gray-100 text-gray-500 border-gray-200';
@@ -232,7 +232,7 @@ export class MesRenouvellements implements OnInit {
       EN_COURS:               'bg-indigo-500',
       EXPIRE:                 'bg-orange-400',
       TERMINE:                'bg-gray-400',
-      RAPPORT_SOUMIS:         'bg-purple-500',
+      RAPPORT_SOUMIS:         'bg-sky-500',
       REJETE:                 'bg-red-500',
     };
     return map[status] ?? 'bg-gray-300';

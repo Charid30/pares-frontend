@@ -90,13 +90,13 @@
       </div>
       <div class="relative">
         <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none"
-             [ngClass]="filtreMode ? 'text-purple-500' : 'text-gray-400'"
+             [ngClass]="filtreMode ? 'text-[#c0392b]' : 'text-gray-400'"
              fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
         </svg>
         <select [(ngModel)]="filtreMode" (change)="appliquerFiltres()"
-                class="w-full appearance-none pl-8 pr-6 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-400"
-                [ngClass]="filtreMode ? 'bg-purple-50 border-purple-300 text-purple-800' : 'bg-gray-50 border-gray-200 text-gray-600'">
+                class="w-full appearance-none pl-8 pr-6 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400"
+                [ngClass]="filtreMode ? 'bg-red-50 border-red-200 text-[#96281b]' : 'bg-gray-50 border-gray-200 text-gray-600'">
           <option value="">Tous les modes</option>
           <option value="FICHIER">Fichier joint</option>
           <option value="FORMULAIRE">Formulaire</option>
@@ -634,7 +634,7 @@
             <p class="text-xs text-gray-400 uppercase font-semibold mb-2">Fichier joint</p>
             <div class="bg-gray-50 border border-gray-200 rounded-xl p-3">
               <div class="flex items-center gap-2 mb-2">
-                <svg class="w-5 h-5 text-purple-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-sky-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
                 <p class="text-xs font-semibold text-gray-700 truncate">{{ detailDemande.fichier_filename }}</p>
