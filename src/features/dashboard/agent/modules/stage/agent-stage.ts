@@ -216,9 +216,20 @@ export class AgentStage implements OnInit, OnDestroy {
   soumissionTransfert = false;
   errorTransfert = '';
 
+  rechercheDirection = '';
+
   get directionCibleLabel(): string | null {
     const d = this.directionsTransfert.find(d => d.iddirection === this.directionCibleId);
     return d ? `${d.nom} (${d.accronyme})` : null;
+  }
+
+  /** Directions proposées au transfert, filtrées par la recherche (nom ou acronyme, sans accents) */
+  get directionsTransfertFiltrees(): { iddirection: number; nom: string; accronyme: string }[] {
+    const sansAccents = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const terme = sansAccents(this.rechercheDirection.trim());
+    return terme
+      ? this.directionsTransfert.filter(d => sansAccents(`${d.nom} ${d.accronyme}`).includes(terme))
+      : this.directionsTransfert;
   }
 
   // Un stage rejeté/annulé, ou déjà commencé/terminé/suspendu, ne peut plus être transféré
@@ -856,6 +867,7 @@ export class AgentStage implements OnInit, OnDestroy {
   ouvrirTransfertModal(s: Stage): void {
     this.stageATransferer = s;
     this.directionCibleId = null;
+    this.rechercheDirection = '';
     this.errorTransfert = '';
     this.showTransfertModal = true;
     this.cdr.detectChanges();
@@ -884,7 +896,13 @@ export class AgentStage implements OnInit, OnDestroy {
 
   async confirmerTransfert(): Promise<void> {
     if (!this.stageATransferer || !this.directionCibleId || this.soumissionTransfert) return;
-    if (!(await this.confirmService.demander({ titre: 'Transférer la demande', message: 'La demande de stage sera transférée à la direction choisie.', confirmer: 'Transférer' }))) return;
+    const candidat = `${this.stageATransferer.candidat?.prenom || ''} ${this.stageATransferer.candidat?.nom || ''}`.trim();
+    if (!(await this.confirmService.demander({
+      titre: 'Transférer la demande',
+      message: `La demande de ${candidat || 'ce candidat'} sera transférée avec son statut actuel.`,
+      detail: `Vers : ${this.directionCibleLabel}`,
+      confirmer: 'Transférer',
+    }))) return;
     this.soumissionTransfert = true;
     this.errorTransfert = '';
 
