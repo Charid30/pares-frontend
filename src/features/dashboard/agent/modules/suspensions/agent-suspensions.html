@@ -196,7 +196,7 @@
         <div class="grid grid-cols-2 gap-2">
           <button *ngIf="peutValider" (click)="evalForm.status = 'APPROUVEE'"
                   class="py-2.5 text-sm font-semibold rounded-xl border-2 transition-all"
-                  [ngClass]="evalForm.status === 'APPROUVEE' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'">
+                  [ngClass]="evalForm.status === 'APPROUVEE' ? 'border-green-500 bg-green-50 text-green-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'">
             ✓ Approuver
           </button>
           <button *ngIf="peutRejeter" (click)="evalForm.status = 'REJETEE'"

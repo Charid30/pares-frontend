@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 interface Candidat {
   idcandidats: number;
@@ -240,13 +241,12 @@ export class AdminRapports implements OnInit {
   }
 
   getStatutBadge(statut: string): string {
-    switch (statut) {
-      case 'SOUMIS':        return 'bg-blue-100 text-blue-700';
-      case 'EN_EVALUATION': return 'bg-amber-100 text-amber-700';
-      case 'VALIDE':        return 'bg-green-100 text-green-700';
-      case 'REFUSE':        return 'bg-red-100 text-red-700';
-      default:              return 'bg-gray-100 text-gray-600';
-    }
+    return classesStatut(statut, 'pastille');
+  }
+
+  /** Couleur de la barre de statut d'un rapport (référence commune core/constants/statuts.ts) */
+  pointStatut(statut: string): string {
+    return classesStatut(statut, 'point');
   }
 
   getStatutLabel(statut: string): string {

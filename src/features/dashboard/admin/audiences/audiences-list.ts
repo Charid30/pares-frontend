@@ -16,6 +16,7 @@ import { Loader } from '../../../../shared/components/loader/loader';
 import { StatCard } from '../../../../shared/components/stat-card/stat-card';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 interface CandidatInfo {
   idcandidats: number;
@@ -493,23 +494,11 @@ export class AudiencesList implements OnInit, OnDestroy {
   }
 
   getStatutClass(status: string): string {
-    const classes: Record<string, string> = {
-      EN_ATTENTE: 'bg-blue-100 text-blue-700',
-      ACCEPTE:    'bg-emerald-100 text-emerald-700',
-      REJETE:     'bg-red-100 text-red-700',
-      ANNULE:     'bg-gray-100 text-gray-600',
-    };
-    return classes[status] || 'bg-gray-100 text-gray-600';
+    return classesStatut(status, 'pastille');
   }
 
   getStatutBarClass(status: string): string {
-    const classes: Record<string, string> = {
-      EN_ATTENTE: 'bg-blue-500',
-      ACCEPTE:    'bg-emerald-500',
-      REJETE:     'bg-red-500',
-      ANNULE:     'bg-gray-400',
-    };
-    return classes[status] || 'bg-gray-400';
+    return classesStatut(status, 'point');
   }
 
   getStatutLabel(status: string): string {

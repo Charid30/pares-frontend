@@ -10,6 +10,7 @@ import { SearchService } from '../../../../core/services/search.service';
 import { StatCard } from '../../../../shared/components/stat-card/stat-card';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 interface Toast {
   id: number;
@@ -210,12 +211,7 @@ export class SuspensionsList implements OnInit, OnDestroy {
   }
 
   getStatutClass(s: string): string {
-    const c: Record<string, string> = {
-      EN_ATTENTE: 'bg-blue-100 text-blue-700',
-      APPROUVEE:  'bg-emerald-100 text-emerald-700',
-      REJETEE:    'bg-red-100 text-red-700',
-    };
-    return c[s] || 'bg-gray-100 text-gray-600';
+    return classesStatut(s, 'pastille');
   }
 
   showToast(type: Toast['type'], title: string, message: string): void {

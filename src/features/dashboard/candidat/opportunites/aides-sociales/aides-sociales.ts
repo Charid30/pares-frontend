@@ -10,6 +10,7 @@ import { environment } from '../../../../../environments/environment';
 import { Loader } from '../../../../../shared/components/loader/loader';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../../core/constants/statuts';
 
 // Table `aides` — entrée créée par le candidat (creePar='CANDIDAT')
 interface MaDemandeAide {
@@ -342,29 +343,11 @@ export class AidesSociales implements OnInit {
   // ─── Helpers statut ───────────────────────────────────────────────────────
   // statusAide SQL: EN_ATTENTE | EN_TRAITEMENT | VALIDEE | REJETEE | CLOTUREE
   getStatutClass(statut: string): string {
-    const classes: Record<string, string> = {
-      'EN_ATTENTE':    'bg-blue-100 text-blue-700',
-      'EN_TRAITEMENT': 'bg-amber-100 text-amber-700',
-      'VALIDEE':       'bg-emerald-100 text-emerald-700',
-      'REJETEE':       'bg-red-100 text-red-700',
-      'ACTIVE':        'bg-teal-100 text-teal-700',
-      'CLOTUREE':      'bg-gray-100 text-gray-600',
-      'BROUILLON':     'bg-gray-100 text-gray-500',
-    };
-    return classes[statut] || 'bg-gray-100 text-gray-600';
+    return classesStatut(statut, 'pastille');
   }
 
   getStatutBarClass(statut: string): string {
-    const classes: Record<string, string> = {
-      'EN_ATTENTE':    'bg-blue-500',
-      'EN_TRAITEMENT': 'bg-amber-400',
-      'VALIDEE':       'bg-emerald-500',
-      'REJETEE':       'bg-red-500',
-      'ACTIVE':        'bg-teal-500',
-      'CLOTUREE':      'bg-gray-400',
-      'BROUILLON':     'bg-gray-300',
-    };
-    return classes[statut] || 'bg-gray-400';
+    return classesStatut(statut, 'point');
   }
 
   getStatutLabel(statut: string): string {

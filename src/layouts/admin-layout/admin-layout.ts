@@ -10,6 +10,7 @@ import { NotificationBellComponent } from '../../shared/components/notification-
 import { CommonModule } from '@angular/common';
 import { Subscription, interval } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
+import { classesStatut } from '../../core/constants/statuts';
 
 interface MenuItem {
   label: string;
@@ -369,13 +370,7 @@ export class AdminLayout implements OnInit, OnDestroy {
   }
 
   getStatusColor(status: string): string {
-    const map: Record<string, string> = {
-      SOUMISE: 'bg-blue-50 text-blue-600', EN_VERIFICATION: 'bg-yellow-50 text-yellow-600',
-      ACCEPTEE: 'bg-green-50 text-green-700', REJETEE: 'bg-red-50 text-red-600',
-      EN_ATTENTE: 'bg-yellow-50 text-yellow-600', EN_COURS: 'bg-indigo-50 text-indigo-600',
-      TERMINE: 'bg-green-50 text-green-700', ACTIVE: 'bg-green-50 text-green-700',
-    };
-    return map[status] || 'bg-gray-50 text-gray-500';
+    return classesStatut(status, 'pastille');
   }
 
   timeAgo(dateStr: string): string {

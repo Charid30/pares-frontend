@@ -427,7 +427,7 @@ export class AgentLayout implements OnInit, OnDestroy {
       CANDIDATURES:     'bg-indigo-100 text-indigo-700',
       CANDIDATS:        'bg-sky-100 text-sky-700',
       STAGE:            'bg-emerald-100 text-emerald-700',
-      SUIVI_STAGE:      'bg-teal-100 text-teal-700',
+      SUIVI_STAGE:      'bg-blue-100 text-blue-700',
       OFFRE:            'bg-amber-100 text-amber-700',
       AIDE:             'bg-rose-100 text-rose-700',
       DEMANDE_AUDIENCE: 'bg-orange-100 text-orange-700',

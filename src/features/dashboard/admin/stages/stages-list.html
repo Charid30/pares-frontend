@@ -1806,9 +1806,7 @@
            class="bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md hover:border-[#fde8e8] transition-all overflow-hidden">
         <!-- Barre de couleur statut -->
         <div class="h-1 w-full"
-             [ngClass]="rapport.statusRapport === 'VALIDE' ? 'bg-green-400' :
-                        rapport.statusRapport === 'REFUSE' ? 'bg-red-400' :
-                        rapport.statusRapport === 'EN_EVALUATION' ? 'bg-blue-400' : 'bg-amber-400'">
+             [ngClass]="pointStatut(rapport.statusRapport)">
         </div>
         <div class="p-4">
           <!-- Candidat + statut -->

@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { environment } from '../../../../../environments/environment';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../../core/constants/statuts';
 
 interface DemandeAudience {
   iddemande: number;
@@ -342,13 +343,7 @@ export class DemandesAudience implements OnInit {
 
   // ── Helpers UI ────────────────────────────────────────────
   getStatusClass(status: string): string {
-    const classes: Record<string, string> = {
-      EN_ATTENTE: 'bg-amber-100 text-amber-700 border border-amber-200',
-      ACCEPTE:    'bg-green-100 text-green-700 border border-green-200',
-      REJETE:     'bg-red-100 text-red-700 border border-red-200',
-      ANNULE:     'bg-gray-100 text-gray-500 border border-gray-200',
-    };
-    return classes[status] ?? 'bg-gray-100 text-gray-500';
+    return classesStatut(status, 'pastilleBordure');
   }
 
   getStatusLabel(status: string): string {

@@ -4,6 +4,7 @@ import { Component, ChangeDetectorRef, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 interface StageInfo {
   idstage: number;
@@ -194,18 +195,7 @@ export class MesRenouvellements implements OnInit {
   // ─── Statuts ─────────────────────────────────────────────
 
   getStatutBadge(status: string): string {
-    const map: Record<string, string> = {
-      EN_ATTENTE:           'bg-amber-100 text-amber-700 border-amber-200',
-      EN_COURS_DE_TRAITEMENT: 'bg-orange-100 text-orange-700 border-orange-200',
-      PROGRAMMATION_EN_COURS: 'bg-blue-100 text-blue-700 border-blue-200',
-      ACCEPTE:              'bg-green-100 text-green-700 border-green-200',
-      EN_COURS:             'bg-indigo-100 text-indigo-700 border-indigo-200',
-      EXPIRE:               'bg-orange-100 text-orange-600 border-orange-200',
-      TERMINE:              'bg-gray-100 text-gray-500 border-gray-200',
-      RAPPORT_SOUMIS:       'bg-sky-100 text-sky-700 border-sky-200',
-      REJETE:               'bg-red-100 text-red-700 border-red-200',
-    };
-    return map[status] ?? 'bg-gray-100 text-gray-500 border-gray-200';
+    return classesStatut(status, 'bordureCouleur');
   }
 
   getStatutLabel(status: string): string {
@@ -224,18 +214,7 @@ export class MesRenouvellements implements OnInit {
   }
 
   getTimelineColor(status: string): string {
-    const map: Record<string, string> = {
-      EN_ATTENTE:             'bg-amber-400',
-      EN_COURS_DE_TRAITEMENT: 'bg-orange-500',
-      PROGRAMMATION_EN_COURS: 'bg-blue-500',
-      ACCEPTE:                'bg-green-500',
-      EN_COURS:               'bg-indigo-500',
-      EXPIRE:                 'bg-orange-400',
-      TERMINE:                'bg-gray-400',
-      RAPPORT_SOUMIS:         'bg-sky-500',
-      REJETE:                 'bg-red-500',
-    };
-    return map[status] ?? 'bg-gray-300';
+    return classesStatut(status, 'point');
   }
 
   get totalActifs(): number {

@@ -8,6 +8,7 @@ import { forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { AuthService } from '../../../../core/services/auth.service';
 import { environment } from '../../../../environments/environment';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 interface StageResume {
   idstage: number;
@@ -26,13 +27,12 @@ interface StageResume {
   chaine?: { finProlongation: string | null; prolonge: boolean };
 }
 
-type Ton = 'neutre' | 'attente' | 'succes' | 'danger';
-
 interface ElementHistorique {
   libelle: string;
   detail: string;
   statut: string;
-  ton: Ton;
+  /** Classes de couleur du statut (référence commune core/constants/statuts.ts) */
+  couleur: string;
   date: string;
   lien: string;
 }
@@ -58,12 +58,6 @@ const LIBELLES: Record<string, string> = {
   ACCEPTE: 'Accepté', EN_COURS: 'En cours', PROLONGE: 'Prolongé', SUSPENDU: 'Suspendu', EXPIRE: 'Terminé',
   RAPPORT_SOUMIS: 'Rapport soumis', TERMINE: 'Terminé', REJETE: 'Rejeté', ANNULE: 'Annulé',
   VALIDEE: 'Validée', REJETEE: 'Rejetée', ACTIVE: 'Active', CLOTUREE: 'Clôturée', EN_TRAITEMENT: 'En traitement',
-};
-const TON: Record<string, Ton> = {
-  EN_ATTENTE: 'attente', EN_COURS_DE_TRAITEMENT: 'attente', PROGRAMMATION_EN_COURS: 'attente', EN_TRAITEMENT: 'attente',
-  SUSPENDU: 'attente', ACCEPTE: 'succes', EN_COURS: 'succes', PROLONGE: 'succes', VALIDEE: 'succes', ACTIVE: 'succes',
-  TERMINE: 'neutre', EXPIRE: 'neutre', RAPPORT_SOUMIS: 'neutre', CLOTUREE: 'neutre', ANNULE: 'neutre',
-  REJETE: 'danger', REJETEE: 'danger',
 };
 const TYPES_STAGE: Record<string, string> = { SOUTENANCE: 'Stage de soutenance', PERFECTIONNEMENT: 'Stage de perfectionnement' };
 
@@ -171,14 +165,14 @@ export class CandidatDashboard implements OnInit {
   }
 
   private element(libelle: string, detail: string, statut: string, date: string, lien: string): ElementHistorique {
-    return { libelle, detail: detail || '', statut: LIBELLES[statut] || statut, ton: TON[statut] || 'neutre', date, lien };
+    return { libelle, detail: detail || '', statut: LIBELLES[statut] || statut, couleur: classesStatut(statut, 'texte'), date, lien };
   }
 
   // ── Affichage de la demande mise en avant ─────────────────────────────────
 
   get statut(): string { return this.stage ? (this.stage.statutAffiche || this.stage.statusStage) : ''; }
   get libelleStatut(): string { return LIBELLES[this.statut] || this.statut; }
-  get tonStatut(): Ton { return TON[this.statut] || 'neutre'; }
+  get classesPastilleStatut(): string { return classesStatut(this.statut, 'pastille'); }
   get estRefusee(): boolean { return ['REJETE', 'ANNULE'].includes(this.statut); }
   get etapeCourante(): number { return ETAPE_PAR_STATUT[this.statut] ?? 0; }
   get titreStage(): string {

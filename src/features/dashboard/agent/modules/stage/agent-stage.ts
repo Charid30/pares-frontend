@@ -13,6 +13,7 @@ import { environment } from '../../../../../environments/environment';
 import { StatCard } from '../../../../../shared/components/stat-card/stat-card';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../../core/constants/statuts';
 
 interface Candidat {
   idcandidats: number;
@@ -1388,34 +1389,10 @@ export class AgentStage implements OnInit, OnDestroy {
   }
 
   getStatutBadgeClass(s: string): string {
-    const c: Record<string, string> = {
-      EN_ATTENTE:             'bg-amber-50 text-amber-700 border border-amber-200',
-      EN_COURS_DE_TRAITEMENT: 'bg-orange-50 text-orange-700 border border-orange-200',
-      PROGRAMMATION_EN_COURS: 'bg-blue-50 text-blue-700 border border-blue-200',
-      ACCEPTE:                'bg-emerald-50 text-emerald-700 border border-emerald-200',
-      EN_COURS:               'bg-green-50 text-green-700 border border-green-200',
-      RAPPORT_SOUMIS:         'bg-sky-50 text-sky-700 border border-sky-200',
-      TERMINE:                'bg-gray-100 text-gray-600 border border-gray-200',
-      EXPIRE:                 'bg-slate-100 text-slate-500 border border-slate-200',
-      PROLONGE:               'bg-teal-50 text-teal-700 border border-teal-200',
-      REJETE:                 'bg-red-50 text-red-700 border border-red-200',
-      ANNULE:                 'bg-orange-50 text-orange-700 border border-orange-200',
-      SUSPENDU:               'bg-yellow-50 text-yellow-700 border border-yellow-200',
-    };
-    return c[s] || 'bg-gray-100 text-gray-600 border border-gray-200';
+    return classesStatut(s, 'pastilleBordure');
   }
 
   getStatutBarClass(s: string): string {
-    const c: Record<string, string> = {
-      EN_ATTENTE:             'bg-amber-400',
-      PROGRAMMATION_EN_COURS: 'bg-blue-500',
-      ACCEPTE:                'bg-emerald-500',
-      EN_COURS:               'bg-green-500',
-      TERMINE:                'bg-gray-400',
-      REJETE:                 'bg-red-500',
-      ANNULE:                 'bg-orange-400',
-      SUSPENDU:               'bg-yellow-400',
-    };
-    return c[s] || 'bg-gray-300';
+    return classesStatut(s, 'point');
   }
 }

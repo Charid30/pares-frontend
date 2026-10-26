@@ -176,7 +176,7 @@
            (click)="voirDetail(r)"
            class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md cursor-pointer transition-all border border-gray-100">
         <div class="h-1 w-full"
-             [ngClass]="r.statusRapport === 'VALIDE' ? 'bg-green-500' : r.statusRapport === 'REFUSE' ? 'bg-red-500' : r.statusRapport === 'EN_EVALUATION' ? 'bg-amber-400' : 'bg-blue-400'"></div>
+             [ngClass]="pointStatut(r.statusRapport)"></div>
         <div class="p-4 space-y-2">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-red-500 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">

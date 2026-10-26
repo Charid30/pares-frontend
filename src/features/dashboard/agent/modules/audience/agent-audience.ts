@@ -12,6 +12,7 @@ import { environment } from '../../../../../environments/environment';
 import { StatCard } from '../../../../../shared/components/stat-card/stat-card';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../../core/constants/statuts';
 
 interface DirectionInfo {
   iddirection: number;
@@ -495,11 +496,7 @@ export class AgentAudience implements OnInit {
   }
 
   getStatutBarClass(s: string): string {
-    const c: Record<string, string> = {
-      EN_ATTENTE: 'bg-amber-400', ACCEPTE: 'bg-green-500',
-      REJETE: 'bg-red-500', ANNULE: 'bg-gray-400',
-    };
-    return c[s] || 'bg-gray-300';
+    return classesStatut(s, 'point');
   }
 
   getStatutLabel(s: string): string {
@@ -508,12 +505,6 @@ export class AgentAudience implements OnInit {
   }
 
   getStatutClass(s: string): string {
-    const c: Record<string, string> = {
-      EN_ATTENTE: 'bg-amber-100 text-amber-700',
-      ACCEPTE: 'bg-green-100 text-green-700',
-      REJETE: 'bg-red-100 text-red-700',
-      ANNULE: 'bg-gray-100 text-gray-700',
-    };
-    return c[s] || 'bg-gray-100 text-gray-700';
+    return classesStatut(s, 'pastille');
   }
 }

@@ -10,6 +10,7 @@ import { StatCard } from '../../../../shared/components/stat-card/stat-card';
 import { SearchService } from '../../../../core/services/search.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 interface Candidat {
   idcandidats: number;
@@ -723,18 +724,7 @@ ${embedsHtml}<script>let n=0;document.querySelectorAll('embed').forEach(e=>e.add
   }
 
   getStatutBadge(statut: string): string {
-    switch (statut) {
-      case 'EN_ATTENTE':             return 'bg-amber-100 text-amber-700';
-      case 'EN_COURS_DE_TRAITEMENT': return 'bg-orange-100 text-orange-700';
-      case 'PROGRAMMATION_EN_COURS': return 'bg-blue-100 text-blue-700';
-      case 'ACCEPTE':                return 'bg-green-100 text-green-700';
-      case 'REJETE':                 return 'bg-red-100 text-red-700';
-      case 'EN_COURS':               return 'bg-indigo-100 text-indigo-700';
-      case 'EXPIRE':                 return 'bg-orange-100 text-orange-700';
-      case 'TERMINE':                return 'bg-gray-200 text-gray-600';
-      case 'RAPPORT_SOUMIS':         return 'bg-sky-100 text-sky-700';
-      default:                       return 'bg-gray-100 text-gray-500';
-    }
+    return classesStatut(statut, 'pastille');
   }
 
   getStatutLabel(statut: string): string {

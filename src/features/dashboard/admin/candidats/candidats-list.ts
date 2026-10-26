@@ -12,6 +12,7 @@ import { environment } from '../../../../environments/environment';
 import { StatCard } from '../../../../shared/components/stat-card/stat-card';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 @Component({
   selector: 'app-candidats-list',
@@ -397,14 +398,7 @@ export class CandidatsList implements OnInit, OnDestroy {
   }
 
   getStageStatusClass(status: string): string {
-    const classes: { [key: string]: string } = {
-      'EN_ATTENTE': 'bg-yellow-100 text-yellow-700',
-      'VALIDE': 'bg-green-100 text-green-700',
-      'EN_COURS': 'bg-blue-100 text-blue-700',
-      'TERMINE': 'bg-gray-100 text-gray-700',
-      'REJETE': 'bg-red-100 text-red-700'
-    };
-    return classes[status] || 'bg-gray-100 text-gray-700';
+    return classesStatut(status, 'pastille');
   }
 
   getStageStatusLabel(status: string): string {

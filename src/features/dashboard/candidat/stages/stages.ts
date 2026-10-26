@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 interface FileInfo {
   file: File | null;
@@ -1069,21 +1070,7 @@ export class Stages implements OnInit {
    * Retourne la classe CSS pour le badge de statut
    */
   getStatusClass(status: string): string {
-    const classes: { [key: string]: string } = {
-      'EN_ATTENTE':           'bg-amber-100 text-amber-700 border-amber-200',
-      'EN_COURS_DE_TRAITEMENT': 'bg-blue-100 text-blue-700 border-blue-200',
-      'ACCEPTE':              'bg-emerald-100 text-emerald-700 border-emerald-200',
-      'REJETE':               'bg-red-100 text-red-700 border-red-200',
-      'EN_COURS':             'bg-teal-100 text-teal-700 border-teal-200',
-      'TERMINE':              'bg-gray-100 text-gray-600 border-gray-200',
-      'RAPPORT_SOUMIS':       'bg-indigo-100 text-indigo-700 border-indigo-200',
-      'EXPIRE':               'bg-orange-100 text-orange-700 border-orange-200',
-      'PROLONGE':             'bg-indigo-100 text-indigo-700 border-indigo-200',
-      'PROGRAMMATION_EN_COURS': 'bg-blue-100 text-blue-700 border-blue-200',
-      'SUSPENDU':             'bg-orange-100 text-orange-700 border-orange-200',
-      'ANNULE':               'bg-gray-100 text-gray-500 border-gray-200',
-    };
-    return classes[status] || 'bg-gray-100 text-gray-600 border-gray-200';
+    return classesStatut(status, 'bordureCouleur');
   }
 
   /**

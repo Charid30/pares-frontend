@@ -15,6 +15,7 @@ import { StatCard } from '../../../../shared/components/stat-card/stat-card';
 import { SearchService } from '../../../../core/services/search.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 interface DirectionInfo {
   iddirection: number;
@@ -362,29 +363,11 @@ export class OffresList implements OnInit, OnDestroy {
 
   // ─── Helpers statut ───────────────────────────────────────────────────────
   getStatutClass(statut: string): string {
-    const classes: Record<string, string> = {
-      'EN_ATTENTE':    'bg-blue-100 text-blue-700',
-      'EN_TRAITEMENT': 'bg-amber-100 text-amber-700',
-      'VALIDEE':       'bg-green-100 text-green-700',
-      'REJETEE':       'bg-red-100 text-red-700',
-      'CLOTUREE':      'bg-gray-100 text-gray-600',
-      'BROUILLON':     'bg-gray-100 text-gray-500',
-      'ACTIVE':        'bg-emerald-100 text-emerald-700',
-    };
-    return classes[statut] || 'bg-gray-100 text-gray-600';
+    return classesStatut(statut, 'pastille');
   }
 
   getStatutBarClass(statut: string): string {
-    const classes: Record<string, string> = {
-      'EN_ATTENTE':    'bg-blue-500',
-      'EN_TRAITEMENT': 'bg-amber-400',
-      'VALIDEE':       'bg-green-500',
-      'REJETEE':       'bg-red-500',
-      'CLOTUREE':      'bg-gray-400',
-      'BROUILLON':     'bg-gray-300',
-      'ACTIVE':        'bg-emerald-500',
-    };
-    return classes[statut] || 'bg-gray-400';
+    return classesStatut(statut, 'point');
   }
 
   getStatutLabel(statut: string): string {

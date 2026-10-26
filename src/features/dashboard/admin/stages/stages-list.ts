@@ -17,6 +17,7 @@ import { ConfirmService } from '../../../../core/services/confirm.service';
 import { StageDocModal } from './components/stage-doc-modal/stage-doc-modal';
 import { StageDemandesModal } from './components/stage-demandes-modal/stage-demandes-modal';
 import { ToastService } from '../../../../core/services/toast.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 @Component({
   selector: 'app-stages-list',
@@ -1165,21 +1166,7 @@ export class StagesList implements OnInit, OnDestroy {
   }
 
   getStatutClass(statut: string): string {
-    const classes: { [key: string]: string } = {
-      'EN_ATTENTE': 'bg-yellow-100 text-yellow-700',
-      'EN_COURS_DE_TRAITEMENT': 'bg-orange-100 text-orange-700',
-      'ACCEPTE': 'bg-green-100 text-green-700',
-      'EN_COURS': 'bg-blue-100 text-blue-700',
-      'TERMINE': 'bg-teal-100 text-teal-700',
-      'REJETE': 'bg-red-100 text-red-700',
-      'EXPIRE': 'bg-gray-100 text-gray-700',
-      'PROLONGE': 'bg-indigo-100 text-indigo-700',
-      'RAPPORT_SOUMIS': 'bg-sky-100 text-sky-700',
-      'PROGRAMMATION_EN_COURS': 'bg-blue-100 text-blue-700 border-blue-200',
-      'SUSPENDU': 'bg-orange-100 text-orange-700 border-orange-200',
-      'ANNULE': 'bg-gray-100 text-gray-500 border-gray-200',
-    };
-    return classes[statut] || 'bg-gray-100 text-gray-700';
+    return classesStatut(statut, 'pastille');
   }
 
   getStatutLabel(statut: string): string {
@@ -1493,13 +1480,12 @@ export class StagesList implements OnInit, OnDestroy {
   // ==================== HELPERS RAPPORTS ====================
 
   getRapportStatutClass(statut: string): string {
-    const classes: { [key: string]: string } = {
-      'SOUMIS': 'bg-yellow-100 text-yellow-700',
-      'EN_EVALUATION': 'bg-blue-100 text-blue-700',
-      'VALIDE': 'bg-green-100 text-green-700',
-      'REFUSE': 'bg-red-100 text-red-700'
-    };
-    return classes[statut] || 'bg-gray-100 text-gray-700';
+    return classesStatut(statut, 'pastille');
+  }
+
+  /** Couleur de la barre de statut d'un rapport (référence commune core/constants/statuts.ts) */
+  pointStatut(statut: string): string {
+    return classesStatut(statut, 'point');
   }
 
   getRapportStatutLabel(statut: string): string {

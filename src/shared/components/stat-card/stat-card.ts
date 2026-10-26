@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
 
 export type StatAccent =
   | 'blue' | 'amber' | 'emerald' | 'rose' | 'red'
-  | 'indigo' | 'sky' | 'slate' | 'orange' | 'teal';
+  | 'indigo' | 'sky' | 'slate' | 'orange';
 
 @Component({
   selector: 'app-stat-card',
@@ -44,19 +44,16 @@ export class StatCard {
     blue: 'bg-blue-500', amber: 'bg-amber-500', emerald: 'bg-emerald-500',
     rose: 'bg-rose-500', red: 'bg-red-500', indigo: 'bg-indigo-500',
     sky: 'bg-sky-500', slate: 'bg-slate-400', orange: 'bg-orange-500',
-    teal: 'bg-teal-500',
   };
   private static readonly ICON: Record<StatAccent, string> = {
     blue: 'text-blue-100', amber: 'text-amber-100', emerald: 'text-emerald-100',
     rose: 'text-rose-100', red: 'text-red-100', indigo: 'text-indigo-100',
     sky: 'text-sky-100', slate: 'text-slate-100', orange: 'text-orange-100',
-    teal: 'text-teal-100',
   };
   private static readonly RING: Record<StatAccent, string> = {
     blue: 'ring-blue-300', amber: 'ring-amber-300', emerald: 'ring-emerald-300',
     rose: 'ring-rose-300', red: 'ring-red-300', indigo: 'ring-indigo-300',
     sky: 'ring-sky-300', slate: 'ring-slate-300', orange: 'ring-orange-300',
-    teal: 'ring-teal-300',
   };
 
   get barClass(): string { return StatCard.BAR[this.accent] || StatCard.BAR.blue; }

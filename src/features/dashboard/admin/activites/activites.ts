@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { DashboardService, RecentActivity } from '../../../../core/services/dashboard.service';
 import { SearchService } from '../../../../core/services/search.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 @Component({
   selector: 'app-activites',
@@ -155,16 +156,7 @@ export class Activites implements OnInit, OnDestroy {
   }
 
   getStatusClass(status: string | null): string {
-    if (!status) return '';
-    const map: Record<string, string> = {
-      EN_ATTENTE: 'bg-amber-50 text-amber-700 border border-amber-200',
-      EN_COURS:   'bg-blue-50 text-blue-700 border border-blue-200',
-      ACCEPTE:    'bg-green-50 text-green-700 border border-green-200',
-      REJETE:     'bg-red-50 text-red-700 border border-red-200',
-      SOUMISE:    'bg-indigo-50 text-indigo-700 border border-indigo-200',
-      TERMINE:    'bg-gray-50 text-gray-600 border border-gray-200',
-    };
-    return map[status] || 'bg-gray-50 text-gray-500 border border-gray-200';
+    return classesStatut(status, 'pastilleBordure');
   }
 
   getStatusLabel(status: string | null): string {

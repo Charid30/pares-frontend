@@ -53,11 +53,7 @@
               <h2 class="text-base sm:text-lg font-semibold text-gray-900 mt-0.5">{{ titreStage }}</h2>
               <p class="text-sm text-gray-500 mt-0.5 truncate">{{ stage.domaineStage }} · {{ stage.dureeStage }} mois</p>
             </div>
-            <span class="self-start shrink-0 text-xs font-medium px-2.5 py-1 rounded-md"
-                  [class]="tonStatut === 'succes' ? 'self-start shrink-0 text-xs font-medium px-2.5 py-1 rounded-md bg-green-50 text-green-700'
-                         : tonStatut === 'attente' ? 'self-start shrink-0 text-xs font-medium px-2.5 py-1 rounded-md bg-amber-50 text-amber-700'
-                         : tonStatut === 'danger' ? 'self-start shrink-0 text-xs font-medium px-2.5 py-1 rounded-md bg-red-50 text-red-700'
-                         : 'self-start shrink-0 text-xs font-medium px-2.5 py-1 rounded-md bg-gray-100 text-gray-600'">
+            <span class="self-start shrink-0 text-xs font-medium px-2.5 py-1 rounded-md" [ngClass]="classesPastilleStatut">
               {{ libelleStatut }}
             </span>
           </div>
@@ -131,11 +127,7 @@
                     <p class="text-sm text-gray-900 truncate">{{ h.libelle }}</p>
                     <p class="text-xs text-gray-500 truncate">{{ h.detail }}</p>
                   </div>
-                  <span class="shrink-0 text-xs font-medium"
-                        [class]="h.ton === 'succes' ? 'shrink-0 text-xs font-medium text-green-700'
-                               : h.ton === 'attente' ? 'shrink-0 text-xs font-medium text-amber-700'
-                               : h.ton === 'danger' ? 'shrink-0 text-xs font-medium text-red-700'
-                               : 'shrink-0 text-xs font-medium text-gray-500'">{{ h.statut }}</span>
+                  <span class="shrink-0 text-xs font-medium" [ngClass]="h.couleur">{{ h.statut }}</span>
                 </a>
               </li>
             }

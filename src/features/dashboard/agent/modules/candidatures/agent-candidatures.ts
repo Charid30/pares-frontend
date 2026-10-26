@@ -11,6 +11,7 @@ import { environment } from '../../../../../environments/environment';
 import { StatCard } from '../../../../../shared/components/stat-card/stat-card';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../../core/constants/statuts';
 
 interface Document {
   iddocument: number;
@@ -275,11 +276,7 @@ export class AgentCandidatures implements OnInit {
   }
 
   getStatutBarClass(s: string): string {
-    const c: Record<string, string> = {
-      SOUMISE: 'bg-yellow-400', EN_VERIFICATION: 'bg-blue-500',
-      ACCEPTEE: 'bg-green-500', REJETEE: 'bg-red-500',
-    };
-    return c[s] || 'bg-gray-300';
+    return classesStatut(s, 'point');
   }
 
   getStatutLabel(s: string): string {
@@ -291,12 +288,6 @@ export class AgentCandidatures implements OnInit {
   }
 
   getStatutClass(s: string): string {
-    const classes: Record<string, string> = {
-      SOUMISE: 'bg-yellow-100 text-yellow-700',
-      EN_VERIFICATION: 'bg-blue-100 text-blue-700',
-      ACCEPTEE: 'bg-green-100 text-green-700',
-      REJETEE: 'bg-red-100 text-red-700',
-    };
-    return classes[s] || 'bg-gray-100 text-gray-700';
+    return classesStatut(s, 'pastille');
   }
 }
