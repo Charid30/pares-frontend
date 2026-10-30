@@ -3,20 +3,20 @@
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6">
 
     <!-- En-tête : titre + action principale -->
-    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-      <div>
+    <header class="flex flex-wrap items-start sm:items-end justify-between gap-3 sm:gap-4">
+      <div class="min-w-0">
         <p class="text-xs text-gray-500">Espace candidat</p>
         <h1 class="text-xl sm:text-2xl font-semibold text-gray-900 mt-0.5">Mes stages</h1>
       </div>
-      <!-- Sans demande, la carte « première demande » porte déjà le bouton -->
-      <button *ngIf="!isLoading && !stageActifExistant && mesDemandesStage.length > 0" type="button" (click)="ouvrirModal()"
-        class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <!-- Sans demande, la carte « première demande » porte déjà le bouton. Sur téléphone : le signe + seul. -->
+      <button *ngIf="!isLoading && !stageActifExistant && mesDemandesStage.length > 0" type="button" (click)="ouvrirModal()" aria-label="Nouvelle demande"
+        class="inline-flex items-center justify-center gap-2 flex-shrink-0 w-11 h-11 sm:w-auto sm:h-auto sm:min-h-[44px] text-sm font-semibold sm:py-2.5 sm:px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+        <svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
-        Nouvelle demande
+        <span class="hidden sm:inline">Nouvelle demande</span>
       </button>
-      <p *ngIf="!isLoading && stageActifExistant" class="text-xs text-gray-500 sm:text-right sm:max-w-xs">
+      <p *ngIf="!isLoading && stageActifExistant" class="w-full sm:w-auto text-xs text-gray-500 sm:text-right sm:max-w-xs">
         Une demande est en cours ({{ getStatusLabel(stageActifExistant.statutAffiche || stageActifExistant.statusStage) | lowercase }}) :
         une nouvelle demande sera possible à la fin de celle-ci.
       </p>
@@ -948,9 +948,9 @@
                 <ng-container *ngIf="selectedDemandeDetail.chaine!.finProlongation"> · jusqu'au {{ selectedDemandeDetail.chaine!.finProlongation | date:'dd/MM/yyyy' }}</ng-container>
               </span>
             </div>
-            <div class="flex items-center justify-between px-3 py-2.5 bg-indigo-50/50">
+            <div class="flex items-center justify-between px-3 py-2.5">
               <span class="text-xs font-semibold text-gray-600">Durée totale du stage</span>
-              <span class="text-xs font-bold text-indigo-700">{{ selectedDemandeDetail.chaine!.dureeTotaleMois }} mois</span>
+              <span class="text-xs font-bold text-gray-800">{{ selectedDemandeDetail.chaine!.dureeTotaleMois }} mois</span>
             </div>
           </ng-container>
           <div class="flex items-center justify-between px-3 py-2.5">
@@ -975,11 +975,11 @@
           </div>
           <div *ngIf="selectedDemandeDetail.dateDebutEffective" class="flex items-center justify-between px-3 py-2.5">
             <span class="text-xs text-gray-500">Début effectif</span>
-            <span class="text-xs font-semibold text-emerald-700">{{ selectedDemandeDetail.dateDebutEffective | date:'dd/MM/yyyy' }}</span>
+            <span class="text-xs font-semibold text-gray-800">{{ selectedDemandeDetail.dateDebutEffective | date:'dd/MM/yyyy' }}</span>
           </div>
           <div *ngIf="selectedDemandeDetail.dateFinEffective" class="flex items-center justify-between px-3 py-2.5">
             <span class="text-xs text-gray-500">Fin prévue</span>
-            <span class="text-xs font-semibold text-orange-600">{{ selectedDemandeDetail.dateFinEffective | date:'dd/MM/yyyy' }}</span>
+            <span class="text-xs font-semibold text-gray-800">{{ selectedDemandeDetail.dateFinEffective | date:'dd/MM/yyyy' }}</span>
           </div>
           <!-- Début du stage si ACCEPTE (convention jointe, stage pas encore commencé) -->
           <div *ngIf="selectedDemandeDetail.statusStage === 'ACCEPTE' && selectedDemandeDetail.dateDebutEffective"
@@ -1003,15 +1003,15 @@
 
       <!-- Section : Maître de stage -->
       <div *ngIf="selectedDemandeDetail.nomMaitreStage"
-        class="bg-emerald-50 rounded-xl border border-emerald-100 overflow-hidden">
-        <div class="px-3 py-2 border-b border-emerald-100 flex items-center gap-2">
-          <svg class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        class="bg-gray-50 rounded-xl border border-gray-100 overflow-hidden">
+        <div class="px-3 py-2 border-b border-gray-100 flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 flex-shrink-0" style="color:#c0392b;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
           </svg>
-          <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wide">Maître de stage</p>
+          <p class="text-[11px] font-bold text-gray-700 uppercase tracking-wide">Maître de stage</p>
         </div>
         <div class="px-3 py-2.5">
-          <p class="text-sm font-semibold text-emerald-900">{{ selectedDemandeDetail.nomMaitreStage }}</p>
+          <p class="text-sm font-semibold text-gray-800">{{ selectedDemandeDetail.nomMaitreStage }}</p>
         </div>
       </div>
 
@@ -1027,8 +1027,8 @@
         <div class="px-3 py-2.5">
           <!-- Nom du fichier -->
           <div class="flex items-center gap-2 mb-2.5">
-            <div class="w-7 h-7 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-              <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-7 h-7 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
               </svg>
             </div>
@@ -1038,7 +1038,7 @@
           <div class="flex gap-2">
             <button (click)="accederConvention(selectedDemandeDetail.idstage, 'voir')"
               class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-[11px] font-semibold rounded-lg
-                     border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors">
+                     border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 transition-colors">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -1049,7 +1049,7 @@
             </button>
             <button (click)="accederConvention(selectedDemandeDetail.idstage, 'telecharger')"
               class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-[11px] font-semibold rounded-lg
-                     border border-blue-200 bg-white text-blue-600 hover:bg-blue-50 transition-colors">
+                     border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-colors">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
               </svg>
@@ -1074,8 +1074,8 @@
           <div *ngIf="selectedDemandeDetail.renouvellement.conventionFilename">
             <p class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Convention du renouvellement</p>
             <div class="flex items-center gap-2 bg-white rounded-lg border border-gray-200 p-2.5">
-              <div class="w-6 h-6 bg-indigo-100 rounded-md flex items-center justify-center flex-shrink-0">
-                <svg class="w-3 h-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div class="w-6 h-6 bg-gray-100 rounded-md flex items-center justify-center flex-shrink-0">
+                <svg class="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
               </div>
@@ -1205,13 +1205,14 @@
         <!-- Soumettre rapport -->
         <!-- Point d'entrée unique : demande initiale, selon la règle du serveur (fin de chaîne ou autorisation) -->
         <div *ngIf="selectedDemandeDetail.rapportInfo && !selectedDemandeDetail.rapportInfo.peutSoumettre && !selectedDemandeDetail.rapportInfo.rapportExiste && selectedDemandeDetail.rapportInfo.message && (selectedDemandeDetail.statutAffiche === 'PROLONGE' || selectedDemandeDetail.statusStage === 'EN_COURS')"
-             class="px-3 py-2.5 bg-indigo-50 border border-indigo-200 rounded-xl text-[11px] text-indigo-700">
+             class="px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-[11px] text-gray-600">
           {{ selectedDemandeDetail.rapportInfo.message }}
         </div>
         <button *ngIf="selectedDemandeDetail.rapportInfo?.peutSoumettre"
           (click)="fermerDetail(); soumettreRapport(selectedDemandeDetail.idstage)"
-          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border
-                 border-green-200 bg-green-50 text-green-700 text-xs font-semibold hover:bg-green-100 transition-colors">
+          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white text-xs font-semibold
+                 [@media(hover:hover)]:hover:bg-[#96281b] bg-[#c0392b] transition-colors
+                 focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
           </svg>
@@ -1219,14 +1220,14 @@
         </button>
         <!-- Autorisation de renouvellement admin (TERMINE / EXPIRE) -->
         <div *ngIf="(selectedDemandeDetail.statusStage === 'TERMINE' || selectedDemandeDetail.statusStage === 'EXPIRE') && selectedDemandeDetail.autorisationRenouvellement"
-             class="px-3 py-2.5 bg-indigo-50 border border-indigo-200 rounded-xl flex items-start gap-2">
-          <svg class="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+             class="px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl flex items-start gap-2">
+          <svg class="w-4 h-4 text-gray-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
           </svg>
           <div>
-            <p class="text-xs font-semibold text-indigo-700">Renouvellement autorisé</p>
-            <p class="text-[11px] text-indigo-500 mt-0.5">
+            <p class="text-xs font-semibold text-gray-700">Renouvellement autorisé</p>
+            <p class="text-[11px] text-gray-500 mt-0.5">
               Expire le {{ selectedDemandeDetail.autorisationRenouvellement.expiresAt | date:'dd/MM/yyyy' }}
             </p>
           </div>
@@ -1234,8 +1235,9 @@
         <!-- Renouveler -->
         <button *ngIf="peutRenouveler(selectedDemandeDetail)"
           (click)="fermerDetail(); demanderRenouvellement(selectedDemandeDetail.idstage)"
-          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border
-                 border-sky-200 bg-sky-50 text-sky-700 text-xs font-semibold hover:bg-sky-100 transition-colors">
+          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white text-xs font-semibold
+                 [@media(hover:hover)]:hover:bg-[#96281b] bg-[#c0392b] transition-colors
+                 focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
@@ -1254,23 +1256,23 @@
           </div>
         </div>
         <div *ngIf="selectedDemandeDetail.renouvellement?.statusRenouvellement === 'EN_COURS_DE_TRAITEMENT'"
-             class="px-3 py-2.5 bg-orange-50 border border-orange-200 rounded-xl flex items-start gap-2">
-          <svg class="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+             class="px-3 py-2.5 bg-sky-50 border border-sky-200 rounded-xl flex items-start gap-2">
+          <svg class="w-4 h-4 text-sky-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
           <div>
-            <p class="text-xs font-semibold text-orange-700">Renouvellement en traitement</p>
-            <p class="text-[11px] text-orange-600 mt-0.5">Votre demande est en cours d'examen par l'administration.</p>
+            <p class="text-xs font-semibold text-sky-700">Renouvellement en traitement</p>
+            <p class="text-[11px] text-sky-600 mt-0.5">Votre demande est en cours d'examen par l'administration.</p>
           </div>
         </div>
         <div *ngIf="selectedDemandeDetail.renouvellement?.statusRenouvellement === 'PROGRAMMATION_EN_COURS'"
-             class="px-3 py-2.5 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-2">
-          <svg class="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+             class="px-3 py-2.5 bg-indigo-50 border border-indigo-200 rounded-xl flex items-start gap-2">
+          <svg class="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
           <div>
-            <p class="text-xs font-semibold text-blue-700">Renouvellement approuvé</p>
-            <p class="text-[11px] text-blue-600 mt-0.5">Votre demande a été approuvée, en attente de validation finale.</p>
+            <p class="text-xs font-semibold text-indigo-700">Renouvellement en cours de programmation</p>
+            <p class="text-[11px] text-indigo-600 mt-0.5">Votre demande a été approuvée, en attente de validation finale.</p>
           </div>
         </div>
         <div *ngIf="selectedDemandeDetail.renouvellement?.statusRenouvellement === 'ACCEPTE'"
@@ -1298,8 +1300,9 @@
             </div>
           </div>
           <button (click)="fermerDetail(); ouvrirResoumissionModal(selectedDemandeDetail)"
-            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border
-                   border-orange-200 bg-orange-50 text-orange-700 text-xs font-semibold hover:bg-orange-100 transition-colors">
+            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white text-xs font-semibold
+                   [@media(hover:hover)]:hover:bg-[#96281b] bg-[#c0392b] transition-colors
+                   focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
             </svg>
@@ -1310,7 +1313,7 @@
         <ng-container *ngIf="selectedDemandeDetail.statusStage === 'EN_COURS' && !selectedDemandeDetail.demandeModifEnCours">
           <button (click)="fermerDetail(); ouvrirDemandeModif(selectedDemandeDetail, 'SUSPENSION')"
             class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border
-                   border-orange-200 bg-orange-50 text-orange-700 text-xs font-semibold hover:bg-orange-100 transition-colors">
+                   border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-50 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
@@ -1327,7 +1330,7 @@
         </ng-container>
         <!-- Demande de modification déjà en cours -->
         <div *ngIf="selectedDemandeDetail.demandeModifEnCours"
-          class="flex flex-col gap-2 px-3 py-2.5 rounded-lg border bg-orange-50 border-orange-200 text-orange-700 text-xs">
+          class="flex flex-col gap-2 px-3 py-2.5 rounded-lg border bg-amber-50 border-amber-200 text-amber-700 text-xs">
           <div class="flex items-start gap-2">
             <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -1339,8 +1342,8 @@
           </div>
           <button type="button" (click)="annulerDemandeModif(selectedDemandeDetail)"
             [disabled]="annulingDemandeModif[selectedDemandeDetail.demandeModifEnCours.id]"
-            class="w-full px-3 py-2 rounded-lg border border-orange-300 bg-white text-orange-700 text-xs font-semibold
-                   hover:bg-orange-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            class="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-700 text-xs font-semibold
+                   hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
             {{ annulingDemandeModif[selectedDemandeDetail.demandeModifEnCours.id] ? 'Retrait en cours...' : 'Retirer cette demande' }}
           </button>
         </div>
@@ -1363,126 +1366,138 @@
 <!-- =====================================================
      MODAL DE SOUMISSION DE RAPPORT
      ===================================================== -->
-<div *ngIf="showRapportModal" class="fixed inset-0 z-50 overflow-y-auto">
+<div *ngIf="showRapportModal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
   <!-- Overlay -->
-  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" (click)="fermerRapportModal()"></div>
+  <div class="fixed inset-0 bg-black/40 backdrop-blur-[2px]" (click)="fermerRapportModal()"></div>
 
-  <!-- Modal -->
-  <div class="flex min-h-full items-center justify-center p-4">
-    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-hidden"
-         (click)="$event.stopPropagation()">
+  <!-- Panel -->
+  <div class="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl shadow-2xl
+              max-h-[92vh] flex flex-col overflow-hidden"
+       style="animation: slideUpModal 0.25s ease-out;"
+       (click)="$event.stopPropagation()">
 
-      <!-- Header -->
-      <div class="sticky top-0 bg-gradient-to-r from-green-500 to-green-600 px-6 py-4 flex items-center justify-between">
-        <h2 class="text-lg font-bold text-white">Soumettre le rapport de stage</h2>
-        <button (click)="fermerRapportModal()" class="p-1.5 hover:bg-white/20 rounded-lg transition-colors">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Body -->
-      <div class="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
-        <form [formGroup]="rapportForm" (ngSubmit)="soumettreRapportStage()">
-
-          <!-- Info stage -->
-          <div class="mb-5 p-4 bg-green-50 rounded-xl border border-green-200">
-            <p class="text-sm text-green-800">
-              <span class="font-semibold">Stage :</span> {{ selectedStageDomaine }}
-            </p>
-          </div>
-
-          <!-- Titre du rapport -->
-          <div class="mb-5">
-            <label class="block text-sm font-semibold text-gray-700 mb-2">
-              Titre du rapport <span class="text-red-500">*</span>
-            </label>
-            <input type="text" formControlName="titreRapport"
-                   class="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl text-gray-900
-                          focus:border-green-500 focus:bg-white focus:ring-0 transition-all"
-                   placeholder="Ex: Rapport de stage - Développement Web">
-          </div>
-
-          <!-- Nature du rapport -->
-          <div class="mb-5">
-            <label class="block text-sm font-semibold text-gray-700 mb-2">
-              Nature du rapport
-            </label>
-            <div class="relative">
-              <select formControlName="natureRapport"
-                      class="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200 rounded-xl text-gray-900 font-medium
-                             focus:border-green-500 focus:bg-white focus:ring-0 transition-all appearance-none cursor-pointer">
-                <option value="RAPPORT_STAGE">Rapport de stage</option>
-                <option value="MEMOIRE">Mémoire de fin d'études</option>
-              </select>
-              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <!-- Fichier rapport -->
-          <div class="mb-5">
-            <label class="block text-sm font-semibold text-gray-700 mb-2">
-              Fichier du rapport (PDF, max 5 Mo) <span class="text-red-500">*</span>
-            </label>
-            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl border-2 border-dashed"
-                 [ngClass]="rapportFile.file ? 'border-green-300 bg-green-50' : (rapportFile.error ? 'border-red-300 bg-red-50' : 'border-gray-300')">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-lg flex items-center justify-center"
-                     [ngClass]="rapportFile.file ? 'bg-green-100' : 'bg-gray-200'">
-                  <svg class="w-6 h-6" [ngClass]="rapportFile.file ? 'text-green-600' : 'text-gray-500'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-                <div>
-                  <p class="text-sm font-medium text-gray-900">Rapport PDF</p>
-                  <p class="text-xs text-gray-500" *ngIf="!rapportFile.file && !rapportFile.error">Aucun fichier sélectionné</p>
-                  <p class="text-xs text-green-600" *ngIf="rapportFile.file">{{ rapportFile.name }} ({{ formatFileSize(rapportFile.size) }})</p>
-                  <p class="text-xs text-red-600" *ngIf="rapportFile.error">{{ rapportFile.error }}</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2">
-                <input type="file" id="rapport-file" class="hidden" accept=".pdf" (change)="onRapportFileSelect($event)">
-                <label for="rapport-file" class="px-4 py-2 bg-green-500 text-white text-sm font-medium rounded-lg cursor-pointer hover:bg-green-600 transition-colors">
-                  {{ rapportFile.file ? 'Changer' : 'Choisir' }}
-                </label>
-                <button *ngIf="rapportFile.file" type="button" (click)="removeRapportFile()" class="p-2 text-red-500 hover:bg-red-100 rounded-lg">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
-        </form>
-      </div>
-
-      <!-- Footer -->
-      <div class="sticky bottom-0 bg-gray-50 px-6 py-4 flex gap-3 border-t">
-        <button type="button" (click)="fermerRapportModal()"
-                class="flex-1 px-4 py-3 bg-white border-2 border-gray-300 text-gray-700 font-semibold rounded-xl
-                       hover:bg-gray-50 transition-colors"
-                [disabled]="isSubmittingRapport">
-          Annuler
-        </button>
-        <button type="button" (click)="soumettreRapportStage()"
-                class="flex-1 px-4 py-3 bg-green-500 text-white font-semibold rounded-xl
-                       hover:bg-green-600 transition-colors flex items-center justify-center gap-2
-                       disabled:opacity-50 disabled:cursor-not-allowed"
-                [disabled]="isSubmittingRapport || !isRapportFormValid()">
-          <svg *ngIf="isSubmittingRapport" class="w-5 h-5 animate-spin" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          {{ isSubmittingRapport ? 'Envoi...' : 'Soumettre le rapport' }}
-        </button>
-      </div>
+    <!-- Drag bar mobile -->
+    <div class="flex justify-center pt-2.5 pb-1 sm:hidden flex-shrink-0">
+      <div class="w-8 h-1 bg-gray-300 rounded-full"></div>
     </div>
+
+    <!-- Header -->
+    <div class="flex-shrink-0 px-4 py-3 flex items-center justify-between"
+         style="background:linear-gradient(135deg, #c0392b, #96281b);">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-black text-white tracking-widest uppercase leading-none">SONABHY</p>
+          <p class="text-red-200 text-[10px] mt-0.5">Soumettre le rapport de stage</p>
+        </div>
+      </div>
+      <button (click)="fermerRapportModal()"
+        class="w-7 h-7 bg-white/15 hover:bg-white/30 rounded-lg flex items-center justify-center transition-colors">
+        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 overflow-y-auto p-4">
+      <form [formGroup]="rapportForm" (ngSubmit)="soumettreRapportStage()" class="space-y-4">
+
+        <!-- Info stage -->
+        <div class="px-3 py-2.5 bg-gray-50 rounded-xl border border-gray-100">
+          <p class="text-xs text-gray-700">
+            <span class="font-semibold">Stage :</span> {{ selectedStageDomaine }}
+          </p>
+        </div>
+
+        <!-- Titre du rapport -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1.5">
+            Titre du rapport <span class="text-red-500">*</span>
+          </label>
+          <input type="text" formControlName="titreRapport"
+            class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900
+                   focus:border-red-400 focus:bg-white focus:ring-0 transition-all"
+            placeholder="Ex: Rapport de stage - Développement Web">
+        </div>
+
+        <!-- Nature du rapport -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1.5">
+            Nature du rapport
+          </label>
+          <div class="relative">
+            <select formControlName="natureRapport"
+              class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900
+                     focus:border-red-400 focus:bg-white focus:ring-0 transition-all appearance-none cursor-pointer">
+              <option value="RAPPORT_STAGE">Rapport de stage</option>
+              <option value="MEMOIRE">Mémoire de fin d'études</option>
+            </select>
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fichier rapport -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1.5">
+            Fichier du rapport (PDF, max 5 Mo) <span class="text-red-500">*</span>
+          </label>
+          <div class="flex items-center gap-3 p-2.5 rounded-xl border transition-all"
+            [ngClass]="rapportFile.file ? 'border-green-300 bg-green-50' : (rapportFile.error ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-gray-50')">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+              [ngClass]="rapportFile.file ? 'bg-green-100' : 'bg-gray-200'">
+              <svg class="w-4 h-4" [ngClass]="rapportFile.file ? 'text-green-600' : 'text-gray-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[10px] text-gray-400" *ngIf="!rapportFile.file && !rapportFile.error">Aucun fichier</p>
+              <p class="text-[10px] text-green-600 truncate" *ngIf="rapportFile.file">{{ rapportFile.name }} ({{ formatFileSize(rapportFile.size) }})</p>
+              <p class="text-[10px] text-red-600" *ngIf="rapportFile.error">{{ rapportFile.error }}</p>
+            </div>
+            <input type="file" id="rapport-file" class="hidden" accept=".pdf" (change)="onRapportFileSelect($event)">
+            <label for="rapport-file" class="px-2 py-1 text-[10px] font-semibold rounded-lg cursor-pointer text-white flex-shrink-0" style="background:#c0392b;">
+              {{ rapportFile.file ? 'Changer' : 'Choisir' }}
+            </label>
+            <button *ngIf="rapportFile.file" type="button" (click)="removeRapportFile()" class="p-1 text-red-500 hover:bg-red-100 rounded-lg flex-shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Footer -->
+    <div class="flex-shrink-0 flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-gray-50/60">
+      <button type="button" (click)="fermerRapportModal()"
+        class="flex-1 px-3 py-2.5 bg-white border border-gray-200 text-gray-600 text-xs font-semibold rounded-xl hover:bg-gray-50 transition-colors"
+        [disabled]="isSubmittingRapport">
+        Annuler
+      </button>
+      <button type="button" (click)="soumettreRapportStage()"
+        [disabled]="isSubmittingRapport || !isRapportFormValid()"
+        class="flex-1 px-3 py-2.5 text-white text-xs font-semibold rounded-xl transition-all active:scale-95
+               disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+        style="background:#c0392b;">
+        <svg *ngIf="isSubmittingRapport" class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
+        </svg>
+        {{ isSubmittingRapport ? 'Envoi...' : 'Soumettre le rapport' }}
+      </button>
+    </div>
+
   </div>
 </div>
 
@@ -1820,18 +1835,46 @@
      MODAL — RE-SOUMISSION RENOUVELLEMENT REJETÉ
 ════════════════════════════════════════════════════════ -->
 <div *ngIf="showResoumissionModal && stageForResoumission?.renouvellement"
-     class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+     class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <!-- Overlay -->
+  <div class="fixed inset-0 bg-black/40 backdrop-blur-[2px]"></div>
+
+  <!-- Panel -->
+  <div class="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl shadow-2xl
+              max-h-[92vh] flex flex-col overflow-hidden"
+       style="animation: slideUpModal 0.25s ease-out;">
+
+    <!-- Drag bar mobile -->
+    <div class="flex justify-center pt-2.5 pb-1 sm:hidden flex-shrink-0">
+      <div class="w-8 h-1 bg-gray-300 rounded-full"></div>
+    </div>
+
     <!-- Header -->
-    <div class="px-6 py-5 border-b border-gray-100 bg-orange-50">
-      <h3 class="text-base font-bold text-orange-800">Re-soumettre la demande de renouvellement</h3>
-      <p class="text-sm mt-1 text-orange-600">
-        Corrigez les documents signalés, puis re-soumettez votre demande.
-      </p>
+    <div class="flex-shrink-0 px-4 py-3 flex items-center justify-between"
+         style="background:linear-gradient(135deg, #c0392b, #96281b);">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-black text-white tracking-widest uppercase leading-none">SONABHY</p>
+          <p class="text-red-200 text-[10px] mt-0.5">Re-soumettre la demande de renouvellement</p>
+        </div>
+      </div>
+      <button (click)="fermerResoumissionModal()" [disabled]="isSubmittingResoumission"
+        class="w-7 h-7 bg-white/15 hover:bg-white/30 rounded-lg flex items-center justify-center transition-colors disabled:opacity-50">
+        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
     </div>
 
     <!-- Corps -->
-    <div class="p-6 space-y-4">
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <p class="text-xs text-gray-500">Corrigez les documents signalés, puis re-soumettez votre demande.</p>
+
       <!-- Motif de refus -->
       <div *ngIf="stageForResoumission!.renouvellement!.motifRefus"
            class="px-3 py-2.5 bg-red-50 border border-red-200 rounded-xl">
@@ -1841,12 +1884,12 @@
 
       <!-- Lettre -->
       <div>
-        <p class="text-sm font-medium text-gray-700 mb-1.5">Lettre de motivation</p>
+        <p class="text-xs font-semibold text-gray-700 mb-1.5">Lettre de motivation</p>
         <!-- Lettre non conforme → upload obligatoire -->
         <ng-container *ngIf="stageForResoumission!.renouvellement!.lettreNonConforme">
           <p class="text-xs text-red-500 mb-2">La précédente a été jugée non conforme — veuillez en joindre une nouvelle (PDF, max 5 Mo)</p>
           <label class="flex items-center gap-3 px-4 py-3 border-2 border-dashed rounded-xl cursor-pointer transition-colors"
-                 [ngClass]="resoumissionLettreFile.file ? 'border-green-400 bg-green-50' : resoumissionLettreFile.error ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-gray-50 hover:border-orange-300 hover:bg-orange-50/50'">
+                 [ngClass]="resoumissionLettreFile.file ? 'border-green-400 bg-green-50' : resoumissionLettreFile.error ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-gray-50 hover:border-red-300 hover:bg-red-50/50'">
             <svg class="w-5 h-5 flex-shrink-0" [ngClass]="resoumissionLettreFile.file ? 'text-green-600' : resoumissionLettreFile.error ? 'text-red-500' : 'text-gray-400'"
                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1872,23 +1915,25 @@
         </div>
       </div>
 
-      <!-- Actions -->
-      <div class="flex justify-end gap-3 pt-2">
-        <button (click)="fermerResoumissionModal()" [disabled]="isSubmittingResoumission"
-                class="px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 disabled:opacity-50 transition-colors">
-          Annuler
-        </button>
-        <button (click)="soumettreResoumission()"
-                [disabled]="isSubmittingResoumission || !resoumissionValide"
-                class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white rounded-xl disabled:opacity-50 active:scale-95 transition-all"
-                style="background:#ea580c;">
-          <svg *ngIf="isSubmittingResoumission" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-          </svg>
-          {{ isSubmittingResoumission ? 'Envoi...' : 'Re-soumettre' }}
-        </button>
-      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="flex-shrink-0 flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-gray-50/60">
+      <button (click)="fermerResoumissionModal()" [disabled]="isSubmittingResoumission"
+        class="flex-1 px-3 py-2.5 bg-white border border-gray-200 text-gray-600 text-xs font-semibold rounded-xl hover:bg-gray-50 disabled:opacity-50 transition-colors">
+        Annuler
+      </button>
+      <button (click)="soumettreResoumission()"
+        [disabled]="isSubmittingResoumission || !resoumissionValide"
+        class="flex-1 px-3 py-2.5 text-white text-xs font-semibold rounded-xl transition-all active:scale-95
+               disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+        style="background:#c0392b;">
+        <svg *ngIf="isSubmittingResoumission" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        {{ isSubmittingResoumission ? 'Envoi...' : 'Re-soumettre' }}
+      </button>
     </div>
   </div>
 </div>

@@ -50,7 +50,7 @@ export class Documents {
     this.loadStagesRapports();
   }
 
-  // ── Computed getters pour le hero ──────────────────────────────
+  // ── Computed getters pour le résumé ────────────────────────────
   /** Stages affichés : on masque les stages rejetés/annulés */
   get stagesAffiches(): StageRapport[] {
     return this.stagesRapports.filter(s => s.statusStage !== 'REJETE' && s.statusStage !== 'ANNULE');
@@ -115,7 +115,7 @@ export class Documents {
    * Classes Tailwind pour le badge statut rapport
    */
   getStatusRapportClass(status: string | null): string {
-    return classesStatut(status, 'pastilleBordure');
+    return classesStatut(status, 'pastille');
   }
 
   /**

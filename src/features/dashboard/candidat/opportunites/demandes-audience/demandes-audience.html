@@ -3,19 +3,19 @@
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6">
 
     <!-- En-tête : titre + action principale -->
-    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-      <div>
+    <header class="flex items-start sm:items-end justify-between gap-3 sm:gap-4">
+      <div class="min-w-0">
         <p class="text-xs text-gray-500">Espace candidat</p>
         <h1 class="text-xl sm:text-2xl font-semibold text-gray-900 mt-0.5">Demandes d'audience</h1>
         <p class="text-sm text-gray-500 mt-1">Demandez à rencontrer une direction de la SONABHY.</p>
       </div>
-      <!-- Sans demande, la carte « première demande » porte déjà le bouton -->
-      <button *ngIf="!isLoading && mesDemandes.length > 0" type="button" (click)="ouvrirModal()"
-        class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <!-- Sans demande, la carte « première demande » porte déjà le bouton. Sur téléphone : le signe + seul. -->
+      <button *ngIf="!isLoading && mesDemandes.length > 0" type="button" (click)="ouvrirModal()" aria-label="Nouvelle demande"
+        class="inline-flex items-center justify-center gap-2 flex-shrink-0 w-11 h-11 sm:w-auto sm:h-auto sm:min-h-[44px] text-sm font-semibold sm:py-2.5 sm:px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+        <svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
-        Nouvelle demande
+        <span class="hidden sm:inline">Nouvelle demande</span>
       </button>
     </header>
 
@@ -610,9 +610,9 @@
 
           <!-- Date/heure confirmées par l'agent (si acceptée) -->
           <div *ngIf="demandeDetail.status === 'ACCEPTE' && demandeDetail.dateAudienceConfirmee"
-               class="flex items-center justify-between bg-emerald-50 -mx-3 px-3 py-2 rounded-lg">
-            <span class="text-[10px] text-emerald-700 font-semibold">Date confirmée</span>
-            <span class="text-xs font-bold text-emerald-700">
+               class="flex items-center justify-between bg-green-50 -mx-3 px-3 py-2 rounded-lg">
+            <span class="text-[10px] text-green-700 font-semibold">Date confirmée</span>
+            <span class="text-xs font-bold text-green-700">
               {{ demandeDetail.dateAudienceConfirmee | date:'dd/MM/yyyy' }} à {{ demandeDetail.heureAudienceConfirmee }}
             </span>
           </div>
