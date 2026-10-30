@@ -1,9 +1,9 @@
 @if (visible) {
   <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100vw-2rem)] max-w-md
-              bg-white border border-blue-200 rounded-2xl shadow-xl px-5 py-4
-              flex items-center gap-4">
+              bg-white border border-gray-200 rounded-xl shadow-xl px-4 py-3
+              flex items-center gap-3">
     <!-- Icône -->
-    <img src="logo-sonabhy.png" alt="SONABHY" class="w-12 h-12 rounded-xl flex-shrink-0 object-contain">
+    <img src="logo-sonabhy.png" alt="SONABHY" class="w-10 h-10 rounded-lg flex-shrink-0 object-contain">
 
     @if (mode === 'install') {
       <!-- Texte installation -->
@@ -14,15 +14,15 @@
         </p>
       </div>
       <!-- Boutons installation -->
-      <div class="flex flex-col gap-1.5 flex-shrink-0">
+      <div class="flex flex-col flex-shrink-0">
         <button
           (click)="install()"
-          class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
+          class="min-h-[36px] bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
           Installer
         </button>
         <button
           (click)="dismiss()"
-          class="text-gray-400 hover:text-gray-600 text-xs px-3 py-1.5 rounded-lg transition-colors">
+          class="min-h-[36px] text-gray-500 [@media(hover:hover)]:hover:text-gray-700 text-xs px-3 py-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
           Plus tard
         </button>
       </div>
