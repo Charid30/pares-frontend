@@ -132,6 +132,11 @@ export class CandidatLayout implements OnInit, OnDestroy {
     this.userMenuOpen = !this.userMenuOpen;
   }
 
+  fermerMenus(): void {
+    this.mobileMenuOpen = false;
+    this.userMenuOpen = false;
+  }
+
   toggleOpportunitesMenuMobile(): void {
     this.opportunitesMenuMobileOpen = !this.opportunitesMenuMobileOpen;
   }
