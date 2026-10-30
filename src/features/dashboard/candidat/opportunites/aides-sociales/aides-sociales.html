@@ -1,312 +1,131 @@
-<!-- aides-sociales.html — Design unifié profil SONABHY (candidat) -->
-<div class="min-h-screen bg-slate-50">
+<!-- aides-sociales.html — épuré comme « Mes stages » : une colonne, onglets de statut avec compteurs, cartes plates -->
+<div class="min-h-screen bg-gray-50">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6">
 
-  <!-- ══════════════════════════════════════════════════════
-       HERO
-       ══════════════════════════════════════════════════════ -->
-  <div class="relative bg-slate-900 overflow-hidden">
-    <!-- Dot pattern -->
-    <div class="absolute inset-0 opacity-[0.04]"
-         style="background-image: radial-gradient(circle, #ffffff 1px, transparent 1px); background-size: 28px 28px;"></div>
-    <!-- Lueur rouge -->
-    <div class="absolute inset-0 flex items-start justify-center pointer-events-none pt-8">
-      <div class="w-[500px] h-[200px] bg-primary-500/10 rounded-full blur-3xl"></div>
-    </div>
-    <!-- Ligne décorative bas -->
-    <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary-500/40 to-transparent"></div>
-
-    <div class="container-custom relative z-10 py-10 md:py-14">
-
-      <!-- Ligne supérieure : icône + identité + bouton -->
-      <div class="flex flex-row items-center gap-4 md:gap-6">
-
-        <!-- Icône aides sociales -->
-        <div class="w-14 h-14 md:w-20 md:h-20 bg-primary-500 rounded-2xl flex items-center justify-center
-                    text-white shadow-2xl ring-4 ring-white/10 flex-shrink-0">
-          <svg class="w-7 h-7 md:w-10 md:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-          </svg>
-        </div>
-
-        <!-- Identité -->
-        <div class="flex-1 min-w-0 text-left">
-          <p class="text-primary-400 text-xs font-semibold uppercase tracking-widest">Dashboard candidat</p>
-          <h1 class="text-xl md:text-3xl font-bold text-white mt-0.5 tracking-tight">Aides Sociales</h1>
-          <p class="text-xs md:text-sm text-gray-400 mt-1">Soumettez vos demandes d'aide scolaire, médicale, funéraire et autres</p>
-        </div>
-
-        <!-- Bouton nouvelle demande -->
-        <button (click)="ouvrirCreateModal()"
-                [disabled]="!ifuLoaded || !hasDocumentFiscal"
-                [title]="!ifuLoaded ? 'Chargement...' : (!hasDocumentFiscal ? 'Renseignez votre IFU ou récépissé dans votre profil' : '')"
-                class="flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-2 md:py-2.5 bg-primary-500 hover:bg-primary-600 text-white
-                       text-xs md:text-sm font-medium rounded-xl transition-all shadow-lg shadow-primary-500/25 flex-shrink-0
-                       disabled:opacity-50 disabled:cursor-not-allowed">
-          <svg class="w-3.5 h-3.5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-          </svg>
-          <span class="hidden sm:inline">Nouvelle demande</span>
-          <span class="sm:hidden">Nouveau</span>
-        </button>
-
-      </div>
-
-      <!-- Stats row -->
-      <div class="grid grid-cols-3 gap-0 mt-8 pt-8 border-t border-white/10">
-        <div class="text-center px-2 sm:px-4">
-          <p class="text-xl sm:text-2xl md:text-3xl font-bold text-white">{{ pagination.total }}</p>
-          <p class="text-[10px] sm:text-xs text-gray-400 mt-1 uppercase tracking-wide">Total</p>
-        </div>
-        <div class="text-center px-2 sm:px-4 border-x border-white/10">
-          <p class="text-xl sm:text-2xl md:text-3xl font-bold text-amber-400">{{ countEnAttente }}</p>
-          <p class="text-[10px] sm:text-xs text-gray-400 mt-1 uppercase tracking-wide">En attente</p>
-        </div>
-        <div class="text-center px-2 sm:px-4">
-          <p class="text-xl sm:text-2xl md:text-3xl font-bold text-green-400">{{ countValidee }}</p>
-          <p class="text-[10px] sm:text-xs text-gray-400 mt-1 uppercase tracking-wide">Validées</p>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ══════════════════════════════════════════════════════
-       CONTENU
-       ══════════════════════════════════════════════════════ -->
-  <div class="container-custom py-8 md:py-12">
-
-    <!-- Section header -->
-    <div class="mb-6">
-      <p class="text-primary-500 text-xs font-semibold uppercase tracking-widest">Mes demandes</p>
-      <h2 class="text-xl font-bold text-gray-900 mt-1">Aides sociales</h2>
-      <div class="w-12 h-0.5 bg-primary-500 mt-2 rounded-full"></div>
-    </div>
-
-    <!-- Alerte identifiant fiscal manquant -->
-    <div *ngIf="ifuLoaded && !hasDocumentFiscal"
-      class="flex items-start gap-3 p-4 rounded-2xl border border-amber-200 bg-amber-50 mb-6">
-      <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-          d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
+    <!-- En-tête : titre + action principale -->
+    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
       <div>
-        <p class="text-sm font-semibold text-amber-800">Identifiant fiscal requis</p>
-        <p class="text-xs mt-0.5 text-amber-700">
-          Pour soumettre une demande d'aide sociale, renseignez votre <strong>numéro IFU</strong> ou votre
-          <strong>numéro de récépissé</strong> dans <strong>Mon Profil → Informations personnelles</strong>.
-        </p>
+        <p class="text-xs text-gray-500">Espace candidat</p>
+        <h1 class="text-xl sm:text-2xl font-semibold text-gray-900 mt-0.5">Aides sociales</h1>
+        <p class="text-sm text-gray-500 mt-1">Demandez une aide scolaire, médicale, pour des funérailles et autres.</p>
       </div>
-    </div>
+      <!-- Sans demande, la carte « première demande » porte déjà le bouton -->
+      <button *ngIf="ifuLoaded && hasDocumentFiscal && pagination.total > 0" type="button" (click)="ouvrirCreateModal()"
+        class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Nouvelle demande
+      </button>
+    </header>
 
+    <!-- Identifiant fiscal manquant : à faire avant toute demande -->
+    <section *ngIf="ifuLoaded && !hasDocumentFiscal" aria-label="Identifiant fiscal requis"
+      class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+      <p class="flex-1 text-sm text-amber-900">
+        Pour déposer une demande d'aide, renseignez votre <span class="font-semibold">numéro IFU</span> ou votre
+        <span class="font-semibold">numéro de récépissé</span> dans votre profil.
+      </p>
+      <a routerLink="/dashboard/candidat/profil"
+        class="inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs font-semibold py-2 px-4 rounded-lg bg-white border border-amber-300 text-amber-900 [@media(hover:hover)]:hover:bg-amber-100 active:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+        Compléter mon profil
+      </a>
+    </section>
 
-    <!-- Filtres -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-6">
-      <!-- Ligne 1: recherche + actualiser -->
-      <div class="flex gap-2 mb-3">
-        <div class="relative flex-1">
-          <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-          <input type="text" [(ngModel)]="searchTerm" (input)="appliquerFiltres()"
-            placeholder="Rechercher une demande..."
-            class="w-full pl-9 pr-3 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-400 focus:bg-white focus:border-transparent transition-all">
-        </div>
-        <button (click)="loadMesDemandes()"
-          class="px-3 py-2.5 bg-primary-50 text-primary-700 rounded-xl text-sm font-medium hover:bg-primary-100 active:scale-95 transition-all flex-shrink-0 flex items-center gap-1.5 border border-primary-200">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span class="hidden sm:inline">Actualiser</span>
+    <!-- Onglets à partir de 4 demandes, recherche à partir de 6 (en base : 3 demandes au plus par candidat) -->
+    <ng-container *ngIf="pagination.total >= 4">
+      <nav class="flex gap-1 border-b border-gray-200 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" aria-label="Filtrer par statut">
+        <button *ngFor="let o of ongletsStatut" type="button" (click)="choisirStatut(o.cle)"
+          [attr.aria-pressed]="filtreStatut === o.cle"
+          class="min-h-[44px] lg:min-h-[36px] px-3 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] rounded-t"
+          [ngClass]="filtreStatut === o.cle ? 'border-[#c0392b] text-gray-900 font-semibold' : 'border-transparent text-gray-500 [@media(hover:hover)]:hover:text-gray-800'">
+          {{ o.libelle }} <span class="ml-1 text-xs" [ngClass]="filtreStatut === o.cle ? 'text-gray-600' : 'text-gray-400'">{{ o.cle ? getCountByStatut(o.cle) : pagination.total }}</span>
         </button>
+      </nav>
+
+      <div *ngIf="pagination.total >= 6" class="relative">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="search" [(ngModel)]="searchTerm" (input)="appliquerFiltres()" aria-label="Rechercher une demande"
+          placeholder="Rechercher par objet ou type"
+          class="w-full min-h-[44px] lg:min-h-[38px] pl-9 pr-3 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c0392b] focus:border-transparent">
       </div>
-      <!-- Ligne 2: pills filtres statut -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="relative">
-          <select [(ngModel)]="filtreStatut" (change)="appliquerFiltres()"
-            class="appearance-none pl-3 pr-7 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-400"
-            [ngClass]="filtreStatut ? 'bg-primary-50 border-primary-300 text-primary-800' : 'bg-gray-50 border-gray-200 text-gray-600 hover:border-gray-300'">
-            <option value="">Tous les statuts</option>
-            <option value="EN_ATTENTE">En attente</option>
-            <option value="EN_TRAITEMENT">En traitement</option>
-            <option value="VALIDEE">Validée</option>
-            <option value="REJETEE">Rejetée</option>
-            <option value="CLOTUREE">Clôturée</option>
-          </select>
-          <svg class="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 pointer-events-none"
-               [ngClass]="filtreStatut ? 'text-primary-600' : 'text-gray-400'"
-               fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
-          </svg>
-        </div>
-        <button *ngIf="filtreStatut || searchTerm" (click)="effacerFiltres()"
-          class="flex items-center gap-1 pl-2.5 pr-3 py-1.5 rounded-full text-xs font-medium bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 active:scale-95 transition-all">
-          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-          Effacer
-        </button>
-        <span class="ml-auto text-xs text-gray-400">
-          {{ pagination.total }} demande{{ pagination.total > 1 ? 's' : '' }}
-        </span>
-      </div>
+    </ng-container>
+
+    <!-- Chargement -->
+    <div *ngIf="isLoading" class="space-y-3" aria-busy="true">
+      <div *ngFor="let i of [1, 2]" class="h-28 rounded-xl bg-white border border-gray-200 animate-pulse"></div>
     </div>
 
-    <!-- Loader -->
-    <app-loader *ngIf="isLoading" message="Chargement de vos demandes..."></app-loader>
-
-    <!-- Erreur -->
-    <div *ngIf="errorMessage && !isLoading"
-      class="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-2xl text-red-700 mb-6">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <p class="text-sm font-medium">{{ errorMessage }}</p>
+    <!-- Erreur de chargement -->
+    <div *ngIf="errorMessage && !isLoading" class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
+      <p class="flex-1">{{ errorMessage }}</p>
+      <button type="button" (click)="loadMesDemandes()" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100 w-full sm:w-auto">Réessayer</button>
     </div>
 
-    <!-- Liste + état vide -->
-    <div *ngIf="!isLoading" class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <ng-container *ngIf="!isLoading && !errorMessage">
 
-      <!-- État vide -->
-      <div *ngIf="mesDemandesFiltrees.length === 0 && !errorMessage" class="text-center py-16 px-6">
-        <div class="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <svg class="w-7 h-7 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-          </svg>
-        </div>
-        <h3 class="text-sm font-semibold text-gray-700 mb-1">
-          {{ searchTerm || filtreStatut ? 'Aucune demande trouvée' : 'Aucune demande d\'aide' }}
-        </h3>
-        <p class="text-xs text-gray-400 mb-4">
-          {{ searchTerm || filtreStatut
-            ? 'Aucune demande ne correspond à vos critères.'
-            : 'Vous n\'avez pas encore soumis de demande d\'aide sociale.' }}
-        </p>
-        <button (click)="ouvrirCreateModal()"
-          [disabled]="!ifuLoaded || !hasDocumentFiscal"
-          [title]="!ifuLoaded ? 'Chargement...' : (!hasDocumentFiscal ? 'Renseignez votre IFU ou récépissé dans votre profil' : '')"
-          class="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white text-xs font-semibold rounded-xl transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
+      <!-- Aucune demande -->
+      <section *ngIf="pagination.total === 0" class="bg-white rounded-xl border border-gray-200 text-center py-12 px-4">
+        <h2 class="text-base font-semibold text-gray-900">Faites votre première demande d'aide</h2>
+        <p class="text-sm text-gray-500 mt-1 max-w-sm mx-auto">Indiquez l'objet de votre demande et joignez votre CNIB et votre lettre de demande.</p>
+        <button *ngIf="ifuLoaded && hasDocumentFiscal" type="button" (click)="ouvrirCreateModal()"
+          class="mt-5 inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
           Créer une demande
         </button>
-      </div>
+      </section>
 
-      <!-- Items -->
-      <div *ngFor="let demande of mesDemandesFiltrees; let last = last"
-        class="px-4 py-4 transition-colors hover:bg-gray-50/60 cursor-pointer"
-        [class.border-b]="!last" [class.border-gray-100]="!last"
-        (click)="voirDetails(demande)">
-        <div class="flex items-start gap-3">
+      <!-- Aucun résultat pour l'onglet ou la recherche -->
+      <p *ngIf="pagination.total > 0 && mesDemandesFiltrees.length === 0"
+         class="bg-white rounded-xl border border-gray-200 text-center text-sm text-gray-500 py-10 px-4">
+        Aucune demande ne correspond.
+        <button type="button" (click)="effacerFiltres()" class="ml-1 font-semibold text-[#c0392b] underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] rounded">Tout afficher</button>
+      </p>
 
-          <!-- Barre statut latérale -->
-          <div class="w-1 self-stretch rounded-full flex-shrink-0 mt-1"
-               [ngClass]="getStatutBarClass(demande.statusAide)"></div>
-
-          <!-- Icône type -->
-          <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5"
-            [ngClass]="getTypeClass(demande.typeAide)">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                [attr.d]="getTypeIcon(demande.typeAide)" />
-            </svg>
+      <!-- Cartes des demandes -->
+      <ul class="space-y-3" aria-label="Mes demandes d'aide">
+        <li *ngFor="let demande of mesDemandesFiltrees" class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs text-sky-700">{{ libelleType(demande.typeAide) }}</p>
+              <!-- Objets jusqu'à 200 caractères en base : deux lignes, le reste dans le détail -->
+              <h2 class="text-sm sm:text-base font-semibold text-gray-900 mt-0.5 break-words line-clamp-2" [title]="demande.titre">{{ demande.titre }}</h2>
+            </div>
+            <span class="shrink-0 text-xs font-medium px-2.5 py-1 rounded-md" [ngClass]="getStatutClass(demande.statusAide)">
+              {{ getStatutLabel(demande.statusAide) }}
+            </span>
           </div>
 
-          <!-- Contenu -->
-          <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
-                [ngClass]="getTypeClass(demande.typeAide)">
-                {{ demande.typeAide }}
-              </span>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border"
-                [ngClass]="getStatutClass(demande.statusAide)">
-                {{ getStatutLabel(demande.statusAide) }}
-              </span>
+          <p *ngIf="demande.description" class="mt-2 text-sm text-gray-600 line-clamp-2 break-words">{{ demande.description }}</p>
+
+          <p *ngIf="demande.statusAide === 'REJETEE' && demande.motifRefus"
+             class="mt-3 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-800">
+            <span class="font-semibold">Motif du rejet :</span> {{ demande.motifRefus }}
+          </p>
+
+          <!-- Pas de « Pièces jointes » : CNIB et document sont obligatoires (toujours présents en base) -->
+          <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+            <div>
+              <dt class="text-gray-500">Soumise le</dt>
+              <dd class="text-gray-900 mt-0.5">{{ demande.createdDate | date:'dd/MM/yyyy' }}</dd>
             </div>
+          </dl>
 
-            <p class="text-xs font-semibold text-gray-800 truncate">{{ demande.titre }}</p>
-            <p *ngIf="demande.description" class="text-xs text-gray-500 truncate mt-0.5">{{ demande.description }}</p>
-
-            <!-- Fichiers joints -->
-            <div class="flex items-center gap-3 mt-1">
-              <span *ngIf="demande.cnib_filename" class="text-[10px] text-gray-400 flex items-center gap-1">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                CNIB
-              </span>
-              <span *ngIf="demande.demandeAide_filename" class="text-[10px] text-gray-400 flex items-center gap-1">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                Documents
-              </span>
-            </div>
-
-            <p class="text-xs text-gray-400 mt-1">
-              Soumise le {{ demande.createdDate | date:'dd/MM/yy' }}
-            </p>
-
-            <div *ngIf="demande.statusAide === 'REJETEE' && demande.motifRefus"
-              class="mt-2 px-2.5 py-1.5 rounded-lg text-xs bg-red-50 text-red-700">
-              <span class="font-semibold">Motif :</span> {{ demande.motifRefus }}
-            </div>
+          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row gap-2">
+            <button type="button" (click)="voirDetails(demande)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100">Voir le détail</button>
           </div>
-
-          <!-- Actions -->
-          <div class="flex flex-col items-end gap-1.5 flex-shrink-0 mt-0.5">
-            <button (click)="voirDetails(demande); $event.stopPropagation()"
-              class="text-[10px] px-2 py-1 rounded-lg border border-primary-100 bg-primary-50 text-primary-600 flex items-center gap-1 transition-colors hover:bg-primary-100">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              Détails
-            </button>
-          </div>
-
-        </div>
-      </div>
+        </li>
+      </ul>
 
       <!-- Pagination -->
-      <div *ngIf="pagination.totalPages > 1"
-        class="px-4 py-3 border-t border-gray-100 flex items-center justify-between bg-gray-50/40">
-        <p class="text-[10px] text-gray-400">
-          Page {{ pagination.page }}/{{ pagination.totalPages }}
-          · {{ pagination.total }} résultat{{ pagination.total > 1 ? 's' : '' }}
-        </p>
-        <div class="flex items-center gap-1.5">
-          <button (click)="allerPage(pagination.page - 1)" [disabled]="!pagination.hasPrev"
-            class="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-white
-                   disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <span class="text-xs font-semibold text-gray-600 min-w-[3rem] text-center">
-            {{ pagination.page }}/{{ pagination.totalPages }}
-          </span>
-          <button (click)="allerPage(pagination.page + 1)" [disabled]="!pagination.hasNext"
-            class="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-white
-                   disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-      </div>
+      <nav *ngIf="pagination.totalPages > 1" class="flex items-center justify-between gap-3" aria-label="Pages">
+        <button type="button" (click)="allerPage(pagination.page - 1)" [disabled]="!pagination.hasPrev" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100 disabled:opacity-40">Précédente</button>
+        <span class="text-xs text-gray-500">Page {{ pagination.page }} sur {{ pagination.totalPages }}</span>
+        <button type="button" (click)="allerPage(pagination.page + 1)" [disabled]="!pagination.hasNext" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100 disabled:opacity-40">Suivante</button>
+      </nav>
 
-    </div>
-
+    </ng-container>
   </div>
 </div>
 

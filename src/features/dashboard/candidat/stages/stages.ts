@@ -143,14 +143,38 @@ export class Stages implements OnInit {
     this.activeFilter = filter;
   }
 
-  get demandesFiltrees(): DemandeStage[] {
-    if (this.activeFilter === 'en_cours') {
-      return this.mesDemandesStage.filter(s => s.statusStage === 'EN_COURS' || s.statusStage === 'ACCEPTE');
+  readonly ongletsFiltre: { cle: 'tous' | 'en_cours' | 'rejetees'; libelle: string }[] = [
+    { cle: 'tous', libelle: 'Toutes' },
+    { cle: 'en_cours', libelle: 'En cours' },
+    { cle: 'rejetees', libelle: 'Rejetées' },
+  ];
+
+  /** Repère « Comment se déroule une demande de stage ? » (circuit validé le 2026-10-21) */
+  readonly deroulementDemande = [
+    { titre: 'Dépôt de la demande', texte: 'Toutes les pièces sont demandées au dépôt, en PDF (1 Mo maximum chacune).' },
+    { titre: 'Examen par la direction', texte: 'La direction choisie vérifie vos pièces, puis approuve ou rejette la demande.' },
+    { titre: 'Programmation', texte: 'Les ressources humaines préparent votre convention et fixent la date de début.' },
+    { titre: 'Stage accepté', texte: 'La convention est jointe : vous pouvez la consulter et la télécharger ici.' },
+    { titre: 'Fin du stage', texte: 'Soumettez votre rapport ; une fois validé, votre attestation est délivrée.' },
+  ];
+
+  private filtrerDemandes(filtre: 'tous' | 'en_cours' | 'rejetees'): DemandeStage[] {
+    if (filtre === 'en_cours') {
+      // « Prolongé » : stage initial expiré dont le renouvellement est en cours (statut calculé)
+      return this.mesDemandesStage.filter(s => s.statusStage === 'EN_COURS' || s.statusStage === 'ACCEPTE' || s.statutAffiche === 'PROLONGE');
     }
-    if (this.activeFilter === 'rejetees') {
+    if (filtre === 'rejetees') {
       return this.mesDemandesStage.filter(s => s.statusStage === 'REJETE' || s.statusStage === 'ANNULE');
     }
     return this.mesDemandesStage;
+  }
+
+  get demandesFiltrees(): DemandeStage[] {
+    return this.filtrerDemandes(this.activeFilter);
+  }
+
+  nombreDemandes(filtre: 'tous' | 'en_cours' | 'rejetees'): number {
+    return this.filtrerDemandes(filtre).length;
   }
 
   // Formulaire de demande de stage
@@ -550,18 +574,6 @@ export class Stages implements OnInit {
    */
   get stageRejeteExistant(): DemandeStage | undefined {
     return this.mesDemandesStage.find(s => s.statusStage === 'REJETE');
-  }
-
-  get countEnAttente(): number {
-    return this.mesDemandesStage.filter(s =>
-      s.statusStage === 'EN_ATTENTE' || s.statusStage === 'PROGRAMMATION_EN_COURS'
-    ).length;
-  }
-
-  get countEnCours(): number {
-    return this.mesDemandesStage.filter(s =>
-      s.statusStage === 'EN_COURS' || s.statusStage === 'ACCEPTE'
-    ).length;
   }
 
   /**
@@ -1071,6 +1083,17 @@ export class Stages implements OnInit {
    */
   getStatusClass(status: string): string {
     return classesStatut(status, 'bordureCouleur');
+  }
+
+  /** Pastille sans bordure des cartes de la liste */
+  classesPastille(status: string): string {
+    return classesStatut(status, 'pastille');
+  }
+
+  /** Statut du renouvellement lié, tel qu'affiché sur la carte (rapport soumis = renouvellement terminé) */
+  statutRenouvellement(demande: DemandeStage): string {
+    const statut = demande.renouvellement?.statusRenouvellement || '';
+    return statut === 'RAPPORT_SOUMIS' ? 'TERMINE' : statut;
   }
 
   /**

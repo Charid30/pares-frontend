@@ -1,307 +1,134 @@
-<!-- Design unifié avec « Mes stages » (hero SONABHY, cartes, sidebar, modal détail) -->
-<div class="min-h-screen bg-slate-50">
+<!-- mes-renouvellements.html — épuré comme « Mes stages » : une colonne, cartes plates, onglets avec compteurs -->
+<div class="min-h-screen bg-gray-50">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6">
 
-  <!-- ══════════════════════════════════════════════════════
-       HERO — même langage que « Mes stages »
-       ══════════════════════════════════════════════════════ -->
-  <div class="relative bg-slate-900 overflow-hidden">
-    <div class="absolute inset-0 opacity-[0.04]"
-         style="background-image: radial-gradient(circle, #ffffff 1px, transparent 1px); background-size: 28px 28px;"></div>
-    <div class="absolute inset-0 flex items-start justify-center pointer-events-none pt-8">
-      <div class="w-[500px] h-[200px] bg-primary-500/10 rounded-full blur-3xl"></div>
+    <!-- En-tête : titre + retour aux stages (le renouvellement se demande depuis « Mes stages ») -->
+    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div>
+        <p class="text-xs text-gray-500">Espace candidat</p>
+        <h1 class="text-xl sm:text-2xl font-semibold text-gray-900 mt-0.5">Mes renouvellements</h1>
+      </div>
+      <a *ngIf="!loading && renouvellements.length > 0" routerLink="../stages" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100 w-full sm:w-auto">
+        Voir mes stages
+      </a>
+    </header>
+
+    <!-- Chargement -->
+    <div *ngIf="loading" class="space-y-3" aria-busy="true">
+      <div class="h-10 rounded-lg bg-white border border-gray-200 animate-pulse"></div>
+      <div *ngFor="let i of [1, 2]" class="h-32 rounded-xl bg-white border border-gray-200 animate-pulse"></div>
     </div>
-    <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary-500/40 to-transparent"></div>
 
-    <div class="container-custom relative z-10 py-10 md:py-14">
-      <div class="flex flex-row items-center gap-4 md:gap-6">
-        <!-- Icône renouvellement -->
-        <div class="relative flex-shrink-0">
-          <div class="w-14 h-14 md:w-20 md:h-20 bg-primary-500 rounded-2xl flex items-center justify-center text-white shadow-2xl ring-4 ring-white/10">
-            <svg class="w-7 h-7 md:w-10 md:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-          </div>
-          <div *ngIf="totalActifs > 0"
-               class="absolute -bottom-1.5 -right-1.5 w-6 h-6 bg-green-500 rounded-lg flex items-center justify-center ring-2 ring-slate-900">
-            <svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-            </svg>
-          </div>
-        </div>
+    <!-- Erreur de chargement -->
+    <div *ngIf="error && !loading" class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
+      <p class="flex-1">{{ error }}</p>
+      <button type="button" (click)="charger()" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100 w-full sm:w-auto">Réessayer</button>
+    </div>
 
-        <!-- Identité -->
-        <div class="flex-1 min-w-0 text-left">
-          <p class="text-primary-400 text-xs font-semibold uppercase tracking-widest">Dashboard candidat</p>
-          <h1 class="text-xl md:text-3xl font-bold text-white mt-0.5 tracking-tight">Mes Renouvellements</h1>
-          <div class="flex flex-wrap items-center justify-start gap-2 mt-2">
-            <span class="text-sm text-gray-400">Suivez la prolongation de vos stages à la SONABHY</span>
-          </div>
-        </div>
+    <ng-container *ngIf="!loading && !error">
 
-        <!-- Retour aux stages -->
+      <!-- Onglets avec compteurs -->
+      <!-- En base, un candidat a 1 ou 2 renouvellements : les onglets n'apparaissent qu'à partir de 4 -->
+      <nav *ngIf="renouvellements.length >= 4" class="flex gap-1 border-b border-gray-200" aria-label="Filtrer les renouvellements">
+        <button *ngFor="let o of ongletsFiltre" type="button" (click)="setFilter(o.cle)"
+          [attr.aria-pressed]="activeFilter === o.cle"
+          class="min-h-[44px] lg:min-h-[36px] px-3 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] rounded-t"
+          [ngClass]="activeFilter === o.cle ? 'border-[#c0392b] text-gray-900 font-semibold' : 'border-transparent text-gray-500 [@media(hover:hover)]:hover:text-gray-800'">
+          {{ o.libelle }} <span class="ml-1 text-xs" [ngClass]="activeFilter === o.cle ? 'text-gray-600' : 'text-gray-400'">{{ nombreRenouvellements(o.cle) }}</span>
+        </button>
+      </nav>
+
+      <!-- État vide -->
+      <section *ngIf="renouvellements.length === 0" class="bg-white rounded-xl border border-gray-200 text-center py-12 px-4">
+        <h2 class="text-base font-semibold text-gray-900">Aucun renouvellement pour l'instant</h2>
+        <p class="text-sm text-gray-500 mt-1 max-w-sm mx-auto">
+          Le renouvellement se demande depuis « Mes stages », dans la dernière semaine de votre stage.
+        </p>
         <a routerLink="../stages"
-           class="flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-2 md:py-2.5 rounded-xl text-xs md:text-sm font-medium transition-all duration-200 flex-shrink-0
-                  bg-white/10 border border-white/20 text-gray-200 hover:bg-white/20 cursor-pointer">
-          <svg class="w-3.5 h-3.5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-          </svg>
-          <span class="hidden sm:inline">Mes stages</span>
-          <span class="sm:hidden">Stages</span>
+          class="mt-5 inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+          Voir mes stages
         </a>
-      </div>
+      </section>
 
-      <!-- Stats row -->
-      <div class="grid grid-cols-3 gap-0 mt-8 pt-8 border-t border-white/10">
-        <div class="text-center px-2 sm:px-4">
-          <p class="text-xl sm:text-2xl md:text-3xl font-bold text-white">{{ renouvellements.length }}</p>
-          <p class="text-[10px] sm:text-xs text-gray-400 mt-1 uppercase tracking-wide">Total</p>
-        </div>
-        <div class="text-center px-2 sm:px-4 border-x border-white/10">
-          <p class="text-xl sm:text-2xl md:text-3xl font-bold text-amber-400">{{ totalActifs }}</p>
-          <p class="text-[10px] sm:text-xs text-gray-400 mt-1 uppercase tracking-wide">En cours</p>
-        </div>
-        <div class="text-center px-2 sm:px-4">
-          <p class="text-xl sm:text-2xl md:text-3xl font-bold text-green-400">{{ totalTermines }}</p>
-          <p class="text-[10px] sm:text-xs text-gray-400 mt-1 uppercase tracking-wide">Terminés</p>
-        </div>
-      </div>
-    </div>
-  </div>
+      <!-- État vide filtré -->
+      <p *ngIf="renouvellements.length > 0 && renouvellementsFiltres.length === 0"
+         class="bg-white rounded-xl border border-gray-200 text-center text-sm text-gray-500 py-10 px-4">
+        Aucun renouvellement dans cet onglet.
+      </p>
 
-  <!-- ══════════════════════════════════════════════════════
-       CONTENU
-       ══════════════════════════════════════════════════════ -->
-  <div class="container-custom py-8 md:py-12">
+      <!-- Cartes des renouvellements -->
+      <ul class="space-y-3" aria-label="Mes renouvellements">
+        <li *ngFor="let r of renouvellementsFiltres" class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
 
-    <!-- Loader -->
-    <div *ngIf="loading" class="flex justify-center py-16">
-      <div class="animate-spin rounded-full h-10 w-10 border-[3px] border-primary-100" style="border-top-color:#c0392b;"></div>
-    </div>
-
-    <!-- Erreur -->
-    <div *ngIf="error && !loading" class="mb-6 bg-red-50 border border-red-200 rounded-2xl p-4 flex items-center gap-3 text-red-700 text-sm">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-      </svg>
-      {{ error }}
-    </div>
-
-    <div *ngIf="!loading" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-      <!-- ── Colonne principale (2/3) ── -->
-      <div class="lg:col-span-2 space-y-8">
-        <section>
-          <div class="mb-4">
-            <span class="text-primary-500 text-xs font-semibold uppercase tracking-widest">Vos demandes</span>
-            <h2 class="text-xl font-bold text-gray-900 mt-1">Suivi des renouvellements</h2>
-            <div class="w-12 h-0.5 bg-primary-500 mt-3 rounded-full"></div>
-          </div>
-
-          <!-- Onglets de filtre -->
-          <div class="flex items-center gap-2 mb-6">
-            <button type="button" (click)="setFilter('tous')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors"
-              [ngClass]="activeFilter === 'tous' ? 'bg-gray-900 text-white' : 'bg-gray-50 border border-gray-200 text-gray-600 hover:border-gray-300'">
-              Tous
-            </button>
-            <button type="button" (click)="setFilter('en_cours')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors"
-              [ngClass]="activeFilter === 'en_cours' ? 'bg-gray-900 text-white' : 'bg-gray-50 border border-gray-200 text-gray-600 hover:border-gray-300'">
-              En cours
-            </button>
-            <button type="button" (click)="setFilter('rejetes')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors"
-              [ngClass]="activeFilter === 'rejetes' ? 'bg-gray-900 text-white' : 'bg-gray-50 border border-gray-200 text-gray-600 hover:border-gray-300'">
-              Rejetés
-            </button>
-          </div>
-
-          <!-- Header liste -->
-          <div class="bg-white border border-gray-100 rounded-2xl px-6 py-4 shadow-sm flex items-center justify-between mb-4">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 bg-primary-50 rounded-xl flex items-center justify-center">
-                <svg class="w-4 h-4 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                </svg>
-              </div>
-              <p class="text-sm font-semibold text-gray-800">Mes renouvellements</p>
+          <!-- Type, domaine, statut -->
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs text-gray-500">
+                Renouvellement<ng-container *ngIf="r.dureeDemandee"> de {{ r.dureeDemandee }} mois</ng-container>
+                <ng-container *ngIf="r.stageActuel?.type"> · <span class="text-sky-700">{{ r.stageActuel?.type === 'SOUTENANCE' ? 'Soutenance' : 'Perfectionnement' }}</span></ng-container>
+              </p>
+              <h2 class="text-sm sm:text-base font-semibold text-gray-900 mt-0.5 break-words">{{ r.stageActuel?.domaine || 'Stage' }}</h2>
             </div>
-            <span class="px-2.5 py-1 bg-gray-50 border border-gray-100 text-xs font-semibold text-gray-500 rounded-full">
-              {{ renouvellementsFiltres.length }} demande(s)
+            <span class="shrink-0 text-xs font-medium px-2.5 py-1 rounded-md" [ngClass]="classesPastille(r.statusRenouvellement)">
+              {{ getStatutLabel(r.statusRenouvellement) }}
             </span>
           </div>
 
-          <!-- État vide -->
-          <div *ngIf="!error && renouvellements.length === 0" class="bg-white border border-gray-100 rounded-2xl shadow-sm text-center py-14 px-4">
-            <div class="w-14 h-14 bg-primary-50 rounded-full flex items-center justify-center mx-auto mb-3">
-              <svg class="w-7 h-7 text-primary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-              </svg>
+          <!-- Rejet : motif -->
+          <p *ngIf="r.statusRenouvellement === 'REJETE' && r.motifRefus"
+             class="mt-3 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-800">
+            <span class="font-semibold">Motif du rejet :</span> {{ r.motifRefus }}
+            <ng-container *ngIf="r.lettreNonConforme"> · la lettre doit être remplacée.</ng-container>
+          </p>
+
+          <!-- Dates -->
+          <dl class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 text-xs">
+            <div>
+              <dt class="text-gray-500">Demandé le</dt>
+              <dd class="text-gray-900 mt-0.5">{{ r.dateRenouvellement | date:'dd/MM/yyyy' }}</dd>
             </div>
-            <h3 class="text-sm font-semibold text-gray-800 mb-1">Aucun renouvellement</h3>
-            <p class="text-xs text-gray-400 mb-5 max-w-xs mx-auto">
-              Le renouvellement se demande depuis « Mes stages », une semaine avant la fin de votre stage.
-            </p>
-            <a routerLink="../stages"
-              class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm shadow-primary-500/20 cursor-pointer">
-              Voir mes stages
-            </a>
-          </div>
-
-          <!-- État vide filtré -->
-          <div *ngIf="renouvellements.length > 0 && renouvellementsFiltres.length === 0" class="bg-white border border-gray-100 rounded-2xl shadow-sm text-center py-14 px-4">
-            <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3">
-              <svg class="w-7 h-7 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-              </svg>
+            <div *ngIf="r.stageActuel?.dateFin">
+              <dt class="text-gray-500">Fin du stage actuel</dt>
+              <dd class="text-gray-900 mt-0.5">{{ r.stageActuel?.dateFin | date:'dd/MM/yyyy' }}</dd>
             </div>
-            <h3 class="text-sm font-semibold text-gray-800 mb-1">Aucun renouvellement dans ce filtre</h3>
-            <p class="text-xs text-gray-400 max-w-xs mx-auto">Essayez un autre filtre ci-dessus.</p>
-          </div>
-
-          <!-- Items : cartes (même présentation que « Mes stages ») -->
-          <div class="space-y-4">
-            <div *ngFor="let r of renouvellementsFiltres"
-              class="group bg-white border border-gray-100 rounded-2xl shadow-sm px-5 py-7 transition-all hover:bg-gray-50/60 hover:shadow-md">
-
-              <!-- Bandeau rejet -->
-              <div *ngIf="r.statusRenouvellement === 'REJETE' && r.motifRefus"
-                   class="flex items-start gap-2 mb-3 px-3 py-2 rounded-lg border bg-red-50 border-red-200 text-red-700 text-[11px]">
-                <svg class="w-3.5 h-3.5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                </svg>
-                <span>
-                  <span class="font-semibold">Motif du rejet :</span> {{ r.motifRefus }}
-                  <ng-container *ngIf="r.lettreNonConforme"> — la lettre doit être remplacée.</ng-container>
-                </span>
-              </div>
-
-              <div class="flex items-start gap-4">
-                <!-- Icône + pastille de statut -->
-                <div class="relative w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 bg-primary-50 group-hover:bg-primary-100 transition-all duration-200">
-                  <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                  </svg>
-                  <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white" [ngClass]="getTimelineColor(r.statusRenouvellement)"></span>
-                </div>
-
-                <!-- Contenu -->
-                <div class="flex-1 min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-50 text-primary-600">
-                      Renouvellement · {{ r.dureeDemandee }} mois
-                    </span>
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border"
-                      [ngClass]="getStatutBadge(r.statusRenouvellement)">
-                      {{ getStatutLabel(r.statusRenouvellement) }}
-                    </span>
-                  </div>
-
-                  <p class="text-sm font-semibold text-gray-800 truncate group-hover:text-primary-600 transition-colors">
-                    {{ r.stageActuel?.domaine || 'Stage' }}
-                  </p>
-                  <p class="text-xs text-gray-500 mt-0.5" *ngIf="r.stageActuel?.type">
-                    {{ r.stageActuel?.type === 'SOUTENANCE' ? 'Soutenance' : 'Perfectionnement' }}
-                  </p>
-
-                  <!-- Méta -->
-                  <div class="flex flex-wrap items-center gap-3 mt-1.5 text-[11px] text-gray-400">
-                    <span class="flex items-center gap-1">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                      </svg>
-                      Demandé le {{ r.dateRenouvellement | date:'dd/MM/yyyy' }}
-                    </span>
-                    <span *ngIf="r.stageActuel?.dateFin" class="flex items-center gap-1">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                      </svg>
-                      Fin du stage : {{ r.stageActuel?.dateFin | date:'dd/MM/yyyy' }}
-                    </span>
-                  </div>
-
-                  <!-- Dates du nouveau stage -->
-                  <div *ngIf="r.stageNouveau?.dateDebut" class="flex flex-wrap items-center gap-3 mt-1 text-[11px]">
-                    <span class="flex items-center gap-1 text-green-600 font-medium">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                      </svg>
-                      Début : {{ r.stageNouveau?.dateDebut | date:'dd/MM/yyyy' }}
-                    </span>
-                    <span *ngIf="r.stageNouveau?.dateFin" class="flex items-center gap-1 text-orange-600 font-medium">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                      </svg>
-                      Fin : {{ r.stageNouveau?.dateFin | date:'dd/MM/yyyy' }}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Actions -->
-                <div class="flex flex-col items-end gap-1.5 flex-shrink-0 mt-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-                  <button (click)="ouvrirDetail(r)"
-                    class="flex items-center gap-1.5 text-[11px] px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 font-medium hover:bg-gray-50 transition-colors">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                    </svg>
-                    Détails
-                  </button>
-                  <button *ngIf="r.statusRenouvellement === 'REJETE'" (click)="ouvrirResoumission(r)"
-                    class="flex items-center gap-1.5 text-[11px] px-2.5 py-1.5 rounded-lg border border-orange-200 bg-orange-50 text-orange-700 font-semibold hover:bg-orange-100 transition-colors">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                    Re-soumettre
-                  </button>
-                </div>
-              </div>
+            <div *ngIf="r.stageNouveau?.dateDebut">
+              <dt class="text-gray-500">Prolongation</dt>
+              <dd class="text-gray-900 mt-0.5">
+                {{ r.stageNouveau?.dateDebut | date:'dd/MM/yyyy' }}<ng-container *ngIf="r.stageNouveau?.dateFin"> → {{ r.stageNouveau?.dateFin | date:'dd/MM/yyyy' }}</ng-container>
+              </dd>
             </div>
+          </dl>
+
+          <!-- Actions -->
+          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
+            <button *ngIf="r.statusRenouvellement === 'REJETE'" type="button" (click)="ouvrirResoumission(r)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-semibold border border-[#c0392b] bg-white text-[#c0392b] [@media(hover:hover)]:hover:bg-red-50 active:bg-red-100">
+              {{ r.lettreNonConforme ? 'Remplacer la lettre et re-soumettre' : 'Re-soumettre' }}
+            </button>
+            <button type="button" (click)="ouvrirDetail(r)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100">Voir le détail</button>
           </div>
-        </section>
-      </div>
+        </li>
+      </ul>
 
-      <!-- ── Sidebar Desktop (1/3) ── -->
-      <div class="hidden lg:block space-y-6">
-        <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-6">
-          <span class="text-primary-500 text-xs font-semibold uppercase tracking-widest">Guide</span>
-          <h3 class="text-base font-bold text-gray-900 mt-1">Comment ça marche ?</h3>
-          <div class="w-10 h-0.5 bg-primary-500 mt-3 mb-5 rounded-full"></div>
-          <ol class="space-y-4">
-            <li class="flex gap-3">
-              <span class="w-6 h-6 rounded-full text-white text-xs font-bold flex items-center justify-center flex-shrink-0" style="background:#c0392b;">1</span>
-              <div>
-                <p class="text-sm font-semibold text-gray-800">Demande</p>
-                <p class="text-xs text-gray-500">Une semaine avant la fin de votre stage, depuis « Mes stages ».</p>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <span class="w-6 h-6 rounded-full text-white text-xs font-bold flex items-center justify-center flex-shrink-0" style="background:#c0392b;">2</span>
-              <div>
-                <p class="text-sm font-semibold text-gray-800">Lettre de demande</p>
-                <p class="text-xs text-gray-500">Joignez votre lettre (PDF). La convention de votre stage est reprise automatiquement.</p>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <span class="w-6 h-6 rounded-full text-white text-xs font-bold flex items-center justify-center flex-shrink-0" style="background:#c0392b;">3</span>
-              <div>
-                <p class="text-sm font-semibold text-gray-800">Examen</p>
-                <p class="text-xs text-gray-500">La SONABHY étudie votre demande et vous informe de la décision.</p>
-              </div>
-            </li>
-            <li class="flex gap-3">
-              <span class="w-6 h-6 rounded-full text-white text-xs font-bold flex items-center justify-center flex-shrink-0" style="background:#c0392b;">4</span>
-              <div>
-                <p class="text-sm font-semibold text-gray-800">Prolongation</p>
-                <p class="text-xs text-gray-500">Une fois la convention du renouvellement jointe, votre stage est prolongé.</p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </div>
+      <!-- Déroulement d'un renouvellement (repliable) -->
+      <details class="group bg-white rounded-xl border border-gray-200">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none min-h-[44px] px-4 py-3 text-sm text-gray-700 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+          Comment se déroule un renouvellement ?
+          <svg class="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </summary>
+        <ol class="px-4 pb-4 space-y-3 text-sm">
+          <li *ngFor="let e of deroulementRenouvellement; let i = index" class="flex gap-3">
+            <span class="w-6 h-6 shrink-0 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold flex items-center justify-center">{{ i + 1 }}</span>
+            <div>
+              <p class="font-medium text-gray-900">{{ e.titre }}</p>
+              <p class="text-xs text-gray-500 mt-0.5">{{ e.texte }}</p>
+            </div>
+          </li>
+        </ol>
+      </details>
 
-    </div>
+    </ng-container>
   </div>
 </div>
 

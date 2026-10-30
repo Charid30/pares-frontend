@@ -89,15 +89,37 @@ export class MesRenouvellements implements OnInit {
     this.activeFilter = f;
   }
 
-  get renouvellementsFiltres(): MesRenouvellement[] {
-    if (this.activeFilter === 'en_cours') {
+  readonly ongletsFiltre: { cle: 'tous' | 'en_cours' | 'rejetes'; libelle: string }[] = [
+    { cle: 'tous', libelle: 'Tous' },
+    { cle: 'en_cours', libelle: 'En cours' },
+    { cle: 'rejetes', libelle: 'Rejetés' },
+  ];
+
+  /** Repère « Comment se déroule un renouvellement ? » (circuit validé le 2026-10-21) */
+  readonly deroulementRenouvellement = [
+    { titre: 'Demande', texte: 'Dans la dernière semaine de votre stage, depuis « Mes stages » : seule votre lettre est demandée.' },
+    { titre: 'Examen par la direction', texte: 'Votre direction approuve ou rejette la demande ; sans réponse sous 48 heures, elle est approuvée automatiquement.' },
+    { titre: 'Programmation', texte: 'Les ressources humaines préparent la convention du renouvellement.' },
+    { titre: 'Prolongation', texte: 'Convention jointe : votre stage continue dès le lendemain de sa date de fin.' },
+  ];
+
+  private filtrerRenouvellements(filtre: 'tous' | 'en_cours' | 'rejetes'): MesRenouvellement[] {
+    if (filtre === 'en_cours') {
       return this.renouvellements.filter(r =>
         ['EN_ATTENTE', 'EN_COURS_DE_TRAITEMENT', 'PROGRAMMATION_EN_COURS', 'ACCEPTE', 'EN_COURS'].includes(r.statusRenouvellement));
     }
-    if (this.activeFilter === 'rejetes') {
+    if (filtre === 'rejetes') {
       return this.renouvellements.filter(r => r.statusRenouvellement === 'REJETE');
     }
     return this.renouvellements;
+  }
+
+  get renouvellementsFiltres(): MesRenouvellement[] {
+    return this.filtrerRenouvellements(this.activeFilter);
+  }
+
+  nombreRenouvellements(filtre: 'tous' | 'en_cours' | 'rejetes'): number {
+    return this.filtrerRenouvellements(filtre).length;
   }
 
   ouvrirDetail(r: MesRenouvellement): void {
@@ -213,14 +235,9 @@ export class MesRenouvellements implements OnInit {
     return map[status] ?? status;
   }
 
-  getTimelineColor(status: string): string {
-    return classesStatut(status, 'point');
-  }
-
-  get totalActifs(): number {
-    return this.renouvellements.filter(r =>
-      ['EN_ATTENTE', 'EN_COURS_DE_TRAITEMENT', 'PROGRAMMATION_EN_COURS', 'ACCEPTE', 'EN_COURS'].includes(r.statusRenouvellement)
-    ).length;
+  /** Pastille sans bordure des cartes de la liste */
+  classesPastille(status: string): string {
+    return classesStatut(status, 'pastille');
   }
 
   private readonly STEP_ORDER = ['EN_ATTENTE', 'PROGRAMMATION_EN_COURS', 'ACCEPTE', 'EN_COURS', 'TERMINE', 'RAPPORT_SOUMIS'];
@@ -232,11 +249,5 @@ export class MesRenouvellements implements OnInit {
     const ci = this.STEP_ORDER.indexOf(normalise);
     const si = this.STEP_ORDER.indexOf(step);
     return si !== -1 && ci !== -1 && si <= ci;
-  }
-
-  get totalTermines(): number {
-    return this.renouvellements.filter(r =>
-      ['TERMINE', 'RAPPORT_SOUMIS'].includes(r.statusRenouvellement)
-    ).length;
   }
 }

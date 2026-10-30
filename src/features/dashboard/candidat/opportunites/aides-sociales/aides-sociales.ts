@@ -7,7 +7,6 @@ import { Component, ChangeDetectorRef, OnInit, NgZone, inject } from '@angular/c
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../../../environments/environment';
-import { Loader } from '../../../../../shared/components/loader/loader';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../../core/services/confirm.service';
 import { classesStatut } from '../../../../../core/constants/statuts';
@@ -39,7 +38,7 @@ interface Pagination {
 @Component({
   selector: 'app-aides-sociales',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, DatePipe, Loader],
+  imports: [CommonModule, RouterModule, FormsModule, DatePipe],
   templateUrl: './aides-sociales.html',
   styleUrl: './aides-sociales.css',
 })
@@ -200,6 +199,20 @@ export class AidesSociales implements OnInit {
     });
   }
 
+  /** Onglets de statut de la liste (clé vide = toutes) */
+  readonly ongletsStatut = [
+    { cle: '', libelle: 'Toutes' },
+    { cle: 'EN_ATTENTE', libelle: 'En attente' },
+    { cle: 'EN_TRAITEMENT', libelle: 'En traitement' },
+    { cle: 'VALIDEE', libelle: 'Validées' },
+    { cle: 'REJETEE', libelle: 'Rejetées' },
+  ];
+
+  choisirStatut(statut: string): void {
+    this.filtreStatut = statut;
+    this.appliquerFiltres();
+  }
+
   effacerFiltres(): void {
     this.searchTerm = '';
     this.filtreStatut = '';
@@ -346,8 +359,13 @@ export class AidesSociales implements OnInit {
     return classesStatut(statut, 'pastille');
   }
 
-  getStatutBarClass(statut: string): string {
-    return classesStatut(statut, 'point');
+  /** Libellé du type d'aide (mêmes libellés que le formulaire) */
+  libelleType(type: string): string {
+    const libelles: Record<string, string> = {
+      SCOLAIRE: 'Aide scolaire', MEDICAL: 'Aide médicale', FUNERAILLES: 'Aide funérailles', MARIAGE: 'Aide mariage',
+      NAISSANCE: 'Aide naissance', LOGEMENT: 'Aide logement', AUTRE: 'Autre',
+    };
+    return libelles[type] || type;
   }
 
   getStatutLabel(statut: string): string {

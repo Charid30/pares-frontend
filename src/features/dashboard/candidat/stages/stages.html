@@ -1,626 +1,217 @@
-<!-- Design unifié profil SONABHY -->
-<div class="min-h-screen bg-slate-50">
+<!-- stages.html — « Mes stages » épuré (même style que le tableau de bord) : une colonne, cartes plates, un seul bouton rouge -->
+<div class="min-h-screen bg-gray-50">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6">
 
-  <!-- ══════════════════════════════════════════════════════
-       HERO — Même langage que profil / pages publiques
-       ══════════════════════════════════════════════════════ -->
-  <div class="relative bg-slate-900 overflow-hidden">
-    <!-- Dot pattern -->
-    <div class="absolute inset-0 opacity-[0.04]"
-         style="background-image: radial-gradient(circle, #ffffff 1px, transparent 1px); background-size: 28px 28px;"></div>
-    <!-- Lueur rouge -->
-    <div class="absolute inset-0 flex items-start justify-center pointer-events-none pt-8">
-      <div class="w-[500px] h-[200px] bg-primary-500/10 rounded-full blur-3xl"></div>
+    <!-- En-tête : titre + action principale -->
+    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div>
+        <p class="text-xs text-gray-500">Espace candidat</p>
+        <h1 class="text-xl sm:text-2xl font-semibold text-gray-900 mt-0.5">Mes stages</h1>
+      </div>
+      <!-- Sans demande, la carte « première demande » porte déjà le bouton -->
+      <button *ngIf="!isLoading && !stageActifExistant && mesDemandesStage.length > 0" type="button" (click)="ouvrirModal()"
+        class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Nouvelle demande
+      </button>
+      <p *ngIf="!isLoading && stageActifExistant" class="text-xs text-gray-500 sm:text-right sm:max-w-xs">
+        Une demande est en cours ({{ getStatusLabel(stageActifExistant.statutAffiche || stageActifExistant.statusStage) | lowercase }}) :
+        une nouvelle demande sera possible à la fin de celle-ci.
+      </p>
+    </header>
+
+    <!-- Chargement -->
+    <div *ngIf="isLoading" class="space-y-3" aria-busy="true">
+      <div class="h-10 rounded-lg bg-white border border-gray-200 animate-pulse"></div>
+      <div *ngFor="let i of [1, 2]" class="h-36 rounded-xl bg-white border border-gray-200 animate-pulse"></div>
     </div>
-    <!-- Ligne décorative bas -->
-    <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary-500/40 to-transparent"></div>
 
-    <div class="container-custom relative z-10 py-10 md:py-14">
+    <ng-container *ngIf="!isLoading">
 
-      <!-- Ligne supérieure : icône + identité + bouton -->
-      <div class="flex flex-row items-center gap-4 md:gap-6">
-
-        <!-- Icône stages -->
-        <div class="relative flex-shrink-0">
-          <div class="w-14 h-14 md:w-20 md:h-20 bg-primary-500 rounded-2xl flex items-center justify-center
-                      text-white shadow-2xl ring-4 ring-white/10">
-            <svg class="w-7 h-7 md:w-10 md:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-            </svg>
-          </div>
-          <!-- Badge stage actif -->
-          <div *ngIf="stageActifExistant"
-               class="absolute -bottom-1.5 -right-1.5 w-6 h-6 bg-green-500 rounded-lg flex items-center justify-center ring-2 ring-slate-900">
-            <svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-            </svg>
-          </div>
-        </div>
-
-        <!-- Identité -->
-        <div class="flex-1 min-w-0 text-left">
-          <p class="text-primary-400 text-xs font-semibold uppercase tracking-widest">Dashboard candidat</p>
-          <h1 class="text-xl md:text-3xl font-bold text-white mt-0.5 tracking-tight">Mes Stages</h1>
-          <div class="flex flex-wrap items-center justify-start gap-2 mt-2">
-            <span class="text-sm text-gray-400">Gérez vos demandes de stage à la SONABHY</span>
-            <span *ngIf="stageActifExistant"
-                  class="flex items-center gap-1.5 px-2.5 py-1 bg-green-500/10 border border-green-500/20 rounded-full text-green-400 text-xs font-medium">
-              <span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
-              {{ getStatusLabel(stageActifExistant.statusStage) }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Bouton nouvelle demande -->
-        <button (click)="ouvrirModal()"
-                [disabled]="!!stageActifExistant"
-                [title]="stageActifExistant ? 'Vous avez déjà un stage actif' : 'Soumettre une nouvelle demande'"
-                class="flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-2 md:py-2.5 rounded-xl text-xs md:text-sm font-medium transition-all duration-200 flex-shrink-0
-                       disabled:opacity-50 disabled:cursor-not-allowed"
-                [ngClass]="stageActifExistant
-                  ? 'bg-white/10 border border-white/20 text-gray-300 cursor-not-allowed'
-                  : 'bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/25'">
-          <svg class="w-3.5 h-3.5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-          </svg>
-          <span class="hidden sm:inline">Nouvelle demande</span>
-          <span class="sm:hidden">Nouveau</span>
+      <!-- Onglets avec compteurs -->
+      <!-- En base, un candidat a 1 ou 2 demandes : les onglets n'apparaissent qu'à partir de 4 -->
+      <nav *ngIf="mesDemandesStage.length >= 4" class="flex gap-1 border-b border-gray-200" aria-label="Filtrer les demandes">
+        <button *ngFor="let o of ongletsFiltre" type="button" (click)="setFilter(o.cle)"
+          [attr.aria-pressed]="activeFilter === o.cle"
+          class="min-h-[44px] lg:min-h-[36px] px-3 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] rounded-t"
+          [ngClass]="activeFilter === o.cle ? 'border-[#c0392b] text-gray-900 font-semibold' : 'border-transparent text-gray-500 [@media(hover:hover)]:hover:text-gray-800'">
+          {{ o.libelle }} <span class="ml-1 text-xs" [ngClass]="activeFilter === o.cle ? 'text-gray-600' : 'text-gray-400'">{{ nombreDemandes(o.cle) }}</span>
         </button>
-      </div>
+      </nav>
 
-      <!-- Stats row -->
-      <div class="grid grid-cols-3 gap-0 mt-8 pt-8 border-t border-white/10">
-        <div class="text-center px-2 sm:px-4">
-          <p class="text-xl sm:text-2xl md:text-3xl font-bold text-white">{{ mesDemandesStage.length }}</p>
-          <p class="text-[10px] sm:text-xs text-gray-400 mt-1 uppercase tracking-wide">Total</p>
-        </div>
-        <div class="text-center px-2 sm:px-4 border-x border-white/10">
-          <p class="text-xl sm:text-2xl md:text-3xl font-bold text-amber-400">{{ countEnAttente }}</p>
-          <p class="text-[10px] sm:text-xs text-gray-400 mt-1 uppercase tracking-wide">En attente</p>
-        </div>
-        <div class="text-center px-2 sm:px-4">
-          <p class="text-xl sm:text-2xl md:text-3xl font-bold text-green-400">{{ countEnCours }}</p>
-          <p class="text-[10px] sm:text-xs text-gray-400 mt-1 uppercase tracking-wide">En cours</p>
-        </div>
-      </div>
+      <!-- État vide -->
+      <section *ngIf="mesDemandesStage.length === 0" class="bg-white rounded-xl border border-gray-200 text-center py-12 px-4">
+        <h2 class="text-base font-semibold text-gray-900">Faites votre première demande de stage</h2>
+        <p class="text-sm text-gray-500 mt-1 max-w-sm mx-auto">Préparez vos pièces en PDF (1 Mo maximum chacune) : elles sont toutes demandées au dépôt.</p>
+        <button type="button" (click)="ouvrirModal()"
+          class="mt-5 inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+          Créer une demande
+        </button>
+      </section>
 
-    </div>
-  </div>
+      <!-- État vide filtré -->
+      <p *ngIf="mesDemandesStage.length > 0 && demandesFiltrees.length === 0"
+         class="bg-white rounded-xl border border-gray-200 text-center text-sm text-gray-500 py-10 px-4">
+        Aucune demande dans cet onglet.
+      </p>
 
-  <!-- ══════════════════════════════════════════════════════
-       CONTENU
-       ══════════════════════════════════════════════════════ -->
-  <div class="container-custom py-8 md:py-12">
+      <!-- Cartes des demandes -->
+      <ul class="space-y-3" aria-label="Mes demandes de stage">
+        <li *ngFor="let demande of demandesFiltrees" class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
 
-    <!-- Loader -->
-    <div *ngIf="isLoading" class="flex justify-center py-16">
-      <div class="animate-spin rounded-full h-10 w-10 border-[3px] border-primary-100" style="border-top-color:#c0392b;"></div>
-    </div>
-
-    <!-- Grid principal -->
-    <div *ngIf="!isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-      <!-- ── Colonne principale (2/3) ── -->
-      <div class="lg:col-span-2 space-y-8">
-
-        <!-- Section : Liste des demandes -->
-        <section>
-          <!-- Section header -->
-          <div class="mb-4">
-            <span class="text-primary-500 text-xs font-semibold uppercase tracking-widest">Vos demandes</span>
-            <h2 class="text-xl font-bold text-gray-900 mt-1">Suivi des stages</h2>
-            <div class="w-12 h-0.5 bg-primary-500 mt-3 rounded-full"></div>
-          </div>
-
-          <!-- Onglets de filtre -->
-          <div class="flex items-center gap-2 mb-6">
-            <button type="button" (click)="setFilter('tous')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors"
-              [ngClass]="activeFilter === 'tous' ? 'bg-gray-900 text-white' : 'bg-gray-50 border border-gray-200 text-gray-600 hover:border-gray-300'">
-              Tous
-            </button>
-            <button type="button" (click)="setFilter('en_cours')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors"
-              [ngClass]="activeFilter === 'en_cours' ? 'bg-gray-900 text-white' : 'bg-gray-50 border border-gray-200 text-gray-600 hover:border-gray-300'">
-              En cours
-            </button>
-            <button type="button" (click)="setFilter('rejetees')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors"
-              [ngClass]="activeFilter === 'rejetees' ? 'bg-gray-900 text-white' : 'bg-gray-50 border border-gray-200 text-gray-600 hover:border-gray-300'">
-              Rejetées
-            </button>
-          </div>
-
-          <!-- Header liste -->
-          <div class="bg-white border border-gray-100 rounded-2xl px-6 py-4 shadow-sm flex items-center justify-between mb-4">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 bg-primary-50 rounded-xl flex items-center justify-center">
-                <svg class="w-4 h-4 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                </svg>
-              </div>
-              <p class="text-sm font-semibold text-gray-800">Mes demandes</p>
+          <!-- Type, domaine, statut -->
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs text-gray-500">
+                <span class="text-sky-700">{{ demande.typeStage === 'SOUTENANCE' ? 'Soutenance' : 'Perfectionnement' }}</span>
+                <ng-container *ngIf="demande.niveau"> · {{ libelleNiveau(demande.niveau) }}</ng-container>
+              </p>
+              <h2 class="text-sm sm:text-base font-semibold text-gray-900 mt-0.5 break-words">{{ demande.domaineStage }}</h2>
             </div>
-            <span class="px-2.5 py-1 bg-gray-50 border border-gray-100 text-xs font-semibold text-gray-500 rounded-full">
-              {{ demandesFiltrees.length }} demande(s)
+            <span class="shrink-0 text-xs font-medium px-2.5 py-1 rounded-md" [ngClass]="classesPastille(demande.statutAffiche || demande.statusStage)">
+              {{ getStatusLabel(demande.statutAffiche || demande.statusStage) }}
             </span>
           </div>
 
-          <!-- État vide -->
-          <div *ngIf="mesDemandesStage.length === 0" class="bg-white border border-gray-100 rounded-2xl shadow-sm text-center py-14 px-4">
-            <div class="w-14 h-14 bg-primary-50 rounded-full flex items-center justify-center mx-auto mb-3">
-              <svg class="w-7 h-7 text-primary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-              </svg>
-            </div>
-            <h3 class="text-sm font-semibold text-gray-800 mb-1">Aucune demande</h3>
-            <p class="text-xs text-gray-400 mb-5 max-w-xs mx-auto">Vous n'avez pas encore soumis de demande de stage à la SONABHY.</p>
-            <button (click)="ouvrirModal()"
-              class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm shadow-primary-500/20">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-              </svg>
-              Créer une demande
+          <!-- Demande de suspension / d'annulation en cours -->
+          <div *ngIf="demande.demandeModifEnCours"
+               class="mt-3 flex flex-col sm:flex-row sm:items-center gap-2 rounded-lg bg-orange-50 border border-orange-200 px-3 py-2 text-xs text-orange-800">
+            <p class="flex-1">
+              Demande {{ demande.demandeModifEnCours.type === 'SUSPENSION' ? 'de suspension' : 'd\'annulation' }} en cours de traitement<span *ngIf="demande.demandeModifEnCours.dateDebut"> à partir du {{ demande.demandeModifEnCours.dateDebut | date:'dd/MM/yyyy' }}</span>.
+            </p>
+            <button type="button" (click)="annulerDemandeModif(demande)"
+              [disabled]="annulingDemandeModif[demande.demandeModifEnCours.id]"
+              class="self-start sm:self-auto min-h-[44px] lg:min-h-[32px] px-3 rounded-md font-semibold underline [@media(hover:hover)]:hover:text-orange-950 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+              {{ annulingDemandeModif[demande.demandeModifEnCours.id] ? 'Retrait…' : 'Retirer la demande' }}
             </button>
           </div>
 
-          <!-- État vide filtré -->
-          <div *ngIf="mesDemandesStage.length > 0 && demandesFiltrees.length === 0" class="bg-white border border-gray-100 rounded-2xl shadow-sm text-center py-14 px-4">
-            <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3">
-              <svg class="w-7 h-7 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-              </svg>
+          <!-- Rejet : motif et documents à remplacer -->
+          <p *ngIf="demande.statusStage === 'REJETE' && demande.motifRefus"
+             class="mt-3 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-800">
+            <span class="font-semibold">Motif du rejet :</span> {{ demande.motifRefus }}
+            <ng-container *ngIf="parseDocumentsRejetes(demande.documentsRejetes).length > 0">
+              · {{ parseDocumentsRejetes(demande.documentsRejetes).length }} document(s) à remplacer.
+            </ng-container>
+          </p>
+          <p *ngIf="!(demande.statusStage === 'REJETE' && demande.motifRefus) && parseDocumentsRejetes(demande.documentsRejetes).length > 0"
+             class="mt-3 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-800">
+            {{ parseDocumentsRejetes(demande.documentsRejetes).length }} document(s) non conforme(s) à remplacer.
+          </p>
+
+          <!-- Période, durée, temps restant -->
+          <dl class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 text-xs">
+            <div>
+              <dt class="text-gray-500">{{ demande.dateDebutEffective ? 'Période' : 'Début souhaité' }}</dt>
+              <dd class="text-gray-900 mt-0.5">
+                <ng-container *ngIf="demande.dateDebutEffective; else dateSouhaitee">
+                  {{ demande.dateDebutEffective | date:'dd/MM/yyyy' }}<ng-container *ngIf="demande.dateFinEffective"> → {{ demande.dateFinEffective | date:'dd/MM/yyyy' }}</ng-container>
+                </ng-container>
+                <ng-template #dateSouhaitee>{{ demande.dateDebutSouhaitee | date:'dd/MM/yyyy' }}</ng-template>
+              </dd>
             </div>
-            <h3 class="text-sm font-semibold text-gray-800 mb-1">Aucune demande dans ce filtre</h3>
-            <p class="text-xs text-gray-400 max-w-xs mx-auto">Essayez un autre filtre ci-dessus.</p>
-          </div>
-
-          <!-- Items : cartes séparées, espacées les unes des autres -->
-          <div class="space-y-4">
-          <div *ngFor="let demande of demandesFiltrees"
-            class="group bg-white border border-gray-100 rounded-2xl shadow-sm px-5 py-7 transition-all hover:bg-gray-50/60 hover:shadow-md">
-
-              <!-- Bandeau demande de modification en cours -->
-              <div *ngIf="demande.demandeModifEnCours" class="flex items-start gap-2 mb-3 px-3 py-2 rounded-lg border bg-orange-50 border-orange-200 text-orange-700 text-[11px]">
-                <svg class="w-3.5 h-3.5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <span class="flex-1">
-                  Demande {{ demande.demandeModifEnCours.type === 'SUSPENSION' ? 'de suspension' : 'd\'annulation' }} en cours de traitement
-                  <span *ngIf="demande.demandeModifEnCours.dateDebut"> à partir du {{ demande.demandeModifEnCours.dateDebut | date:'dd/MM/yyyy' }}</span>.
-                </span>
-                <button type="button" (click)="annulerDemandeModif(demande)"
-                  [disabled]="annulingDemandeModif[demande.demandeModifEnCours.id]"
-                  class="flex-shrink-0 text-[11px] font-semibold underline hover:text-orange-900 disabled:opacity-50 disabled:cursor-not-allowed">
-                  {{ annulingDemandeModif[demande.demandeModifEnCours.id] ? 'Retrait...' : 'Retirer' }}
-                </button>
-              </div>
-
-              <!-- Bandeau rejet : motif + documents non conformes -->
-              <div *ngIf="demande.statusStage === 'REJETE' && demande.motifRefus" class="flex items-start gap-2 mb-3 px-3 py-2 rounded-lg border bg-red-50 border-red-200 text-red-700 text-[11px]">
-                <svg class="w-3.5 h-3.5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                </svg>
-                <span>
-                  <span class="font-semibold">Motif du rejet :</span> {{ demande.motifRefus }}
-                  <ng-container *ngIf="parseDocumentsRejetes(demande.documentsRejetes).length > 0">
-                    — {{ parseDocumentsRejetes(demande.documentsRejetes).length }} document(s) à remplacer.
-                  </ng-container>
-                  <span> Voir les détails pour {{ parseDocumentsRejetes(demande.documentsRejetes).length > 0 ? 'les remplacer' : 'plus d\'informations' }}.</span>
-                </span>
-              </div>
-
-              <!-- Bandeau documents non conformes (sans motif générique, ex. après resoumission) -->
-              <div *ngIf="!(demande.statusStage === 'REJETE' && demande.motifRefus) && parseDocumentsRejetes(demande.documentsRejetes).length > 0"
-                class="flex items-start gap-2 mb-3 px-3 py-2 rounded-lg border bg-red-50 border-red-200 text-red-700 text-[11px]">
-                <svg class="w-3.5 h-3.5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                </svg>
-                <span>{{ parseDocumentsRejetes(demande.documentsRejetes).length }} document(s) non conforme(s) — voir les détails pour les remplacer.</span>
-              </div>
-
-              <div class="flex items-start gap-4">
-
-                <!-- Icône type stage -->
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 transition-all duration-200"
-                  [ngClass]="demande.typeStage === 'SOUTENANCE'
-                    ? 'bg-sky-50 group-hover:bg-sky-100'
-                    : 'bg-primary-50 group-hover:bg-primary-100'">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                    [ngClass]="demande.typeStage === 'SOUTENANCE' ? 'text-sky-600' : 'text-primary-500'">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                      d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                  </svg>
-                </div>
-
-                <!-- Contenu -->
-                <div class="flex-1 min-w-0">
-                  <!-- Pills type + statut -->
-                  <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
-                      [ngClass]="demande.typeStage === 'SOUTENANCE'
-                        ? 'bg-sky-100 text-sky-700'
-                        : 'bg-primary-50 text-primary-600'">
-                      {{ demande.typeStage === 'SOUTENANCE' ? 'Soutenance' : 'Perfectionnement' }}
-                    </span>
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border"
-                      [ngClass]="getStatusClass(demande.statutAffiche || demande.statusStage)">
-                      {{ getStatusLabel(demande.statutAffiche || demande.statusStage) }}
-                    </span>
-                  </div>
-
-                  <p class="text-sm font-semibold text-gray-800 truncate group-hover:text-primary-600 transition-colors">{{ demande.domaineStage }}</p>
-                  <p class="text-xs text-gray-500 mt-0.5" *ngIf="demande.niveau">Niveau : {{ libelleNiveau(demande.niveau) }}</p>
-
-                  <!-- Méta : durée + date souhaitée -->
-                  <div class="flex flex-wrap items-center gap-3 mt-1.5 text-[11px] text-gray-400">
-                    <span class="flex items-center gap-1">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                      </svg>
-                      {{ demande.chaine?.nbRenouvellements ? demande.chaine!.dureeTotaleMois + " mois au total" : demande.dureeStage + " mois" }}
-                    </span>
-                    <span class="flex items-center gap-1">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                      </svg>
-                      Souhaitée : {{ demande.dateDebutSouhaitee | date:'dd/MM/yyyy' }}
-                    </span>
-                  </div>
-
-                  <!-- Dates effectives -->
-                  <div *ngIf="demande.dateDebutEffective" class="flex flex-wrap items-center gap-3 mt-1 text-[11px]">
-                    <span class="flex items-center gap-1 text-green-600 font-medium">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                      </svg>
-                      Début : {{ demande.dateDebutEffective | date:'dd/MM/yyyy' }}
-                    </span>
-                    <span *ngIf="demande.dateFinEffective" class="flex items-center gap-1 text-orange-600 font-medium">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                      </svg>
-                      Fin : {{ demande.dateFinEffective | date:'dd/MM/yyyy' }}
-                    </span>
-                    <span *ngIf="demande.statusStage === 'ACCEPTE'"
-                      class="flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700">
-                      {{ getMessageDebutStage(demande.dateDebutEffective) }}
-                    </span>
-                    <span *ngIf="demande.statusStage === 'EN_COURS' && demande.dateFinEffective"
-                      class="flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold"
-                      [ngClass]="getJoursRestants(demande.dateFinEffective) <= 14 ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'">
-                      {{ getJoursRestants(demande.dateFinEffective) }}j restants
-                    </span>
-                  </div>
-
-                  <!-- Rapport : pourquoi il n'est pas encore disponible (stage prolongé) / autorisation anticipée -->
-                  <p *ngIf="demande.statutAffiche === 'PROLONGE' && demande.rapportInfo && !demande.rapportInfo.peutSoumettre && !demande.rapportInfo.rapportExiste && demande.rapportInfo.message"
-                     class="mt-2 text-[11px] text-indigo-600 flex items-start gap-1">
-                    <svg class="w-3 h-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    {{ demande.rapportInfo.message }}
-                  </p>
-                  <p *ngIf="demande.rapportInfo?.autorisation"
-                     class="mt-2 text-[11px] text-green-700 flex items-start gap-1">
-                    <svg class="w-3 h-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    Rapport autorisé par l'administration jusqu'au {{ demande.rapportInfo?.autorisation?.expiresAt | date:'dd/MM/yyyy' }}.
-                  </p>
-                </div>
-
-                <!-- Actions -->
-                <div class="flex flex-col items-end gap-1.5 flex-shrink-0 mt-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-
-                  <!-- Détails -->
-                  <button (click)="ouvrirDetail(demande)"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border flex items-center gap-1 transition-all
-                           border-gray-200 bg-white text-gray-500 hover:border-primary-200 hover:bg-primary-50 hover:text-primary-600">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                    </svg>
-                    Détails
-                  </button>
-
-                  <!-- Convention : Voir + Télécharger -->
-                  <ng-container *ngIf="demande.hasConvention && (demande.statusStage === 'ACCEPTE' || demande.statusStage === 'EN_COURS')">
-                    <button (click)="accederConvention(demande.idstage, 'voir')"
-                      class="text-[11px] px-2.5 py-1.5 rounded-lg border flex items-center gap-1 transition-colors
-                             border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                      </svg>
-                      Voir
-                    </button>
-                    <button (click)="accederConvention(demande.idstage, 'telecharger')"
-                      class="text-[11px] px-2.5 py-1.5 rounded-lg border flex items-center gap-1 transition-colors
-                             border-blue-200 bg-white text-blue-600 hover:bg-blue-50">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                      </svg>
-                      Télécharger
-                    </button>
-                  </ng-container>
-
-                  <!-- Renouveler -->
-                  <button *ngIf="peutRenouveler(demande)"
-                    (click)="demanderRenouvellement(demande.idstage)"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border flex items-center gap-1 transition-colors animate-pulse
-                           border-sky-200 bg-sky-50 text-sky-600 hover:bg-sky-100">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                    Renouveler
-                  </button>
-
-                  <!-- Indicateur statut renouvellement -->
-                  <span *ngIf="demande.renouvellement?.statusRenouvellement === 'EN_ATTENTE'"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-600 font-medium animate-pulse">
-                    Renouvellement en attente
-                  </span>
-                  <span *ngIf="demande.renouvellement?.statusRenouvellement === 'EN_COURS_DE_TRAITEMENT'"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border border-orange-200 bg-orange-50 text-orange-600 font-medium">
-                    Renouvellement en traitement
-                  </span>
-                  <span *ngIf="demande.renouvellement?.statusRenouvellement === 'PROGRAMMATION_EN_COURS'"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-600 font-medium">
-                    Renouvellement approuvé
-                  </span>
-                  <span *ngIf="demande.renouvellement?.statusRenouvellement === 'ACCEPTE'"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border border-green-200 bg-green-50 text-green-600 font-medium">
-                    Renouvellement accepté
-                  </span>
-                  <span *ngIf="demande.renouvellement?.statusRenouvellement === 'EN_COURS'"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-600 font-medium">
-                    Renouvellement en cours
-                  </span>
-                  <span *ngIf="demande.renouvellement?.statusRenouvellement === 'TERMINE' || demande.renouvellement?.statusRenouvellement === 'RAPPORT_SOUMIS'"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-500 font-medium">
-                    Renouvellement terminé
-                  </span>
-                  <span *ngIf="demande.renouvellement?.statusRenouvellement === 'EXPIRE'"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border border-orange-200 bg-orange-50 text-orange-500 font-medium">
-                    Renouvellement expiré
-                  </span>
-
-                  <!-- Dates du nouveau stage si renouvellement accepté/en cours -->
-                  <ng-container *ngIf="demande.renouvellement?.stageNouveauDateDebut &&
-                    (demande.renouvellement?.statusRenouvellement === 'ACCEPTE' ||
-                     demande.renouvellement?.statusRenouvellement === 'EN_COURS' ||
-                     demande.renouvellement?.statusRenouvellement === 'PROGRAMMATION_EN_COURS')">
-                    <span class="text-[11px] px-2.5 py-1.5 rounded-lg border border-green-200 bg-green-50 text-green-700 font-medium flex items-center gap-1">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                      </svg>
-                      {{ demande.renouvellement?.stageNouveauDateDebut | date:'dd/MM/yy' }}
-                      <ng-container *ngIf="demande.renouvellement?.stageNouveauDateFin">
-                        → {{ demande.renouvellement?.stageNouveauDateFin | date:'dd/MM/yy' }}
-                      </ng-container>
-                    </span>
-                  </ng-container>
-
-                  <!-- Re-soumettre renouvellement rejeté -->
-                  <button *ngIf="demande.renouvellement?.statusRenouvellement === 'REJETE'"
-                    (click)="ouvrirResoumissionModal(demande)"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border flex items-center gap-1 transition-colors animate-pulse
-                           border-orange-200 bg-orange-50 text-orange-600 hover:bg-orange-100">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                    Re-soumettre
-                  </button>
-
-                  <!-- Soumettre rapport : point d'entrée unique, sur la demande initiale, selon la règle du serveur -->
-                  <button *ngIf="demande.rapportInfo?.peutSoumettre"
-                    (click)="soumettreRapport(demande.idstage)"
-                    [title]="demande.rapportInfo?.autorisation ? 'Autorisé par l\'administration jusqu\'au ' + (demande.rapportInfo?.autorisation?.expiresAt | date:'dd/MM/yyyy') : 'Soumettre le rapport de stage'"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border flex items-center gap-1 transition-colors
-                           border-green-200 bg-green-50 text-green-600 hover:bg-green-100">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                    </svg>
-                    Rapport
-                  </button>
-
-                  <!-- Rapport déjà soumis -->
-                  <div *ngIf="demande.statusStage === 'RAPPORT_SOUMIS' || demande.rapportInfo?.rapportExiste"
-                    class="text-[11px] px-2.5 py-1.5 rounded-lg border flex items-center gap-1
-                           border-indigo-200 bg-indigo-50 text-indigo-600">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    Soumis
-                  </div>
-
-                  <!-- Suspendre / Annuler (stage en cours, pas de demande déjà en attente) -->
-                  <ng-container *ngIf="demande.statusStage === 'EN_COURS' && !demande.demandeModifEnCours">
-                    <button (click)="ouvrirDemandeModif(demande, 'SUSPENSION')"
-                      class="text-[11px] px-2.5 py-1.5 rounded-lg border flex items-center gap-1 transition-colors
-                             border-orange-200 bg-orange-50 text-orange-600 hover:bg-orange-100">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                      </svg>
-                      Suspendre
-                    </button>
-                    <button (click)="ouvrirDemandeModif(demande, 'ANNULATION')"
-                      class="text-[11px] px-2.5 py-1.5 rounded-lg border flex items-center gap-1 transition-colors
-                             border-red-200 bg-white text-red-600 hover:bg-red-50">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                      </svg>
-                      Annuler
-                    </button>
-                  </ng-container>
-
-                </div>
-              </div>
+            <div>
+              <dt class="text-gray-500">Durée</dt>
+              <dd class="text-gray-900 mt-0.5">
+                {{ demande.chaine?.nbRenouvellements ? demande.chaine!.dureeTotaleMois + ' mois au total' : demande.dureeStage + ' mois' }}
+              </dd>
             </div>
+            <div *ngIf="demande.statusStage === 'ACCEPTE' && demande.dateDebutEffective">
+              <dt class="text-gray-500">Début</dt>
+              <dd class="text-gray-900 mt-0.5">{{ getMessageDebutStage(demande.dateDebutEffective) }}</dd>
+            </div>
+            <div *ngIf="demande.statusStage === 'EN_COURS' && demande.dateFinEffective">
+              <dt class="text-gray-500">Reste</dt>
+              <dd class="mt-0.5" [ngClass]="getJoursRestants(demande.dateFinEffective) <= 14 ? 'text-red-700 font-medium' : 'text-gray-900'">
+                {{ getJoursRestants(demande.dateFinEffective) }} jour(s)
+              </dd>
+            </div>
+            <div *ngIf="demande.statutAffiche === 'PROLONGE' && demande.chaine?.finProlongation">
+              <dt class="text-gray-500">Prolongé jusqu'au</dt>
+              <dd class="text-gray-900 mt-0.5">{{ demande.chaine!.finProlongation | date:'dd/MM/yyyy' }}</dd>
+            </div>
+          </dl>
 
-          </div><!-- /space-y-4 items -->
-        </section>
-
-      </div><!-- /colonne principale -->
-
-      <!-- ── Sidebar Desktop (1/3) ── -->
-      <div class="hidden lg:flex flex-col gap-6">
-
-        <!-- Comment ça marche -->
-        <div class="bg-white border border-gray-100 rounded-2xl p-6">
-          <span class="text-primary-500 text-xs font-semibold uppercase tracking-widest">Guide</span>
-          <h3 class="text-base font-bold text-gray-900 mt-1">Comment ça marche ?</h3>
-          <div class="w-8 h-0.5 bg-primary-500 mt-3 mb-5 rounded-full"></div>
-
-          <ol class="space-y-4">
-            <li class="flex items-start gap-3">
-              <span class="w-6 h-6 rounded-full bg-primary-500 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">1</span>
-              <div>
-                <p class="text-sm font-semibold text-gray-800">Nouvelle demande</p>
-                <p class="text-xs text-gray-500 mt-0.5">Remplissez le formulaire en deux étapes</p>
-              </div>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="w-6 h-6 rounded-full bg-primary-500 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">2</span>
-              <div>
-                <p class="text-sm font-semibold text-gray-800">Documents PDF</p>
-                <p class="text-xs text-gray-500 mt-0.5">Joignez vos fichiers (max 1 Mo chacun)</p>
-              </div>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="w-6 h-6 rounded-full bg-primary-500 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">3</span>
-              <div>
-                <p class="text-sm font-semibold text-gray-800">Validation</p>
-                <p class="text-xs text-gray-500 mt-0.5">Attendez la réponse de l'administration</p>
-              </div>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="w-6 h-6 rounded-full bg-primary-500 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">4</span>
-              <div>
-                <p class="text-sm font-semibold text-gray-800">Convention</p>
-                <p class="text-xs text-gray-500 mt-0.5">Téléchargez-la une fois le stage accepté</p>
-              </div>
-            </li>
-          </ol>
-        </div>
-
-        <!-- Navigation rapide -->
-        <div class="bg-white border border-gray-100 rounded-2xl p-6">
-          <span class="text-primary-500 text-xs font-semibold uppercase tracking-widest">Navigation</span>
-          <h3 class="text-base font-bold text-gray-900 mt-1">Accès rapide</h3>
-          <div class="w-8 h-0.5 bg-primary-500 mt-3 mb-5 rounded-full"></div>
-
-          <div class="space-y-1.5">
-            <a routerLink="/dashboard/candidat"
-               [routerLinkActiveOptions]="{exact: true}"
-               routerLinkActive="bg-primary-50 text-primary-600"
-               class="group flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-primary-50 transition-colors">
-              <div class="w-8 h-8 bg-primary-50 rounded-lg flex items-center justify-center flex-shrink-0
-                          group-hover:bg-primary-500 transition-all duration-200">
-                <svg class="w-4 h-4 text-primary-500 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                </svg>
-              </div>
-              <span class="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-colors flex-1">Tableau de bord</span>
-              <svg class="w-4 h-4 text-gray-300 group-hover:text-primary-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-              </svg>
-            </a>
-
-            <a routerLink="/dashboard/candidat/documents"
-               routerLinkActive="bg-indigo-50 text-indigo-600"
-               class="group flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-indigo-50 transition-colors">
-              <div class="w-8 h-8 bg-indigo-50 rounded-lg flex items-center justify-center flex-shrink-0
-                          group-hover:bg-indigo-500 transition-all duration-200">
-                <svg class="w-4 h-4 text-indigo-500 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-              </div>
-              <span class="text-sm font-medium text-gray-700 group-hover:text-indigo-600 transition-colors flex-1">Mes documents</span>
-              <svg class="w-4 h-4 text-gray-300 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-              </svg>
-            </a>
-
-            <a routerLink="/dashboard/candidat/profil"
-               routerLinkActive="bg-gray-100 text-gray-900"
-               class="group flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-gray-50 transition-colors">
-              <div class="w-8 h-8 bg-gray-50 rounded-lg flex items-center justify-center flex-shrink-0
-                          group-hover:bg-gray-700 transition-all duration-200">
-                <svg class="w-4 h-4 text-gray-500 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                </svg>
-              </div>
-              <span class="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors flex-1">Mon profil</span>
-              <svg class="w-4 h-4 text-gray-300 group-hover:text-gray-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-              </svg>
-            </a>
+          <!-- Renouvellement lié -->
+          <div *ngIf="demande.renouvellement" class="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-600">
+            <span>Renouvellement :</span>
+            <span class="font-medium px-2 py-0.5 rounded-md" [ngClass]="classesPastille(statutRenouvellement(demande))">
+              {{ getStatusLabel(statutRenouvellement(demande)) }}
+            </span>
+            <span *ngIf="demande.renouvellement.stageNouveauDateDebut && ['ACCEPTE', 'EN_COURS', 'PROGRAMMATION_EN_COURS'].includes(demande.renouvellement.statusRenouvellement)">
+              {{ demande.renouvellement.stageNouveauDateDebut | date:'dd/MM/yyyy' }}<ng-container *ngIf="demande.renouvellement.stageNouveauDateFin"> → {{ demande.renouvellement.stageNouveauDateFin | date:'dd/MM/yyyy' }}</ng-container>
+            </span>
           </div>
-        </div>
 
-      </div><!-- /sidebar -->
+          <!-- Rapport : pourquoi il n'est pas encore disponible (stage prolongé) / autorisation anticipée -->
+          <p *ngIf="demande.statutAffiche === 'PROLONGE' && demande.rapportInfo && !demande.rapportInfo.peutSoumettre && !demande.rapportInfo.rapportExiste && demande.rapportInfo.message"
+             class="mt-3 text-xs text-gray-500">
+            {{ demande.rapportInfo.message }}
+          </p>
+          <p *ngIf="demande.rapportInfo?.autorisation" class="mt-3 text-xs text-green-700">
+            Rapport autorisé par l'administration jusqu'au {{ demande.rapportInfo?.autorisation?.expiresAt | date:'dd/MM/yyyy' }}.
+          </p>
 
-    </div><!-- /grid -->
+          <!-- Actions : l'action du moment en rouge (contour), les autres discrètes -->
+          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
 
-    <!-- ── Accès rapide Mobile ── -->
-    <div class="lg:hidden mt-8">
-      <span class="text-primary-500 text-xs font-semibold uppercase tracking-widest">Navigation</span>
-      <h3 class="text-base font-bold text-gray-900 mt-1 mb-1">Accès rapide</h3>
-      <div class="w-8 h-0.5 bg-primary-500 mb-5 rounded-full"></div>
+            <!-- Action principale du moment -->
+            <button *ngIf="demande.statusStage === 'REJETE'" type="button" (click)="ouvrirDetail(demande)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-semibold border border-[#c0392b] bg-white text-[#c0392b] [@media(hover:hover)]:hover:bg-red-50 active:bg-red-100">
+              {{ parseDocumentsRejetes(demande.documentsRejetes).length > 0 ? 'Remplacer les documents' : 'Corriger et re-soumettre' }}
+            </button>
+            <button *ngIf="peutRenouveler(demande)" type="button" (click)="demanderRenouvellement(demande.idstage)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-semibold border border-[#c0392b] bg-white text-[#c0392b] [@media(hover:hover)]:hover:bg-red-50 active:bg-red-100">
+              Demander un renouvellement
+            </button>
+            <button *ngIf="demande.renouvellement?.statusRenouvellement === 'REJETE'" type="button" (click)="ouvrirResoumissionModal(demande)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-semibold border border-[#c0392b] bg-white text-[#c0392b] [@media(hover:hover)]:hover:bg-red-50 active:bg-red-100">
+              Re-soumettre le renouvellement
+            </button>
+            <button *ngIf="demande.rapportInfo?.peutSoumettre" type="button" (click)="soumettreRapport(demande.idstage)"
+              [title]="demande.rapportInfo?.autorisation ? 'Autorisé par l\'administration jusqu\'au ' + (demande.rapportInfo?.autorisation?.expiresAt | date:'dd/MM/yyyy') : 'Soumettre le rapport de stage'"
+              class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-semibold border border-[#c0392b] bg-white text-[#c0392b] [@media(hover:hover)]:hover:bg-red-50 active:bg-red-100">
+              Soumettre le rapport
+            </button>
 
-      <div class="grid grid-cols-3 gap-3">
-        <a routerLink="/dashboard/candidat"
-           [routerLinkActiveOptions]="{exact: true}"
-           routerLinkActive="border-primary-300 bg-primary-50"
-           class="group flex flex-col items-center p-4 bg-white border border-gray-100 rounded-2xl
-                  hover:border-primary-200 hover:shadow-md transition-all duration-300 text-center">
-          <div class="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mb-3
-                      group-hover:bg-primary-500 transition-all duration-300">
-            <svg class="w-6 h-6 text-primary-500 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-            </svg>
+            <!-- Actions secondaires -->
+            <button *ngIf="demande.statusStage !== 'REJETE'" type="button" (click)="ouvrirDetail(demande)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100">Voir le détail</button>
+            <ng-container *ngIf="demande.hasConvention && (demande.statusStage === 'ACCEPTE' || demande.statusStage === 'EN_COURS')">
+              <button type="button" (click)="accederConvention(demande.idstage, 'voir')" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100">Voir la convention</button>
+              <button type="button" (click)="accederConvention(demande.idstage, 'telecharger')" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100">Télécharger</button>
+            </ng-container>
+
+            <span *ngIf="demande.statusStage === 'RAPPORT_SOUMIS' || demande.rapportInfo?.rapportExiste" class="text-xs text-gray-500 sm:px-1">Rapport soumis</span>
+
+            <!-- Suspendre / Annuler (stage en cours, pas de demande déjà en attente) -->
+            <div *ngIf="demande.statusStage === 'EN_COURS' && !demande.demandeModifEnCours" class="flex gap-2 sm:ml-auto">
+              <button type="button" (click)="ouvrirDemandeModif(demande, 'SUSPENSION')" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 flex-1 sm:flex-none font-medium text-gray-500 [@media(hover:hover)]:hover:text-red-700 [@media(hover:hover)]:hover:bg-red-50 active:bg-red-100">Suspendre</button>
+              <button type="button" (click)="ouvrirDemandeModif(demande, 'ANNULATION')" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 flex-1 sm:flex-none font-medium text-gray-500 [@media(hover:hover)]:hover:text-red-700 [@media(hover:hover)]:hover:bg-red-50 active:bg-red-100">Annuler le stage</button>
+            </div>
           </div>
-          <p class="text-xs font-semibold text-gray-700 group-hover:text-primary-600 transition-colors">Dashboard</p>
-        </a>
+        </li>
+      </ul>
 
-        <a routerLink="/dashboard/candidat/documents"
-           routerLinkActive="border-indigo-300 bg-indigo-50"
-           class="group flex flex-col items-center p-4 bg-white border border-gray-100 rounded-2xl
-                  hover:border-indigo-200 hover:shadow-md transition-all duration-300 text-center">
-          <div class="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center mb-3
-                      group-hover:bg-indigo-500 transition-all duration-300">
-            <svg class="w-6 h-6 text-indigo-500 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-            </svg>
-          </div>
-          <p class="text-xs font-semibold text-gray-700 group-hover:text-indigo-600 transition-colors">Mes documents</p>
-        </a>
+      <!-- Déroulement d'une demande (repliable) -->
+      <details class="group bg-white rounded-xl border border-gray-200">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none min-h-[44px] px-4 py-3 text-sm text-gray-700 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+          Comment se déroule une demande de stage ?
+          <svg class="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </summary>
+        <ol class="px-4 pb-4 space-y-3 text-sm">
+          <li *ngFor="let e of deroulementDemande; let i = index" class="flex gap-3">
+            <span class="w-6 h-6 shrink-0 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold flex items-center justify-center">{{ i + 1 }}</span>
+            <div>
+              <p class="font-medium text-gray-900">{{ e.titre }}</p>
+              <p class="text-xs text-gray-500 mt-0.5">{{ e.texte }}</p>
+            </div>
+          </li>
+        </ol>
+      </details>
 
-        <a routerLink="/dashboard/candidat/profil"
-           routerLinkActive="border-gray-300 bg-gray-50"
-           class="group flex flex-col items-center p-4 bg-white border border-gray-100 rounded-2xl
-                  hover:border-gray-300 hover:shadow-md transition-all duration-300 text-center">
-          <div class="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mb-3
-                      group-hover:bg-gray-700 transition-all duration-300">
-            <svg class="w-6 h-6 text-gray-500 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-            </svg>
-          </div>
-          <p class="text-xs font-semibold text-gray-700 group-hover:text-gray-900 transition-colors">Mon profil</p>
-        </a>
-      </div>
-    </div><!-- /accès mobile -->
-
-  </div><!-- /container -->
+    </ng-container>
+  </div>
 </div>
 
 <!-- =====================================================

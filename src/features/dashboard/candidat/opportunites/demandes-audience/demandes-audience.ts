@@ -382,9 +382,8 @@ export class DemandesAudience implements OnInit {
     this.toastService.afficher(type, message);
   }
 
-  minVal(a: number, b: number): number { return Math.min(a, b); }
-
-  // Comptes par statut (pour les badges en-tête)
-  get countEnAttente(): number { return this.mesDemandes.filter(d => d.status === 'EN_ATTENTE').length; }
-  get countAccepte(): number   { return this.mesDemandes.filter(d => d.status === 'ACCEPTE').length; }
+  /** Pastille sans bordure des cartes de la liste */
+  classesPastille(status: string): string {
+    return classesStatut(status, 'pastille');
+  }
 }
