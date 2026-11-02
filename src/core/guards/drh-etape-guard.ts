@@ -5,12 +5,15 @@ import { inject } from '@angular/core';
 import { CanActivateChildFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
-export const ROUTE_PROFIL_DRH = '/dashboard/agent/profil-drh';
+const ROUTE_PROFIL_AGENT = '/dashboard/agent/profil-drh';
+const ROUTE_PROFIL_COMPTE_DRH = '/dashboard/drh/profil';
 
 export const drhEtapeGuard: CanActivateChildFn = (_route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
   const etapes = authService.getCurrentUser()?.drh?.etapesRequises ?? [];
-  if (!etapes.length || state.url.startsWith(ROUTE_PROFIL_DRH)) return true;
-  return router.parseUrl(ROUTE_PROFIL_DRH);
+  // Le compte DRH a son interface ; l'intérimaire reste dans l'espace agent
+  const profil = authService.getDashboardRoute().startsWith('/dashboard/drh') ? ROUTE_PROFIL_COMPTE_DRH : ROUTE_PROFIL_AGENT;
+  if (!etapes.length || state.url.startsWith(profil)) return true;
+  return router.parseUrl(profil);
 };

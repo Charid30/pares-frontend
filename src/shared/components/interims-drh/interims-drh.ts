@@ -45,7 +45,7 @@ export class InterimsDrh implements OnInit {
   ngOnInit(): void {
     this.drhService.getAgents(this.admin).subscribe({
       next: (res) => {
-        this.agents = res.data.filter(a => a.idagents !== this.vue.titulaire?.idagents);
+        this.agents = res.data;
         this.cdr.detectChanges();
       },
     });

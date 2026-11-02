@@ -36,7 +36,7 @@ export class ProfilDrh implements OnInit, OnDestroy {
     this.etat = this.authService.getCurrentUser()?.drh ?? null;
     this.drhService.getMonEtat().subscribe({
       next: (res) => { this.appliquerEtat(res.data); },
-      error: () => this.router.navigate(['/dashboard/agent']),
+      error: () => this.router.navigateByUrl(this.authService.getDashboardRoute()),
     });
   }
 
@@ -54,7 +54,7 @@ export class ProfilDrh implements OnInit, OnDestroy {
   private appliquerEtat(etat: EtatDrh | null): void {
     this.etat = etat;
     this.authService.setEtatDrh(etat);
-    if (!etat) { this.router.navigate(['/dashboard/agent']); return; }
+    if (!etat) { this.router.navigateByUrl(this.authService.getDashboardRoute()); return; }
     (['signature', 'cachet'] as TypeImage[]).forEach(t => this.chargerImage(t));
     if (etat.estTitulaire) {
       this.drhService.getVueDrh().subscribe({ next: (res) => { this.vue = res.data; this.cdr.detectChanges(); } });
@@ -79,9 +79,9 @@ export class ProfilDrh implements OnInit, OnDestroy {
     const restaient = this.etapesRequises.length;
     this.appliquerEtat(etat);
     if (restaient && !etat.etapesRequises.length) {
-      // Étape obligatoire terminée : accès à l'espace agent
+      // Étape obligatoire terminée : accès à l'espace
       this.toastService.succes('Profil DRH complet', 'Votre signature et le cachet sont enregistrés.');
-      this.router.navigate(['/dashboard/agent']);
+      this.router.navigateByUrl(this.authService.getDashboardRoute());
       return;
     }
     this.toastService.succes(type === 'cachet' ? 'Cachet enregistré' : 'Signature enregistrée');
