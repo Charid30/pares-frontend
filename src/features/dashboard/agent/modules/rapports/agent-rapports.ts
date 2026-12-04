@@ -230,7 +230,6 @@ export class AgentRapports implements OnInit {
 
   async confirmerDecision(): Promise<void> {
     if (!this.selected || !this.decisionType) return;
-    if (!this.commentaire.trim()) return;
     if (this.decisionType === 'REFUSE' && !this.motifRefus.trim()) return;
     if (this.decisionType === 'VALIDE' && this.peutCreerAttestation && this.attestationIncomplete) return;
     if (!(await this.confirmService.demander({ titre: this.decisionType === 'VALIDE' ? 'Valider le rapport' : 'Rejeter le rapport', message: this.decisionType === 'VALIDE' ? 'Le rapport sera validé et le candidat notifié.' : 'Le rapport sera rejeté et le candidat notifié.', confirmer: this.decisionType === 'VALIDE' ? 'Valider' : 'Rejeter', danger: this.decisionType !== 'VALIDE' }))) return;

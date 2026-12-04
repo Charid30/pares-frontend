@@ -37,6 +37,8 @@ interface DemandeStage {
     peutSoumettre: boolean;
     message: string | null;
     rapportExiste: boolean;
+    /** Rapport refusé ou retiré par l'administration : le candidat en dépose un nouveau (message = motif) */
+    remplacement?: boolean;
     autorisation: { id: number; expiresAt: string } | null;
     finChaine: string | null;
   } | null;

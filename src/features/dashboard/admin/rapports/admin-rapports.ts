@@ -145,7 +145,44 @@ export class AdminRapports implements OnInit {
     this.selected = r; this.showModal = true;
     this.erreur = '';
   }
-  fermerModal(): void { this.showModal = false; this.selected = null; }
+  fermerModal(): void { this.showModal = false; this.selected = null; this.annulerSuppression(); }
+
+  // ── Suppression d'un rapport (admin) : le candidat pourra en déposer un nouveau ──
+  suppressionOuverte = false;
+  motifSuppression = '';
+  suppressionEnCours = false;
+
+  ouvrirSuppression(): void { this.suppressionOuverte = true; this.motifSuppression = ''; }
+  annulerSuppression(): void { this.suppressionOuverte = false; this.motifSuppression = ''; }
+
+  async supprimerRapport(): Promise<void> {
+    const r = this.selected;
+    if (!r || this.suppressionEnCours) return;
+    const ok = await this.confirmService.demander({
+      titre: 'Supprimer le rapport',
+      message: `Le rapport « ${r.titreRapport} » sera supprimé et le candidat pourra en déposer un nouveau.`,
+      detail: r.statusRapport === 'VALIDE' ? 'L\'attestation jointe à ce rapport sera retirée avec lui.' : 'Le candidat sera prévenu.',
+      confirmer: 'Supprimer',
+      danger: true,
+    });
+    if (!ok) return;
+    this.suppressionEnCours = true;
+    this.http.delete<{ success: boolean }>(`${this.apiUrl}/stages/rapports/${r.idrapport}`, {
+      body: { motif: this.motifSuppression.trim() || undefined },
+    }).subscribe({
+      next: () => {
+        this.suppressionEnCours = false;
+        this.showModal = false; this.selected = null; this.annulerSuppression();
+        this.toastService.succes('Rapport supprimé : le candidat peut en déposer un nouveau.');
+        this.charger();
+      },
+      error: (err) => {
+        this.suppressionEnCours = false;
+        this.toastService.erreur(err.error?.message || 'La suppression a échoué.');
+        this.cdr.detectChanges();
+      },
+    });
+  }
 
   ouvrirDecision(type: 'VALIDE' | 'REFUSE'): void {
     this.decisionType = type; this.motifRefus = '';
@@ -193,7 +230,6 @@ export class AdminRapports implements OnInit {
 
   async confirmerDecision(): Promise<void> {
     if (!this.selected || !this.decisionType) return;
-    if (!this.commentaire.trim()) return;
     if (this.decisionType === 'REFUSE' && !this.motifRefus.trim()) return;
     if (this.decisionType === 'VALIDE' && this.attestationIncomplete) return;
     if (!(await this.confirmService.demander({ titre: this.decisionType === 'VALIDE' ? 'Valider le rapport' : 'Rejeter le rapport', message: this.decisionType === 'VALIDE' ? 'Le rapport sera validé et le candidat notifié.' : 'Le rapport sera rejeté et le candidat notifié.', confirmer: this.decisionType === 'VALIDE' ? 'Valider' : 'Rejeter', danger: this.decisionType !== 'VALIDE' }))) return;

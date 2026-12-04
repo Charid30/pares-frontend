@@ -304,6 +304,10 @@
                     </svg>
                     {{ demande.rapportInfo.message }}
                   </p>
+                  <p *ngIf="demande.rapportInfo?.remplacement && demande.rapportInfo?.message"
+                    class="w-full text-[11px] text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5">
+                    {{ demande.rapportInfo?.message }}
+                  </p>
                   <p *ngIf="demande.rapportInfo?.autorisation"
                      class="mt-2 text-[11px] text-green-700 flex items-start gap-1">
                     <svg class="w-3 h-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -429,11 +433,11 @@
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
-                    Rapport
+                    {{ demande.rapportInfo?.remplacement ? 'Nouveau rapport' : 'Rapport' }}
                   </button>
 
                   <!-- Rapport déjà soumis -->
-                  <div *ngIf="demande.statusStage === 'RAPPORT_SOUMIS' || demande.rapportInfo?.rapportExiste"
+                  <div *ngIf="(demande.statusStage === 'RAPPORT_SOUMIS' || demande.rapportInfo?.rapportExiste) && !demande.rapportInfo?.peutSoumettre"
                     class="text-[11px] px-2.5 py-1.5 rounded-lg border flex items-center gap-1
                            border-indigo-200 bg-indigo-50 text-indigo-600">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1660,6 +1664,10 @@
              class="px-3 py-2.5 bg-indigo-50 border border-indigo-200 rounded-xl text-[11px] text-indigo-700">
           {{ selectedDemandeDetail.rapportInfo.message }}
         </div>
+        <div *ngIf="selectedDemandeDetail.rapportInfo?.remplacement && selectedDemandeDetail.rapportInfo?.message"
+             class="px-3 py-2.5 bg-red-50 border border-red-200 rounded-xl text-[11px] text-red-700">
+          {{ selectedDemandeDetail.rapportInfo?.message }}
+        </div>
         <button *ngIf="selectedDemandeDetail.rapportInfo?.peutSoumettre"
           (click)="fermerDetail(); soumettreRapport(selectedDemandeDetail.idstage)"
           class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border
@@ -1667,7 +1675,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
           </svg>
-          Soumettre le rapport de stage
+          {{ selectedDemandeDetail.rapportInfo?.remplacement ? 'Déposer un nouveau rapport' : 'Soumettre le rapport de stage' }}
         </button>
         <!-- Autorisation de renouvellement admin (TERMINE / EXPIRE) -->
         <div *ngIf="(selectedDemandeDetail.statusStage === 'TERMINE' || selectedDemandeDetail.statusStage === 'EXPIRE') && selectedDemandeDetail.autorisationRenouvellement"

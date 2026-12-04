@@ -418,10 +418,10 @@
     </div>
     <div class="p-6 space-y-4">
 
-      <!-- Commentaire — obligatoire pour toute décision -->
+      <!-- Commentaire — facultatif (le motif reste exigé pour un refus) -->
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">
-          Commentaire <span class="text-red-500">*</span>
+          Commentaire <span class="text-gray-400 font-normal">(facultatif)</span>
         </label>
         <textarea [(ngModel)]="commentaire" rows="3"
                   placeholder="Remarques sur le rapport..."
@@ -475,7 +475,6 @@
         </button>
         <button (click)="confirmerDecision()"
                 [disabled]="soumission
-                  || !commentaire.trim()
                   || (decisionType === 'REFUSE' && !motifRefus.trim())
                   || (decisionType === 'VALIDE' && peutCreerAttestation && attestationIncomplete)"
                 class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white rounded-xl disabled:opacity-50 active:scale-95 transition-all cursor-pointer"
