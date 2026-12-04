@@ -4,13 +4,14 @@ import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { NotificationBellComponent } from '../../shared/components/notification-bell/notification-bell';
+import { EligibiliteStageComponent } from '../../shared/components/eligibilite-stage/eligibilite-stage';
 import { CommonModule } from '@angular/common';
 import { environment } from '../../environments/environment';
 import { ConfirmService } from '../../core/services/confirm.service';
 
 @Component({
   selector: 'app-candidat-layout',
-  imports: [RouterOutlet, CommonModule, RouterModule, NotificationBellComponent],
+  imports: [RouterOutlet, CommonModule, RouterModule, NotificationBellComponent, EligibiliteStageComponent],
   templateUrl: './candidat-layout.html',
   styleUrl: './candidat-layout.css',
 })

@@ -570,8 +570,15 @@ export class Stages implements OnInit {
   /**
    * Charger les demandes de stage du candidat
    */
+  /** Éligibilité à une nouvelle demande (repos obligatoire, services fermés) — GET /candidat/eligibilite-stage */
+  eligibilite: { peutDeposer: boolean; raison: string | null; message: string | null; dateDisponible: string | null } | null = null;
+
   loadMesDemandesStage(): void {
     this.isLoading = true;
+    this.http.get<any>(`${this.apiUrl}/candidat/eligibilite-stage`).subscribe({
+      next: (res) => { this.eligibilite = res?.data || null; },
+      error: () => { this.eligibilite = null; },
+    });
 
     this.http.get<any>(`${this.apiUrl}/candidat/mes-demandes-stage`).subscribe({
       next: (response) => {
@@ -610,6 +617,12 @@ export class Stages implements OnInit {
     if (this.stageRejeteExistant) {
       this.showToast('Votre demande a été rejetée. Remplacez les documents non conformes puis resoumettez-la.', 'error');
       this.ouvrirDetail(this.stageRejeteExistant);
+      return;
+    }
+    // Repos obligatoire après le dernier stage : on l'explique au lieu d'ouvrir un formulaire qui serait refusé
+    if (this.eligibilite?.raison === 'PAUSE' && this.eligibilite.dateDisponible) {
+      const date = new Date(`${this.eligibilite.dateDisponible}T00:00:00`).toLocaleDateString('fr-FR');
+      this.showToast(`${this.eligibilite.message} Nouvelle demande possible à partir du ${date}.`, 'error');
       return;
     }
     this.showLegalisationPopup = true;
