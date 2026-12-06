@@ -974,8 +974,10 @@ export class AgentStage implements OnInit, OnDestroy {
       this.cdr.detectChanges();
       return;
     }
-    if (file.size > 1 * 1024 * 1024) {
-      this.errorDoc = 'Le fichier dépasse la taille maximale de 1 Mo';
+    // Attestation : 10 Mo (scan multi-pages signé) ; convention : 5 Mo (2026-12-06)
+    const maxMo = this.docType === 'ATTESTATION' ? 10 : 5;
+    if (file.size > maxMo * 1024 * 1024) {
+      this.errorDoc = `Le fichier dépasse la taille maximale de ${maxMo} Mo`;
       input.value = '';
       this.cdr.detectChanges();
       return;

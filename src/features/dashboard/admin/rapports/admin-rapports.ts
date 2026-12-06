@@ -219,8 +219,8 @@ export class AdminRapports implements OnInit {
   onAttestationChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     const fichier = input.files?.[0] ?? null;
-    if (fichier && fichier.size > 1024 * 1024) {
-      this.toastService.erreur('Le fichier de l\'attestation ne doit pas dépasser 1 Mo.');
+    if (fichier && fichier.size > 10 * 1024 * 1024) {
+      this.toastService.erreur('Le fichier de l\'attestation ne doit pas dépasser 10 Mo.');
       input.value = '';
       this.attestationFile = null;
       return;

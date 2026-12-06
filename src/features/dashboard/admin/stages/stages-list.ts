@@ -1499,8 +1499,8 @@ export class StagesList implements OnInit, OnDestroy {
         input.value = '';
         return;
       }
-      if (file.size > 1024 * 1024) {
-        this.showToast('error', 'Erreur', 'Le fichier ne doit pas depasser 1 Mo');
+      if (file.size > 10 * 1024 * 1024) {
+        this.showToast('error', 'Erreur', 'Le fichier ne doit pas dépasser 10 Mo');
         input.value = '';
         return;
       }
