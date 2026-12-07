@@ -528,4 +528,69 @@ export class AgentLayout implements OnInit, OnDestroy {
       },
     });
   }
+
+  // ── Changement de mot de passe (PUT /admin/settings/change-password, ouvert à tout utilisateur connecté) ──
+
+  showPasswordPanel = false;
+  savingPassword = false;
+  showPasswords = false;
+  passwordErreur = '';
+  passwordForm = { currentPassword: '', newPassword: '', confirmPassword: '' };
+
+  openPasswordPanel(): void {
+    this.userMenuOpen = false;
+    this.sidebarMobileOpen = false;
+    this.passwordForm = { currentPassword: '', newPassword: '', confirmPassword: '' };
+    this.passwordErreur = '';
+    this.showPasswords = false;
+    this.showPasswordPanel = true;
+  }
+
+  closePasswordPanel(): void {
+    if (this.savingPassword) return;
+    this.showPasswordPanel = false;
+  }
+
+  async changerMotDePasse(): Promise<void> {
+    const { currentPassword, newPassword, confirmPassword } = this.passwordForm;
+    this.passwordErreur = '';
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      this.passwordErreur = 'Tous les champs sont requis.';
+      return;
+    }
+    if (newPassword.length < 8) {
+      this.passwordErreur = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      this.passwordErreur = 'Les deux nouveaux mots de passe ne correspondent pas.';
+      return;
+    }
+    if (newPassword === currentPassword) {
+      this.passwordErreur = "Le nouveau mot de passe doit être différent de l'actuel.";
+      return;
+    }
+    if (!(await this.confirmService.demander({
+      titre: 'Changer mon mot de passe',
+      message: 'Votre mot de passe sera remplacé. Utilisez le nouveau dès votre prochaine connexion.',
+      confirmer: 'Changer',
+    }))) return;
+
+    this.savingPassword = true;
+    this.cdr.detectChanges();
+    this.http.put<any>(`${environment.apiUrl}/admin/settings/change-password`, this.passwordForm).subscribe({
+      next: () => {
+        this.savingPassword = false;
+        this.showPasswordPanel = false;
+        this.passwordForm = { currentPassword: '', newPassword: '', confirmPassword: '' };
+        this.toastService.succes('Mot de passe modifié avec succès');
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.savingPassword = false;
+        this.passwordErreur = err.error?.message || 'Échec du changement de mot de passe';
+        this.cdr.detectChanges();
+      },
+    });
+  }
 }
