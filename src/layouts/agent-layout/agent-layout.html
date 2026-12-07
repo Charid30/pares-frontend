@@ -202,6 +202,13 @@
           <p class="text-xs text-slate-400 truncate">{{ roleDescription }}</p>
         </div>
       </div>
+      <button (click)="openPasswordPanel()"
+              class="w-full flex items-center justify-center gap-2 px-4 py-2.5 mb-2 min-h-[44px] bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-sm font-medium rounded-xl transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        Changer mon mot de passe
+      </button>
       <button (click)="logout()"
               class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 text-sm font-medium rounded-xl transition-colors">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -345,6 +352,15 @@
 
               <!-- Actions -->
               <div class="p-2">
+                <button (click)="openPasswordPanel()"
+                        class="flex items-center gap-3 w-full px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-colors">
+                  <div class="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                  </div>
+                  Changer mon mot de passe
+                </button>
                 <button (click)="logout()"
                         class="flex items-center gap-3 w-full px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-xl transition-colors">
                   <div class="w-7 h-7 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
@@ -483,5 +499,77 @@
         {{ savingPrefs ? 'Enregistrement…' : 'Enregistrer' }}
       </button>
     </div>
+  </div>
+</div>
+
+<!-- =====================================================
+     CHANGER MON MOT DE PASSE
+     ===================================================== -->
+<div *ngIf="showPasswordPanel" class="fixed inset-0 z-[90] flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" (click)="closePasswordPanel()"></div>
+
+  <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-auto overflow-hidden">
+    <div class="px-6 py-4 flex items-center justify-between" style="background: linear-gradient(135deg, #c0392b, #96281b)">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-white/15 rounded-xl flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-white">Changer mon mot de passe</h2>
+          <p class="text-xs text-white/70">8 caractères minimum</p>
+        </div>
+      </div>
+      <button (click)="closePasswordPanel()" title="Fermer"
+              class="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form class="p-6 space-y-4" (ngSubmit)="changerMotDePasse()" autocomplete="off">
+      <div>
+        <label for="pwdActuel" class="block text-xs font-semibold text-gray-600 mb-1.5">Mot de passe actuel</label>
+        <input id="pwdActuel" name="currentPassword" [type]="showPasswords ? 'text' : 'password'"
+               [(ngModel)]="passwordForm.currentPassword" autocomplete="current-password"
+               class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#c0392b] focus:border-transparent">
+      </div>
+      <div>
+        <label for="pwdNouveau" class="block text-xs font-semibold text-gray-600 mb-1.5">Nouveau mot de passe</label>
+        <input id="pwdNouveau" name="newPassword" [type]="showPasswords ? 'text' : 'password'"
+               [(ngModel)]="passwordForm.newPassword" autocomplete="new-password"
+               class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#c0392b] focus:border-transparent">
+      </div>
+      <div>
+        <label for="pwdConfirmer" class="block text-xs font-semibold text-gray-600 mb-1.5">Confirmer le nouveau mot de passe</label>
+        <input id="pwdConfirmer" name="confirmPassword" [type]="showPasswords ? 'text' : 'password'"
+               [(ngModel)]="passwordForm.confirmPassword" autocomplete="new-password"
+               class="w-full px-3 py-2.5 text-sm border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#c0392b] focus:border-transparent"
+               [ngClass]="passwordForm.confirmPassword && passwordForm.confirmPassword !== passwordForm.newPassword ? 'border-red-300' : 'border-gray-200'">
+      </div>
+      <label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+        <input type="checkbox" name="showPasswords" [(ngModel)]="showPasswords" class="rounded border-gray-300 accent-[#c0392b]">
+        Afficher les mots de passe
+      </label>
+
+      <p *ngIf="passwordErreur" class="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">{{ passwordErreur }}</p>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button type="button" (click)="closePasswordPanel()"
+                class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-xl transition-colors">
+          Annuler
+        </button>
+        <button type="submit" [disabled]="savingPassword"
+                class="flex items-center gap-2 px-3 py-2 min-h-[44px] lg:min-h-[36px] bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] disabled:opacity-50 text-white text-xs font-semibold rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+          <svg *ngIf="savingPassword" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+          </svg>
+          {{ savingPassword ? 'Enregistrement…' : 'Changer le mot de passe' }}
+        </button>
+      </div>
+    </form>
   </div>
 </div>
