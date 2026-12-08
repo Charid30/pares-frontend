@@ -59,6 +59,8 @@ export interface Agent {
   lastModifiedBy?: string;
   del: number;
   actif?: boolean;
+  /** Compte créé pour un intérim : activé / désactivé par ses périodes (écran Intérims) */
+  compteInterim?: boolean;
 }
 
 export interface Service {

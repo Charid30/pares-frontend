@@ -17,7 +17,7 @@ export type FormatStatut = 'pastille' | 'pastilleBordure' | 'bordureCouleur' | '
 
 export const TON_PAR_STATUT: Record<string, TonStatut> = {
   // En attente d'une action
-  EN_ATTENTE: 'attente', SOUMIS: 'attente', SOUMISE: 'attente', PENDING: 'attente',
+  EN_ATTENTE: 'attente', SOUMIS: 'attente', SOUMISE: 'attente', PENDING: 'attente', A_VENIR: 'attente',
   // En cours d'examen
   EN_COURS_DE_TRAITEMENT: 'examen', EN_TRAITEMENT: 'examen', EN_EXAMEN: 'examen', EN_EVALUATION: 'examen', EN_VERIFICATION: 'examen',
   RAPPORT_SOUMIS: 'examen',
@@ -31,6 +31,7 @@ export const TON_PAR_STATUT: Record<string, TonStatut> = {
   SUSPENDU: 'suspendu',
   // Terminé, clos ou neutre (« Annulé » = décision du candidat, pas un refus)
   TERMINE: 'neutre', EXPIRE: 'neutre', EXPIREE: 'neutre', CLOTUREE: 'neutre', ANNULE: 'neutre', BROUILLON: 'neutre',
+  ARRETE: 'neutre',
   // Refusé
   REJETE: 'refuse', REJETEE: 'refuse', REFUSE: 'refuse', FAILED: 'refuse',
 };

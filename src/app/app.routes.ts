@@ -234,6 +234,11 @@ export const routes: Routes = [
                 path: 'notifications-push',
                 loadComponent: () => import('../features/dashboard/admin/notifications-push/admin-notifications-push').then(m => m.AdminNotificationsPush)
             },
+            // Intérim des agents : droits d'un agent absent donnés à un intérimaire sur une période
+            {
+                path: 'interims',
+                loadComponent: () => import('../features/dashboard/admin/interims/admin-interims').then(m => m.AdminInterims)
+            },
             // Explorateur de base de données (admin uniquement)
             {
                 path: 'db-explorer',

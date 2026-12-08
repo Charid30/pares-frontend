@@ -16,6 +16,8 @@ const STATUTS_EN_BASE = [
   'EN_VERIFICATION', 'ACCEPTEE', 'EXPIREE',
   // file d'e-mails
   'PENDING', 'SENT', 'FAILED',
+  // intérims des agents (statut calculé, 2026-12-08)
+  'A_VENIR', 'ARRETE',
 ];
 
 describe('statuts — un statut = une couleur', () => {

@@ -131,6 +131,11 @@ export class AdminLayout implements OnInit, OnDestroy {
       route: '/admin/utilisateurs'
     },
     {
+      label: 'Intérims',
+      icon: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4',
+      route: '/admin/interims'
+    },
+    {
       label: 'Services',
       icon: 'M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18',
       route: '/admin/services'
