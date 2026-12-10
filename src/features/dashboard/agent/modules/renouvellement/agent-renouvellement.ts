@@ -39,7 +39,7 @@ interface StageNouveau {
   dateDebutEffective?: string;
   dateFinEffective?: string;
   dureeStage?: number;
-  documents?: { document_filename: string }[];
+  documents?: { document_filename: string; numeroConvention?: string | null }[];
 }
 
 type StatusRenouvellement = 'EN_ATTENTE' | 'EN_COURS_DE_TRAITEMENT' | 'PROGRAMMATION_EN_COURS' | 'ACCEPTE' | 'REJETE' | 'EN_COURS' | 'EXPIRE' | 'TERMINE' | 'RAPPORT_SOUMIS';

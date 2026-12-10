@@ -24,6 +24,7 @@ interface Candidat {
 interface StageDocument {
   iddocument: number;
   typeDocument: string;
+  numeroConvention?: string | null;
 }
 
 interface AutorisationRenouvellement {
@@ -682,6 +683,10 @@ export class AgentStage implements OnInit, OnDestroy {
 
   hasDoc(type: 'CONVENTION' | 'ATTESTATION'): boolean {
     return (this.detailStage?.documents || []).some(d => d.typeDocument === type);
+  }
+
+  get numeroConvention(): string | null {
+    return this.detailStage?.documents?.find(d => d.typeDocument === 'CONVENTION')?.numeroConvention || null;
   }
 
   // ── Décision ──────────────────────────────────────────────

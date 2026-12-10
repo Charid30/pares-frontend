@@ -640,6 +640,10 @@ export class StagesList implements OnInit, OnDestroy {
     return ((this.selectedStage as any)?.documents || []).some((d: any) => d.typeDocument === type);
   }
 
+  get numeroConvention(): string | null {
+    return ((this.selectedStage as any)?.documents || []).find((d: any) => d.typeDocument === 'CONVENTION')?.numeroConvention || null;
+  }
+
   ouvrirDocModal(stage: Stage): void {
     this.docStageId = stage.idstage;
     this.showDocModal = true;

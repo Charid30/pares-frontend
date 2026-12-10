@@ -37,7 +37,7 @@ interface StageNouveau {
   dateDebutEffective?: string;
   dateFinEffective?: string;
   dureeStage?: number;
-  documents?: { document_filename: string }[];
+  documents?: { document_filename: string; numeroConvention?: string | null }[];
   /** Ce stage a déjà été renouvelé (calculé par le serveur) */
   dejaRenouvele?: boolean;
   /** Autorisation active pour demander un nouveau renouvellement (stage fini) */

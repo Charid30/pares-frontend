@@ -516,7 +516,7 @@
           </ng-container>
           <!-- Convention du renouvellement (même présentation que la demande de stage) -->
           <div *ngIf="selected.stageNouveau?.documents?.length" class="flex items-center justify-between px-3 py-2.5">
-            <span class="text-xs text-gray-500">Convention jointe</span>
+            <span class="text-xs text-gray-500">Convention jointe<span *ngIf="selected.stageNouveau?.documents?.[0]?.numeroConvention as numero" class="ml-1.5 font-semibold text-gray-800">{{ numero }}</span></span>
             <span class="flex items-center gap-1.5">
               <button type="button" (click)="accederConvention('voir')"
                       class="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors cursor-pointer"
