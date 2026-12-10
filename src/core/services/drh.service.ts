@@ -26,13 +26,30 @@ export interface InterimDrh {
   statut: 'A_VENIR' | 'EN_COURS' | 'TERMINE' | 'ARRETE';
 }
 
+export interface TitulaireDrh {
+  nom: string;
+  prenom: string;
+  email: string;
+  titre: string | null;
+  username: string | null;
+}
+
+export interface CompteDrh {
+  nom: string;
+  prenom: string;
+  email: string;
+  titre: string;
+  username: string;
+  motDePasse: string;
+}
+
 export interface VueDrh {
-  titulaire: AgentDrh | null;
+  titulaire: TitulaireDrh | null;
   nommePar: string | null;
   nommeLe: string | null;
   signatureDeposeeLe: string | null;
   cachetDeposeLe: string | null;
-  signataireActif: { type: 'TITULAIRE' | 'INTERIM'; agentId: number; pret: boolean } | null;
+  signataireActif: { type: 'TITULAIRE' | 'INTERIM'; nom: string; pret: boolean } | null;
   interims: InterimDrh[];
 }
 
@@ -82,8 +99,12 @@ export class DrhService {
     return this.http.get<Reponse<VueDrh>>(`${this.apiUrl}/admin`);
   }
 
-  nommerTitulaire(agentId: number): Observable<Reponse<VueDrh>> {
-    return this.http.put<Reponse<VueDrh>>(`${this.apiUrl}/admin/titulaire`, { agentId });
+  creerCompte(compte: CompteDrh): Observable<Reponse<VueDrh>> {
+    return this.http.post<Reponse<VueDrh>>(`${this.apiUrl}/admin/titulaire`, compte);
+  }
+
+  modifierIdentite(identite: Pick<CompteDrh, 'nom' | 'prenom' | 'email' | 'titre'>): Observable<Reponse<VueDrh>> {
+    return this.http.put<Reponse<VueDrh>>(`${this.apiUrl}/admin/titulaire`, identite);
   }
 
   retirerTitulaire(): Observable<Reponse<VueDrh>> {

@@ -10,6 +10,7 @@ import { permissionGuard } from '../core/guards/permission-guard';
 import { CandidatLayout } from '../layouts/candidat-layout/candidat-layout';
 import { AdminLayout } from '../layouts/admin-layout/admin-layout';
 import { AgentLayout } from '../layouts/agent-layout/agent-layout';
+import { DrhLayout } from '../layouts/drh-layout/drh-layout';
 
 export const routes: Routes = [
     // Routes publiques (avec navbar et footer)
@@ -95,6 +96,11 @@ export const routes: Routes = [
                 path: 'mes-renouvellements',
                 loadComponent: () => import('../features/dashboard/candidat/mes-renouvellements/mes-renouvellements').then(m => m.MesRenouvellements)
             },
+            // Convention : lecture et signature par photo
+            {
+                path: 'ma-convention',
+                loadComponent: () => import('../features/dashboard/candidat/ma-convention/ma-convention').then(m => m.MaConvention)
+            },
             // Opportunités
             {
                 path: 'opportunites/offres-commerciales',
@@ -107,6 +113,27 @@ export const routes: Routes = [
             {
                 path: 'opportunites/demandes-audience',
                 loadComponent: () => import('../features/dashboard/candidat/opportunites/demandes-audience/demandes-audience').then(m => m.DemandesAudience)
+            },
+        ]
+    },
+
+    // =====================================================
+    // Routes DRH : compte dédié, sans profil agent
+    // =====================================================
+    {
+        path: 'dashboard/drh',
+        component: DrhLayout,
+        canActivate: [authGuard, espaceGuard],
+        canActivateChild: [drhEtapeGuard], // signature et cachet à déposer avant tout le reste
+        data: { espace: 'drh' },
+        children: [
+            {
+                path: '',
+                loadComponent: () => import('../features/dashboard/drh/drh-documents').then(m => m.DrhDocuments),
+            },
+            {
+                path: 'profil',
+                loadComponent: () => import('../features/dashboard/agent/modules/profil-drh/profil-drh').then(m => m.ProfilDrh),
             },
         ]
     },
@@ -240,6 +267,11 @@ export const routes: Routes = [
                 path: 'interims',
                 loadComponent: () => import('../features/dashboard/admin/interims/admin-interims').then(m => m.AdminInterims)
             },
+            // Conventions et attestations générées
+            {
+                path: 'documents-generes',
+                loadComponent: () => import('../features/dashboard/agent/modules/documents-generes/documents-generes').then(m => m.DocumentsGeneres)
+            },
             // Profil DRH : titulaire unique et intérims
             {
                 path: 'profil-drh',
@@ -274,6 +306,18 @@ export const routes: Routes = [
             {
                 path: 'profil-drh',
                 loadComponent: () => import('../features/dashboard/agent/modules/profil-drh/profil-drh').then(m => m.ProfilDrh),
+            },
+            // Intérimaire du DRH : documents à signer, depuis son espace agent
+            {
+                path: 'documents-drh',
+                loadComponent: () => import('../features/dashboard/drh/drh-documents').then(m => m.DrhDocuments),
+            },
+            // Conventions et attestations générées (agents RH)
+            {
+                path: 'documents-generes',
+                canActivate: [permissionGuard],
+                data: { module: 'STAGE' },
+                loadComponent: () => import('../features/dashboard/agent/modules/documents-generes/documents-generes').then(m => m.DocumentsGeneres),
             },
             // Dashboard d'accueil agent
             {

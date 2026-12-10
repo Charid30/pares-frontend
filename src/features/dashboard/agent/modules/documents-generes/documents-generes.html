@@ -1,0 +1,166 @@
+<div class="space-y-5">
+  <div>
+    <h1 class="text-xl font-bold text-gray-900">Conventions et attestations</h1>
+    <p class="text-xs text-gray-500 mt-1">Préparez les documents, vérifiez les signatures et suivez leur circuit jusqu'à la signature du DRH.</p>
+  </div>
+
+  <div class="flex gap-1 border-b border-gray-200 overflow-x-auto" role="tablist">
+    @for (o of onglets; track o.id) {
+      <button type="button" role="tab" [attr.aria-selected]="onglet === o.id" (click)="onglet = o.id"
+        class="whitespace-nowrap text-xs font-semibold px-3 py-2 min-h-[44px] lg:min-h-[36px] border-b-2 focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+        [class.border-[#c0392b]]="onglet === o.id" [class.text-[#c0392b]]="onglet === o.id"
+        [class.border-transparent]="onglet !== o.id" [class.text-gray-500]="onglet !== o.id">{{ o.libelle }} ({{ nombre(o.id) }})</button>
+    }
+  </div>
+
+  @if (chargement) {
+    <p class="text-sm text-gray-500">Chargement…</p>
+  } @else if (erreur) {
+    <p class="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{{ erreur }}</p>
+  } @else if (onglet === 'A_PREPARER') {
+    @if (!dossiersAffiches.length) {
+      <p class="text-sm text-gray-500 bg-white rounded-2xl border border-gray-100 p-6 text-center">Aucun dossier à préparer.</p>
+    }
+    <ul class="space-y-3">
+      @for (d of dossiersAffiches; track d.typeDocument + d.stageId + (d.rapportId ?? 0)) {
+        <li class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-gray-900 truncate">{{ d.candidat }}</p>
+            <p class="text-xs text-gray-500">{{ libelleType(d) }}{{ d.direction ? ' · ' + d.direction : '' }} · {{ d.domaine }}</p>
+            <p class="text-xs text-gray-400">Du {{ formatDate(d.dateDebut) }} au {{ formatDate(d.dateFin) }}</p>
+          </div>
+          <button type="button" (click)="preparer(d)"
+            class="text-xs py-2 px-3 min-h-[44px] lg:min-h-[36px] rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] text-white font-semibold focus-visible:ring-2 focus-visible:ring-[#c0392b]">Préparer</button>
+        </li>
+      }
+    </ul>
+  } @else {
+    @if (!documentsAffiches.length) {
+      <p class="text-sm text-gray-500 bg-white rounded-2xl border border-gray-100 p-6 text-center">Aucun document dans cette étape.</p>
+    }
+    <ul class="space-y-3">
+      @for (d of documentsAffiches; track d.id) {
+        <li class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="text-sm font-bold text-gray-900 truncate">{{ d.candidat }}</p>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" [class]="classeStatut(d.statut)">{{ libelles[d.statut] }}</span>
+            </div>
+            <p class="text-xs text-gray-500">{{ libelleType(d) }}{{ d.direction ? ' · ' + d.direction : '' }} · {{ d.domaine }}</p>
+            @if (d.motifRetour) {
+              <p class="text-xs text-red-600 mt-1">Motif : {{ d.motifRetour }}</p>
+            }
+          </div>
+          <div class="flex gap-2">
+            @if (d.statut === 'A_CORRIGER') {
+              <button type="button" (click)="corriger(d)" class="text-xs py-2 px-3 min-h-[44px] lg:min-h-[36px] rounded-lg bg-[#c0392b] text-white font-semibold focus-visible:ring-2 focus-visible:ring-[#c0392b]">Corriger</button>
+            }
+            <button type="button" (click)="ouvrir(d)" class="text-xs py-2 px-3 min-h-[44px] lg:min-h-[36px] rounded-lg font-semibold focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+              [class]="d.statut === 'VERIFICATION_RH' ? 'bg-[#c0392b] text-white' : 'border border-gray-200 text-gray-700'">
+              {{ d.statut === 'VERIFICATION_RH' ? 'Vérifier' : 'Voir' }}</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+<!-- Formulaire de préparation ou de correction -->
+@if (dossier || aCorriger) {
+  <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Préparer le document">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 text-white" style="background: linear-gradient(135deg, #c0392b, #96281b);">
+        <h3 class="text-sm font-bold text-white">{{ typeFormulaire === 'ATTESTATION' ? 'Attestation' : 'Convention' }} — {{ candidatFormulaire }}</h3>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3">
+        @if (aCorriger?.motifRetour) {
+          <p class="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">Renvoyé par le DRH : {{ aCorriger?.motifRetour }}</p>
+        }
+        @if (aCorriger && typeFormulaire === 'CONVENTION') {
+          <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Le candidat devra signer de nouveau, car le texte change.</p>
+        }
+
+        @if (typeFormulaire === 'CONVENTION') {
+          <label class="block text-xs font-semibold text-gray-700">Diplôme ou niveau
+            <input [(ngModel)]="champs.diplome" maxlength="255" placeholder="Ex. titulaire d'une Licence, étudiant en Master 1"
+              class="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none">
+          </label>
+          <label class="block text-xs font-semibold text-gray-700">Option
+            <input [(ngModel)]="champs.optionDiplome" maxlength="255" class="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none">
+          </label>
+          <label class="block text-xs font-semibold text-gray-700">Téléphone du candidat
+            <input [(ngModel)]="champs.telephone" maxlength="50" class="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none">
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="block sm:col-span-2 text-xs font-semibold text-gray-700">Maître de stage
+              <input [(ngModel)]="champs.maitreStage" maxlength="150" class="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none">
+            </label>
+            <label class="block text-xs font-semibold text-gray-700">Genre
+              <select [(ngModel)]="champs.genreMaitre" class="mt-1 w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none">
+                <option [ngValue]="null" disabled>Choisir</option>
+                <option value="HOMME">Homme</option>
+                <option value="FEMME">Femme</option>
+              </select>
+            </label>
+          </div>
+          <label class="block text-xs font-semibold text-gray-700">Fonction du maître de stage
+            <input [(ngModel)]="champs.fonctionMaitre" maxlength="255" class="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none">
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block text-xs font-semibold text-gray-700">Date de début
+              <input type="date" [(ngModel)]="champs.dateDebut" class="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none">
+            </label>
+            <label class="block text-xs font-semibold text-gray-700">Durée (mois)
+              <input type="number" min="1" max="24" [(ngModel)]="champs.dureeMois" class="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none">
+            </label>
+          </div>
+        } @else {
+          <label class="block text-xs font-semibold text-gray-700">Numéro d'attestation
+            <input [(ngModel)]="champs.numeroAttestation" maxlength="100" class="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none">
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block text-xs font-semibold text-gray-700">Début du stage
+              <input type="date" [(ngModel)]="champs.dateDebut" class="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none">
+            </label>
+            <label class="block text-xs font-semibold text-gray-700">Fin du stage
+              <input type="date" [(ngModel)]="champs.dateFin" class="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none">
+            </label>
+          </div>
+        }
+
+        @if (erreurFormulaire) {
+          <p class="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{{ erreurFormulaire }}</p>
+        }
+      </div>
+      <div class="border-t border-gray-100 p-3 flex justify-end gap-2">
+        <button type="button" (click)="fermerFormulaire()" class="text-xs py-2 px-3 min-h-[44px] lg:min-h-[36px] rounded-lg border border-gray-200 text-gray-600">Annuler</button>
+        <button type="button" (click)="enregistrer()" [disabled]="envoi" class="text-xs py-2 px-3 min-h-[44px] lg:min-h-[36px] rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] text-white font-semibold disabled:opacity-50">Envoyer</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Lecture et vérification de la signature -->
+@if (ouvert) {
+  <app-apercu-pdf [documentId]="ouvert.id" [titre]="libelleType(ouvert) + ' — ' + ouvert.candidat" [nomFichier]="libelleType(ouvert) + '.pdf'" (ferme)="ouvert = null">
+    @if (ouvert.statut === 'VERIFICATION_RH') {
+      <div class="border-t border-gray-100 p-3 space-y-2">
+        @if (modeRefus) {
+          <label class="block text-xs font-semibold text-gray-700">Motif du refus
+            <textarea [(ngModel)]="motif" rows="2" maxlength="500" placeholder="Ex. photo floue, mention « Lu et approuvé » absente"
+              class="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-normal focus:border-[#c0392b] focus:outline-none"></textarea>
+          </label>
+        }
+        <div class="flex flex-wrap justify-end gap-2">
+          @if (modeRefus) {
+            <button type="button" (click)="modeRefus = false" class="text-xs py-2 px-3 min-h-[44px] lg:min-h-[36px] rounded-lg border border-gray-200 text-gray-600">Annuler</button>
+            <button type="button" (click)="refuserSignature()" [disabled]="envoi" class="text-xs py-2 px-3 min-h-[44px] lg:min-h-[36px] rounded-lg bg-[#c0392b] text-white font-semibold disabled:opacity-50">Refuser la photo</button>
+          } @else {
+            <button type="button" (click)="modeRefus = true" class="text-xs py-2 px-3 min-h-[44px] lg:min-h-[36px] rounded-lg border border-gray-200 text-gray-700">Refuser la photo</button>
+            <button type="button" (click)="accepterSignature()" [disabled]="envoi" class="text-xs py-2 px-3 min-h-[44px] lg:min-h-[36px] rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] text-white font-semibold disabled:opacity-50">Envoyer au DRH</button>
+          }
+        </div>
+      </div>
+    }
+  </app-apercu-pdf>
+}

@@ -6,6 +6,8 @@ const STATUTS_EN_BASE = [
   // stage / renouvellement
   'EN_ATTENTE', 'EN_COURS_DE_TRAITEMENT', 'PROGRAMMATION_EN_COURS', 'ACCEPTE', 'REJETE', 'EN_COURS', 'TERMINE',
   'EXPIRE', 'RAPPORT_SOUMIS', 'SUSPENDU', 'ANNULE', 'PROLONGE',
+  // Circuit des documents générés
+  'SIGNATURE_CANDIDAT', 'VERIFICATION_RH', 'SIGNATURE_DRH', 'A_CORRIGER', 'SIGNE',
   // aides / offres
   'BROUILLON', 'EN_TRAITEMENT', 'VALIDEE', 'REJETEE', 'ACTIVE', 'CLOTUREE',
   // demandes de modification (suspension / annulation)

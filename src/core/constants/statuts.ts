@@ -17,18 +17,18 @@ export type FormatStatut = 'pastille' | 'pastilleBordure' | 'bordureCouleur' | '
 
 export const TON_PAR_STATUT: Record<string, TonStatut> = {
   // En attente d'une action
-  EN_ATTENTE: 'attente', SOUMIS: 'attente', SOUMISE: 'attente', PENDING: 'attente', A_VENIR: 'attente',
+  EN_ATTENTE: 'attente', SOUMIS: 'attente', SOUMISE: 'attente', PENDING: 'attente', A_VENIR: 'attente', SIGNATURE_CANDIDAT: 'attente',
   // En cours d'examen
   EN_COURS_DE_TRAITEMENT: 'examen', EN_TRAITEMENT: 'examen', EN_EXAMEN: 'examen', EN_EVALUATION: 'examen', EN_VERIFICATION: 'examen',
-  RAPPORT_SOUMIS: 'examen',
+  RAPPORT_SOUMIS: 'examen', VERIFICATION_RH: 'examen',
   // Approuvé, étape intermédiaire
-  PROGRAMMATION_EN_COURS: 'approuve', APPROUVEE: 'approuve',
+  PROGRAMMATION_EN_COURS: 'approuve', APPROUVEE: 'approuve', SIGNATURE_DRH: 'approuve',
   // Validé
-  ACCEPTE: 'valide', ACCEPTEE: 'valide', VALIDE: 'valide', VALIDEE: 'valide', ACTIVE: 'valide', SENT: 'valide',
+  ACCEPTE: 'valide', ACCEPTEE: 'valide', VALIDE: 'valide', VALIDEE: 'valide', ACTIVE: 'valide', SENT: 'valide', SIGNE: 'valide',
   // En stage
   EN_COURS: 'enCours', PROLONGE: 'enCours',
   // Interrompu
-  SUSPENDU: 'suspendu',
+  SUSPENDU: 'suspendu', A_CORRIGER: 'suspendu',
   // Terminé, clos ou neutre (« Annulé » = décision du candidat, pas un refus)
   TERMINE: 'neutre', EXPIRE: 'neutre', EXPIREE: 'neutre', CLOTUREE: 'neutre', ANNULE: 'neutre', BROUILLON: 'neutre',
   ARRETE: 'neutre',

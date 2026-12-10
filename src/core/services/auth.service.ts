@@ -345,6 +345,7 @@ export class AuthService {
   /** Accueil de l'espace de l'utilisateur (admin, candidat ou agent) — une seule règle partout. */
   getDashboardRoute(user = this.getCurrentUser()): string {
     if (!user) return '/accueil';
+    if (this.getUserRoleAccronymes(user).includes('DRH')) return '/dashboard/drh';
     switch (this.getEffectiveDashboardRole(user)) {
       case 'ADMIN':    return '/admin/dashboard';
       case 'CANDIDAT': return '/dashboard/candidat';

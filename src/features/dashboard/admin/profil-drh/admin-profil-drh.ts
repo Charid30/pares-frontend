@@ -1,10 +1,12 @@
-// admin-profil-drh.ts — Administration du profil DRH : titulaire unique (le nommer sur un autre agent le
-// retire du précédent), état de la signature et du cachet (jamais les images), intérims.
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+// admin-profil-drh.ts — Administration du profil DRH : compte dédié du titulaire (en créer un nouveau supprime
+// le précédent), état de la signature et du cachet (jamais les images), intérims.
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AgentDrh, DrhService, VueDrh } from '../../../../core/services/drh.service';
+import { CompteDrh, DrhService, VueDrh } from '../../../../core/services/drh.service';
 import { InterimsDrh } from '../../../../shared/components/interims-drh/interims-drh';
+import { ConfirmService } from '../../../../core/services/confirm.service';
+import { ToastService } from '../../../../core/services/toast.service';
 
 @Component({
   selector: 'app-admin-profil-drh',
@@ -13,19 +15,25 @@ import { InterimsDrh } from '../../../../shared/components/interims-drh/interims
   templateUrl: './admin-profil-drh.html',
 })
 export class AdminProfilDrh implements OnInit {
+  private readonly toastService = inject(ToastService);
   vue: VueDrh | null = null;
-  agents: AgentDrh[] = [];
-  agentChoisi: number | null = null;
-  modeNomination = false;
+  modeCompte = false;
+  modeIdentite = false;
+  compte: CompteDrh = { nom: '', prenom: '', email: '', titre: '', username: '', motDePasse: '' };
+  identite: Pick<CompteDrh, 'nom' | 'prenom' | 'email' | 'titre'> = { nom: '', prenom: '', email: '', titre: '' };
   erreur = '';
-  succes = '';
   envoi = false;
+
+  private readonly confirmService = inject(ConfirmService);
+
+  private demanderConfirmation(titre: string, message: string, confirmer: string, onConfirm: () => void, danger = false): void {
+    this.confirmService.demander({ titre, message: message.replace(/<[^>]+>/g, ''), confirmer, danger }).then(ok => { if (ok) onConfirm(); });
+  }
 
   constructor(private drhService: DrhService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.charger();
-    this.drhService.getAgents(true).subscribe({ next: (res) => { this.agents = res.data; this.cdr.detectChanges(); } });
   }
 
   charger(): void {
@@ -37,38 +45,69 @@ export class AdminProfilDrh implements OnInit {
 
   get signataireNom(): string {
     const s = this.vue?.signataireActif;
-    if (!s || !this.vue) return '';
-    if (s.type === 'TITULAIRE') return `${this.vue.titulaire?.prenom} ${this.vue.titulaire?.nom}`;
-    const i = this.vue.interims.find(x => x.statut === 'EN_COURS');
-    return i?.agent ? `${i.agent.prenom} ${i.agent.nom} (intérim)` : 'Intérimaire';
+    if (!s) return '';
+    return s.type === 'INTERIM' ? `${s.nom} (intérim)` : s.nom;
   }
 
-  nommer(): void {
-    if (!this.agentChoisi) { this.erreur = 'Choisissez un agent'; return; }
-    const agent = this.agents.find(a => a.idagents === Number(this.agentChoisi));
+  ouvrirCompte(): void {
+    this.compte = { nom: '', prenom: '', email: '', titre: '', username: '', motDePasse: '' };
+    this.modeCompte = true;
+    this.erreur = '';
+  }
+
+  ouvrirIdentite(): void {
+    const t = this.vue?.titulaire;
+    if (!t) return;
+    this.identite = { nom: t.nom, prenom: t.prenom, email: t.email, titre: t.titre ?? '' };
+    this.modeIdentite = true;
+    this.erreur = '';
+  }
+
+  creerCompte(): void {
+    const c = this.compte;
+    if (!c.nom.trim() || !c.prenom.trim() || !c.email.trim() || !c.username.trim()) { this.toastService.erreur('Renseignez le nom, le prénom, l\'e-mail et le nom d\'utilisateur'); return; }
+    if (c.motDePasse.length < 8) { this.toastService.erreur('Mot de passe de 8 caractères au minimum'); return; }
     const ancien = this.vue?.titulaire;
     const message = ancien
-      ? `Nommer ${agent?.prenom} ${agent?.nom} DRH ? Le profil sera retiré à ${ancien.prenom} ${ancien.nom} et sa signature effacée (le cachet est conservé).`
-      : `Nommer ${agent?.prenom} ${agent?.nom} DRH ? Il devra déposer sa signature à sa prochaine connexion.`;
-    if (!confirm(message)) return;
-    this.envoi = true;
-    this.erreur = '';
-    this.drhService.nommerTitulaire(Number(this.agentChoisi)).subscribe({
-      next: (res) => {
-        this.envoi = false; this.vue = res.data; this.modeNomination = false; this.agentChoisi = null;
-        this.succes = 'DRH titulaire nommé. Il devra se reconnecter pour déposer sa signature.';
-        this.cdr.detectChanges();
-      },
-      error: (err) => { this.envoi = false; this.erreur = err.error?.message || 'Échec'; this.cdr.detectChanges(); },
+      ? `Créer le compte de ${c.prenom} ${c.nom} ? Le compte de ${ancien.prenom} ${ancien.nom} sera supprimé et sa signature effacée (le cachet est conservé).`
+      : `Créer le compte de ${c.prenom} ${c.nom} ? Il devra déposer sa signature et le cachet à sa première connexion.`;
+    this.demanderConfirmation(ancien ? 'Changer de DRH' : 'Créer le compte DRH', message, 'Créer', () => {
+      this.envoi = true;
+      this.drhService.creerCompte(c).subscribe({
+        next: (res) => {
+          this.envoi = false; this.vue = res.data; this.modeCompte = false;
+          this.toastService.succes('Compte du DRH créé.');
+          this.cdr.detectChanges();
+        },
+        error: (err) => { this.envoi = false; this.toastService.erreur(err.error?.message || 'Échec'); this.cdr.detectChanges(); },
+      });
+    });
+  }
+
+  enregistrerIdentite(): void {
+    const i = this.identite;
+    if (!i.nom.trim() || !i.prenom.trim() || !i.email.trim()) { this.toastService.erreur('Renseignez le nom, le prénom et l\'e-mail'); return; }
+    this.demanderConfirmation('Modifier l\'identité', 'Ce nom et cette distinction seront imprimés sur les prochains documents.', 'Enregistrer', () => {
+      this.envoi = true;
+      this.drhService.modifierIdentite(i).subscribe({
+        next: (res) => {
+          this.envoi = false; this.vue = res.data; this.modeIdentite = false;
+          this.toastService.succes('Identité enregistrée.');
+          this.cdr.detectChanges();
+        },
+        error: (err) => { this.envoi = false; this.toastService.erreur(err.error?.message || 'Échec'); this.cdr.detectChanges(); },
+      });
     });
   }
 
   retirer(): void {
     const t = this.vue?.titulaire;
-    if (!t || !confirm(`Retirer le profil DRH à ${t.prenom} ${t.nom} ? Sa signature sera effacée ; plus personne ne pourra signer.`)) return;
-    this.drhService.retirerTitulaire().subscribe({
-      next: (res) => { this.vue = res.data; this.succes = 'Profil DRH retiré.'; this.cdr.detectChanges(); },
-      error: (err) => { this.erreur = err.error?.message || 'Échec'; this.cdr.detectChanges(); },
+    if (!t) return;
+    this.demanderConfirmation('Retirer le profil DRH', `Retirer ${t.prenom} ${t.nom} ? Son compte sera supprimé et sa signature effacée ; plus personne ne pourra signer.`, 'Retirer', () => {
+      this.drhService.retirerTitulaire().subscribe({
+        next: (res) => { this.vue = res.data; this.toastService.succes('DRH retiré.'); this.cdr.detectChanges(); },
+        error: (err) => { this.toastService.erreur(err.error?.message || 'Échec'); this.cdr.detectChanges(); },
+      });
     });
   }
 
