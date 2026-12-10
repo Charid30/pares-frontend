@@ -4,6 +4,7 @@ import { PublicLayout } from '../layouts/public-layout/public-layout';
 import { AuthLayout } from '../layouts/auth-layout/auth-layout';
 import { authGuard } from '../core/guards/auth-guard';
 import { espaceGuard } from '../core/guards/espace-guard';
+import { drhEtapeGuard } from '../core/guards/drh-etape-guard';
 import { noAuthGuard } from '../core/guards/no-auth-guard';
 import { permissionGuard } from '../core/guards/permission-guard';
 import { CandidatLayout } from '../layouts/candidat-layout/candidat-layout';
@@ -239,6 +240,11 @@ export const routes: Routes = [
                 path: 'interims',
                 loadComponent: () => import('../features/dashboard/admin/interims/admin-interims').then(m => m.AdminInterims)
             },
+            // Profil DRH : titulaire unique et intérims
+            {
+                path: 'profil-drh',
+                loadComponent: () => import('../features/dashboard/admin/profil-drh/admin-profil-drh').then(m => m.AdminProfilDrh)
+            },
             // Explorateur de base de données (admin uniquement)
             {
                 path: 'db-explorer',
@@ -261,8 +267,14 @@ export const routes: Routes = [
         path: 'dashboard/agent',
         component: AgentLayout,
         canActivate: [authGuard, espaceGuard],
+        canActivateChild: [drhEtapeGuard], // DRH : signature et cachet à déposer avant tout le reste
         data: { espace: 'agent' },
         children: [
+            // Profil DRH (titulaire ou intérimaire en cours) — signature, cachet, intérims
+            {
+                path: 'profil-drh',
+                loadComponent: () => import('../features/dashboard/agent/modules/profil-drh/profil-drh').then(m => m.ProfilDrh),
+            },
             // Dashboard d'accueil agent
             {
                 path: '',
