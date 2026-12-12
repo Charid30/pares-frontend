@@ -32,7 +32,20 @@ interface Attestation {
   dateEmission?: string;
 }
 
+/** Convention jointe à la chaîne du rapport (demande de stage ou renouvellement), renvoyée par le serveur */
+interface ConventionRapport {
+  idstage: number;
+  iddocument: number;
+  filename: string;
+  numeroConvention: string | null;
+  renouvellement: boolean;
+  dateDebut: string | null;
+  dateFin: string | null;
+}
+
 export interface Rapport {
+  /** Conventions de toute la chaîne (demande + renouvellements) */
+  conventions?: ConventionRapport[];
   idrapport: number;
   stage_idstage: number;
   titreRapport?: string;
@@ -330,6 +343,40 @@ export class AdminRapports implements OnInit {
     this.http.get(`${this.apiUrl}/stages/rapports/${this.selected.idrapport}/download`, { responseType: 'blob' }).subscribe({
       next: (blob) => this.ouvrirBlob(blob, filename, mode),
       error: () => { this.toastService.erreur('Impossible de charger le rapport.'); this.cdr.detectChanges(); },
+    });
+  }
+
+  // ── Conventions de la chaîne (fenêtre du rapport) : voir ou imprimer — GET /stages/:idstage/convention ──
+  conventionEnCours: number | null = null;
+
+  ouvrirConvention(c: ConventionRapport, mode: 'voir' | 'imprimer'): void {
+    this.conventionEnCours = c.idstage;
+    this.http.get(`${this.apiUrl}/stages/${c.idstage}/convention`, { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        this.conventionEnCours = null;
+        const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+        if (mode === 'voir') {
+          window.open(url, '_blank');
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } else {
+          // Impression : le PDF est chargé dans un cadre invisible, puis la fenêtre d'impression s'ouvre
+          const cadre = document.createElement('iframe');
+          cadre.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+          cadre.src = url;
+          cadre.onload = () => {
+            try { cadre.contentWindow?.focus(); cadre.contentWindow?.print(); }
+            catch { window.open(url, '_blank'); }
+            setTimeout(() => { cadre.remove(); URL.revokeObjectURL(url); }, 60000);
+          };
+          document.body.appendChild(cadre);
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.conventionEnCours = null;
+        this.toastService.erreur('Impossible de charger la convention.');
+        this.cdr.detectChanges();
+      },
     });
   }
 
