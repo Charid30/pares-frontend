@@ -1647,14 +1647,13 @@ export class StagesList implements OnInit, OnDestroy {
     aujourdHui.setHours(0, 0, 0, 0);
     const curseur = new Date(aujourdHui.getFullYear(), aujourdHui.getMonth(), 1);
 
+    // Approbateurs : le 1er du mois seulement (2026-12-13) ; le 15 reste aux agents RH, avec la convention (cas urgents).
     while (options.length < 8) {
-      for (const jour of [1, 15]) {
-        const d = new Date(curseur.getFullYear(), curseur.getMonth(), jour);
-        if (d >= aujourdHui) {
-          const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(jour).padStart(2, '0')}`;
-          const label = d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
-          options.push({ value, label });
-        }
+      const d = new Date(curseur.getFullYear(), curseur.getMonth(), 1);
+      if (d >= aujourdHui) {
+        const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+        const label = d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+        options.push({ value, label });
       }
       curseur.setMonth(curseur.getMonth() + 1);
     }
