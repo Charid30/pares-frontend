@@ -18,10 +18,11 @@ import { StageDocModal } from './components/stage-doc-modal/stage-doc-modal';
 import { StageDemandesModal } from './components/stage-demandes-modal/stage-demandes-modal';
 import { ToastService } from '../../../../core/services/toast.service';
 
+import { RapportProgrammation } from '../../../../shared/components/rapport-programmation/rapport-programmation';
 @Component({
   selector: 'app-stages-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, StatCard, StageDocModal, StageDemandesModal],
+  imports: [CommonModule, RouterModule, FormsModule, StatCard, StageDocModal, StageDemandesModal, RapportProgrammation],
   templateUrl: './stages-list.html'
 })
 export class StagesList implements OnInit, OnDestroy {
@@ -402,6 +403,7 @@ export class StagesList implements OnInit, OnDestroy {
   }
 
   // ── Menu Exporter (Excel, PDF, Rapports) ─────────────────────────────────
+  showRapportProgrammation = false;
   showExportMenu = false;
 
   // ── Panneau de filtres (icône entonnoir) ──────────────────────────────────

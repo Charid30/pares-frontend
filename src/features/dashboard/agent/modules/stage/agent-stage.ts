@@ -13,6 +13,7 @@ import { environment } from '../../../../../environments/environment';
 import { StatCard } from '../../../../../shared/components/stat-card/stat-card';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../../core/services/confirm.service';
+import { RapportProgrammation } from '../../../../../shared/components/rapport-programmation/rapport-programmation';
 
 interface Candidat {
   idcandidats: number;
@@ -103,7 +104,7 @@ interface StageStats {
 @Component({
   selector: 'app-agent-stage',
   standalone: true,
-  imports: [CommonModule, DatePipe, FormsModule, StatCard],
+  imports: [CommonModule, DatePipe, FormsModule, StatCard, RapportProgrammation],
   templateUrl: './agent-stage.html',
 })
 export class AgentStage implements OnInit, OnDestroy {
@@ -370,6 +371,7 @@ export class AgentStage implements OnInit, OnDestroy {
   //   "lecture globale" — évite tout mélange avec les demandes hors direction.
   // 'global' : menu "Stage" générique en lecture seule (vue sous-admin), aucune action.
   scope: 'direction' | 'global' = 'direction';
+  showRapportProgrammation = false;
   readOnly = false;
 
   // Filtre de statut imposé par la route (écrans dédiés "Vue globale" : En attente / Approuvé /
