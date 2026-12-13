@@ -38,13 +38,38 @@ type Format = 'xlsx' | 'pdf';
               <li>Demandes de stage seulement (les renouvellements ne sont pas recomptés).</li>
             </ul>
 
-            <div>
-              <label for="rapport-programmation-annee" class="block text-xs font-semibold text-gray-700 mb-1">Année</label>
-              <select id="rapport-programmation-annee" [(ngModel)]="annee"
-                      class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#c0392b]">
-                @for (a of annees; track a) { <option [ngValue]="a">{{ a }}</option> }
-              </select>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="rapport-programmation-annee" class="block text-xs font-semibold text-gray-700 mb-1">Année</label>
+                <select id="rapport-programmation-annee" [(ngModel)]="annee"
+                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#c0392b]">
+                  @for (a of annees; track a) { <option [ngValue]="a">{{ a }}</option> }
+                </select>
+              </div>
+              <div>
+                <label for="rapport-programmation-type" class="block text-xs font-semibold text-gray-700 mb-1">Période</label>
+                <select id="rapport-programmation-type" [(ngModel)]="typePeriode" (ngModelChange)="choisirType($event)"
+                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#c0392b]">
+                  @for (t of typesPeriode; track t.code) { <option [ngValue]="t.code">{{ t.libelle }}</option> }
+                </select>
+              </div>
             </div>
+
+            @if (typePeriode !== 'ANNEE') {
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="Choix de la période">
+                @for (p of choixPeriode(); track p.code) {
+                  <button type="button" (click)="periode = p.code" [attr.aria-pressed]="periode === p.code"
+                          class="px-3 py-2 min-h-[44px] lg:min-h-[32px] text-xs font-semibold rounded-lg border focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+                          [class]="periode === p.code
+                            ? 'bg-[#c0392b] border-[#c0392b] text-white'
+                            : 'bg-white border-gray-200 text-gray-700 [@media(hover:hover)]:hover:border-[#c0392b]'">
+                    {{ p.libelle }}
+                  </button>
+                }
+              </div>
+            }
+
+            <p class="text-xs text-gray-500">Rapport : <strong class="text-gray-800">{{ libellePeriode() }}</strong>, avec diagrammes d'évolution.</p>
 
             <div class="grid grid-cols-2 gap-2">
               <button type="button" (click)="telecharger('xlsx')" [disabled]="enCours !== null"
@@ -76,15 +101,50 @@ export class RapportProgrammation {
   annee = this.anneeCourante;
   enCours: Format | null = null;
 
+  // Période : année entière, semestre, trimestre ou mois (code envoyé au serveur : ANNEE, S1, T3, M10…)
+  readonly typesPeriode = [
+    { code: 'ANNEE', libelle: 'Année entière' },
+    { code: 'S', libelle: 'Semestre' },
+    { code: 'T', libelle: 'Trimestre' },
+    { code: 'M', libelle: 'Mois' },
+  ];
+  private readonly mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre',
+    'Octobre', 'Novembre', 'Décembre'];
+  private readonly moisCourts = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+  typePeriode = 'ANNEE';
+  periode = 'ANNEE';
+
+  choixPeriode(): { code: string; libelle: string }[] {
+    if (this.typePeriode === 'S') return [{ code: 'S1', libelle: '1er semestre' }, { code: 'S2', libelle: '2e semestre' }];
+    if (this.typePeriode === 'T') return [1, 2, 3, 4].map(n => ({ code: `T${n}`, libelle: `${n === 1 ? '1er' : `${n}e`} trimestre` }));
+    if (this.typePeriode === 'M') return this.moisCourts.map((m, i) => ({ code: `M${i + 1}`, libelle: m }));
+    return [];
+  }
+
+  // Changement de type : période en cours par défaut (trimestre / semestre / mois d'aujourd'hui)
+  choisirType(type: string): void {
+    const m = new Date().getMonth();
+    this.periode = type === 'S' ? `S${m < 6 ? 1 : 2}` : type === 'T' ? `T${Math.floor(m / 3) + 1}` : type === 'M' ? `M${m + 1}` : 'ANNEE';
+  }
+
+  libellePeriode(): string {
+    const p = this.periode;
+    if (p === 'ANNEE') return `année ${this.annee}`;
+    const n = Number(p.slice(1));
+    if (p[0] === 'S') return `${n === 1 ? '1er' : '2e'} semestre ${this.annee}`;
+    if (p[0] === 'T') return `${n === 1 ? '1er' : `${n}e`} trimestre ${this.annee}`;
+    return `${this.mois[n - 1].toLowerCase()} ${this.annee}`;
+  }
+
   async telecharger(format: Format): Promise<void> {
     this.enCours = format;
     try {
       const blob = await firstValueFrom(this.http.get(`${environment.apiUrl}/stages/rapport-programmation`, {
-        params: { annee: this.annee, format }, responseType: 'blob',
+        params: { annee: this.annee, periode: this.periode, format }, responseType: 'blob',
       }));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `programmation_stagiaires_${this.annee}.${format}`;
+      a.download = `programmation_stagiaires_${this.annee}${this.periode === 'ANNEE' ? '' : `_${this.periode}`}.${format}`;
       a.click();
       URL.revokeObjectURL(a.href);
       this.toast.succes('Rapport de programmation', `Fichier ${format === 'pdf' ? 'PDF' : 'Excel'} téléchargé`);

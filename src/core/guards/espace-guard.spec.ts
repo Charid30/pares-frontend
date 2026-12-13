@@ -10,7 +10,7 @@ describe('espaceGuard — chaque profil reste dans son interface', () => {
     candidat: '/dashboard/candidat',
   };
 
-  const executer = (profil: string | null, espace: string): boolean | UrlTree => {
+  const executer = (profil: string | null, espace: string, doitChangerMotDePasse = false): boolean | UrlTree => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -20,6 +20,7 @@ describe('espaceGuard — chaque profil reste dans son interface', () => {
           useValue: {
             isLoggedIn: () => profil !== null,
             getDashboardRoute: () => (profil ? accueils[profil] : '/accueil'),
+            getCurrentUser: () => (profil ? { doitChangerMotDePasse } : null),
           },
         },
       ],
@@ -47,6 +48,11 @@ describe('espaceGuard — chaque profil reste dans son interface', () => {
     expect(destination(executer('agent', 'candidat'))).toBe('/dashboard/agent');
     expect(destination(executer('candidat', 'agent'))).toBe('/dashboard/candidat');
     expect(destination(executer('candidat', 'admin'))).toBe('/dashboard/candidat');
+  });
+
+  it('mot de passe donné par l\'administrateur : à changer avant d\'entrer dans son espace', () => {
+    expect(destination(executer('agent', 'agent', true))).toBe('/changer-mot-de-passe');
+    expect(destination(executer('admin', 'admin', true))).toBe('/changer-mot-de-passe');
   });
 
   it('renvoie vers la connexion si personne n\'est connecté', () => {

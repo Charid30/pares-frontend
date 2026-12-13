@@ -69,6 +69,19 @@ export const routes: Routes = [
         ]
     },
 
+    // Première connexion avec un mot de passe donné par l'administrateur : à changer avant tout le reste
+    {
+        path: 'changer-mot-de-passe',
+        component: AuthLayout,
+        canActivate: [authGuard],
+        children: [
+            {
+                path: '',
+                loadComponent: () => import('../features/auth/changer-mot-de-passe/changer-mot-de-passe').then(m => m.ChangerMotDePasse)
+            },
+        ]
+    },
+
     // Routes CANDIDAT (avec navbar simple)
     {
         path: 'dashboard/candidat',

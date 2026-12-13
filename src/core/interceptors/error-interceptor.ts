@@ -1,10 +1,12 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
+  const router = inject(Router);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
@@ -13,6 +15,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       if (error.status === 401 && !isAuthEndpoint) {
         authService.logoutExpired();
+      }
+
+      // Mot de passe donné par l'administrateur pas encore changé (session ouverte avant, autre onglet…)
+      if (error.status === 403 && error.error?.code === 'MOT_DE_PASSE_A_CHANGER') {
+        authService.marquerMotDePasseChange(true);
+        if (!router.url.startsWith('/changer-mot-de-passe')) router.navigate(['/changer-mot-de-passe']);
       }
 
       // Enrichir le message pour les erreurs de sécurité

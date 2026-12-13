@@ -50,6 +50,7 @@ export interface User {
   lectureGlobaleModules?: string[]; // modules pour lesquels un rôle lectureGlobale donne CONSULTER
   globalActionPermissions?: UserPermission[]; // permissions d'action uniquement via rôle lectureGlobale
   drh?: EtatDrh | null; // profil DRH (titulaire ou intérimaire en cours), null sinon
+  doitChangerMotDePasse?: boolean; // mot de passe donné par l'admin : à changer avant d'entrer (espaceGuard)
 }
 
 export interface LoginResponse {
@@ -162,6 +163,7 @@ export class AuthService {
               lectureGlobaleModules: response.data.lectureGlobaleModules ?? current.lectureGlobaleModules,
               globalActionPermissions: response.data.globalActionPermissions ?? current.globalActionPermissions,
               drh: response.data.drh ?? null,
+              doitChangerMotDePasse: !!response.data.doitChangerMotDePasse,
             };
             localStorage.setItem('user', JSON.stringify(updated));
             this.currentUserSubject.next(updated);
@@ -225,6 +227,15 @@ export class AuthService {
    */
   getToken(): string | null {
     return this.tokenInMemory;
+  }
+
+  /** Mot de passe donné par l'admin : obligation posée (réponse 403 du serveur) ou levée (mot de passe changé). */
+  marquerMotDePasseChange(doitChanger = false): void {
+    const current = this.currentUserSubject.value;
+    if (!current) return;
+    const updated: User = { ...current, doitChangerMotDePasse: doitChanger };
+    localStorage.setItem('user', JSON.stringify(updated));
+    this.currentUserSubject.next(updated);
   }
 
   /** Met à jour l'état DRH de la session (après le dépôt de la signature ou du cachet). */

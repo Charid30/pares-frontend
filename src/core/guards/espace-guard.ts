@@ -21,6 +21,11 @@ export const espaceGuard: CanActivateFn = (route) => {
     return router.createUrlTree(['/auth/login']);
   }
 
+  // Mot de passe donné par l'administrateur : à changer avant d'entrer dans son espace
+  if (authService.getCurrentUser()?.doitChangerMotDePasse) {
+    return router.createUrlTree(['/changer-mot-de-passe']);
+  }
+
   const accueil = authService.getDashboardRoute();
   const prefixe = PREFIXES[route.data['espace'] as string];
   return prefixe && accueil.startsWith(prefixe) ? true : router.parseUrl(accueil);
