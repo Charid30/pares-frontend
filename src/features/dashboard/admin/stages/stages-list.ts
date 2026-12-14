@@ -1316,7 +1316,12 @@ export class StagesList implements OnInit, OnDestroy {
   }
 
   exporterStagesPDF(): void {
-    this.http.get(`${environment.apiUrl}/stages/export/pdf`, { responseType: 'blob' }).subscribe({
+    // Mêmes filtres que l'export Excel
+    const params: string[] = [];
+    if (this.filtreStatut) params.push(`statusStage=${encodeURIComponent(this.filtreStatut)}`);
+    if (this.filtreType)   params.push(`typeStage=${encodeURIComponent(this.filtreType)}`);
+    const url = `${environment.apiUrl}/stages/export/pdf${params.length ? '?' + params.join('&') : ''}`;
+    this.http.get(url, { responseType: 'blob' }).subscribe({
       next: (blob) => {
         const today = new Date().toISOString().slice(0, 10);
         const a = document.createElement('a');
