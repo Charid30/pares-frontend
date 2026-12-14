@@ -144,7 +144,7 @@ export class RapportProgrammation {
       }));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `programmation_stagiaires_${this.annee}${this.periode === 'ANNEE' ? '' : `_${this.periode}`}.${format}`;
+      a.download = `rapport_activite_stagiaires_${this.annee}${this.periode === 'ANNEE' ? '' : `_${this.periode}`}.${format}`;
       a.click();
       URL.revokeObjectURL(a.href);
       this.toast.succes("Rapport d'activité", `Fichier ${format === 'pdf' ? 'PDF' : 'Excel'} téléchargé`);
