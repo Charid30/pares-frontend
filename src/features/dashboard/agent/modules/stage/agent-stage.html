@@ -18,10 +18,10 @@
       </p>
     </div>
     <div class="flex items-center gap-2 flex-shrink-0">
-      <!-- Rapport de programmation (Excel / PDF) : vue globale des agents RH -->
+      <!-- Rapport d'activité (Excel / PDF) : vue globale des agents RH -->
       <button *ngIf="scope === 'global'" type="button" (click)="showRapportProgrammation = true"
               class="flex items-center gap-1.5 px-3 sm:px-4 py-2 min-h-[44px] lg:min-h-[36px] text-sm font-semibold text-white bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] rounded-xl shadow-sm cursor-pointer focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2"
-              title="Rapport de programmation (Excel / PDF)">
+              title="Rapport d'activité (Excel / PDF)">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
         </svg>
@@ -1890,5 +1890,5 @@
 
 </div>
 
-<!-- Rapport de programmation des stagiaires (Excel / PDF) -->
+<!-- Rapport d'activité des stagiaires (Excel / PDF) -->
 <app-rapport-programmation [ouvert]="showRapportProgrammation" (fermer)="showRapportProgrammation = false" />

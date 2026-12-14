@@ -1,4 +1,4 @@
-// Rapport de programmation des stagiaires (modèle de la DRH, 2026-12-13) : par mois, direction et genre,
+// Rapport d'activité des stagiaires (modèle de la DRH, 2026-12-13) : par mois, direction et genre,
 // téléchargé en Excel ou en PDF (GET /stages/rapport-programmation). Ouvert depuis le menu « Exporter »
 // de l'écran Stages (admin) et depuis « Stage (Vue globale) » (agents RH).
 import { ChangeDetectorRef, Component, EventEmitter, Input, Output, inject } from '@angular/core';
@@ -19,7 +19,7 @@ type Format = 'xlsx' | 'pdf';
            aria-labelledby="rapport-programmation-titre" (click)="fermer.emit()">
         <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden" (click)="$event.stopPropagation()">
           <div class="px-5 py-4 flex items-center justify-between" style="background: linear-gradient(135deg, #c0392b, #96281b)">
-            <h3 id="rapport-programmation-titre" class="text-base font-bold text-white">Rapport de programmation</h3>
+            <h3 id="rapport-programmation-titre" class="text-base font-bold text-white">Rapport d'activité</h3>
             <button type="button" (click)="fermer.emit()" class="text-white/80 hover:text-white" aria-label="Fermer">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -147,9 +147,9 @@ export class RapportProgrammation {
       a.download = `programmation_stagiaires_${this.annee}${this.periode === 'ANNEE' ? '' : `_${this.periode}`}.${format}`;
       a.click();
       URL.revokeObjectURL(a.href);
-      this.toast.succes('Rapport de programmation', `Fichier ${format === 'pdf' ? 'PDF' : 'Excel'} téléchargé`);
+      this.toast.succes("Rapport d'activité", `Fichier ${format === 'pdf' ? 'PDF' : 'Excel'} téléchargé`);
     } catch (e) {
-      this.toast.erreur('Rapport de programmation', await this.messageErreur(e));
+      this.toast.erreur("Rapport d'activité", await this.messageErreur(e));
     } finally {
       this.enCours = null;
       this.cdr.markForCheck();
