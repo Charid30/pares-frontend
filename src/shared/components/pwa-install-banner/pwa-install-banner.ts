@@ -17,17 +17,27 @@ export class PwaInstallBanner implements OnInit, OnDestroy {
   mode: 'install' | 'use-app' = 'install';
 
   private deferredPrompt: any = null;
+  private attenteUseApp: ReturnType<typeof setTimeout> | null = null;
+
+  // Le navigateur n'envoie « beforeinstallprompt » que si l'application N'EST PAS installée :
+  // c'est la seule source fiable. Le témoin pwa_installed ne survit pas à une désinstallation
+  // (rien ne prévient le site), il est donc effacé dès que cet événement arrive.
   private handler = (e: Event) => {
     e.preventDefault();
+    if (this.attenteUseApp) { clearTimeout(this.attenteUseApp); this.attenteUseApp = null; }
+    localStorage.removeItem(KEY_INSTALLED);
     if (this.isRunningStandalone() || this.isInCooldown()) return;
     this.deferredPrompt = e;
-    // Si l'utilisateur a déjà installé mais ouvre dans le navigateur
-    if (localStorage.getItem(KEY_INSTALLED) === 'true') {
-      this.mode = 'use-app';
-    } else {
-      this.mode = 'install';
-    }
+    this.mode = 'install';
     this.visible = true;
+    this.cdr.detectChanges();
+  };
+
+  // Installation faite par le menu du navigateur (sans passer par le bouton « Installer »)
+  private surInstallation = () => {
+    localStorage.setItem(KEY_INSTALLED, 'true');
+    this.deferredPrompt = null;
+    this.visible = false;
     this.cdr.detectChanges();
   };
 
@@ -40,22 +50,26 @@ export class PwaInstallBanner implements OnInit, OnDestroy {
     // App déjà ouverte en standalone → rien à faire
     if (this.isRunningStandalone()) return;
 
-    // Déjà installée mais ouvert dans le navigateur → bannière "Ouvrir l'app"
-    if (localStorage.getItem(KEY_INSTALLED) === 'true' && !this.isInCooldown()) {
-      this.mode = 'use-app';
-      this.visible = true;
-      this.cdr.detectChanges();
-      return;
-    }
+    window.addEventListener('beforeinstallprompt', this.handler);
+    window.addEventListener('appinstalled', this.surInstallation);
 
-    // Sinon, écouter l'événement d'installation si pas en cooldown
-    if (!this.isInCooldown()) {
-      window.addEventListener('beforeinstallprompt', this.handler);
+    // Témoin « installée » : on attend quelques secondes ; si le navigateur propose l'installation
+    // entre-temps, c'est que l'application a été désinstallée et la bannière propose de la réinstaller.
+    if (localStorage.getItem(KEY_INSTALLED) === 'true' && !this.isInCooldown()) {
+      this.attenteUseApp = setTimeout(() => {
+        this.attenteUseApp = null;
+        if (this.deferredPrompt || localStorage.getItem(KEY_INSTALLED) !== 'true') return;
+        this.mode = 'use-app';
+        this.visible = true;
+        this.cdr.detectChanges();
+      }, 4000);
     }
   }
 
   ngOnDestroy(): void {
     window.removeEventListener('beforeinstallprompt', this.handler);
+    window.removeEventListener('appinstalled', this.surInstallation);
+    if (this.attenteUseApp) clearTimeout(this.attenteUseApp);
   }
 
   private isRunningStandalone(): boolean {
