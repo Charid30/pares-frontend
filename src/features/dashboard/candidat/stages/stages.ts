@@ -69,6 +69,8 @@ interface DemandeStage {
   demandeModifEnCours: { id: number; type: 'SUSPENSION' | 'ANNULATION'; dateDebut: string | null; createdDate: string } | null;
   autorisationRenouvellement: { id: number; expiresAt: string } | null;
   stage_parent_idstage: number | null;
+  direction_iddirection?: number | null;
+  service_idservice?: number | null;
   renouvellement: RenouvellementInfo | null;
   /** Ce stage a déjà un renouvellement (calculé par le serveur) */
   dejaRenouvele?: boolean;
@@ -1294,6 +1296,92 @@ export class Stages implements OnInit {
     this.showDetailModal = false;
     this.selectedDemandeDetail = null;
     this.annulerChangementType();
+    this.annulerChangementDirection();
+  }
+
+  // ── Correction de la direction et du service (avant l'approbation, mêmes règles que le type) ──
+  changementDirectionOuvert = false;
+  nouvelleDirectionId = '';
+  nouveauServiceId = '';
+  changementDirectionEnCours = false;
+
+  /** Libellé « SIGLE — Nom » de la direction d'une demande */
+  libelleDirection(id: number | null | undefined): string {
+    const dir = this.directions.find(d => d.iddirection === Number(id));
+    return dir ? `${dir.accronyme} — ${dir.nom}` : '—';
+  }
+
+  /** Libellé du service d'une demande (cherché dans toutes les directions) */
+  libelleService(id: number | null | undefined): string {
+    for (const dir of this.directions) {
+      const svc = dir.services?.find(s => s.idservice === Number(id));
+      if (svc) return `${svc.accronyme} — ${svc.description}`;
+    }
+    return '—';
+  }
+
+  /** Services de la direction choisie dans la correction */
+  get servicesNouvelleDirection(): { idservice: number; accronyme: string; description: string }[] {
+    return this.directions.find(d => String(d.iddirection) === String(this.nouvelleDirectionId))?.services ?? [];
+  }
+
+  ouvrirChangementDirection(): void {
+    const d = this.selectedDemandeDetail;
+    if (!d) return;
+    this.nouvelleDirectionId = d.direction_iddirection ? String(d.direction_iddirection) : '';
+    this.nouveauServiceId = d.service_idservice ? String(d.service_idservice) : '';
+    this.changementDirectionOuvert = true;
+  }
+
+  onNouvelleDirection(): void {
+    // Le service choisi doit appartenir à la nouvelle direction
+    if (!this.servicesNouvelleDirection.some(s => String(s.idservice) === this.nouveauServiceId)) {
+      this.nouveauServiceId = '';
+    }
+  }
+
+  annulerChangementDirection(): void {
+    this.changementDirectionOuvert = false;
+    this.nouvelleDirectionId = '';
+    this.nouveauServiceId = '';
+  }
+
+  async enregistrerChangementDirection(): Promise<void> {
+    const d = this.selectedDemandeDetail;
+    if (!d || this.changementDirectionEnCours) return;
+    if (!this.nouvelleDirectionId) { this.showToast('Choisissez une direction', 'error'); return; }
+    if (!this.nouveauServiceId) { this.showToast('Choisissez un service', 'error'); return; }
+    if (Number(this.nouvelleDirectionId) === d.direction_iddirection && Number(this.nouveauServiceId) === d.service_idservice) {
+      this.showToast('Vous n\'avez rien changé', 'error');
+      return;
+    }
+    const ok = await this.confirmService.demander({
+      titre: 'Modifier la direction et le service',
+      message: `Votre demande sera envoyée à : ${this.libelleDirection(Number(this.nouvelleDirectionId))}, service ${this.libelleService(Number(this.nouveauServiceId))}.`,
+      detail: 'Les agents de la direction concernée seront prévenus. Le statut de votre demande ne change pas.',
+      confirmer: 'Modifier',
+    });
+    if (!ok) return;
+
+    this.changementDirectionEnCours = true;
+    this.http.put<any>(`${this.apiUrl}/candidat/stages/${d.idstage}/direction`, {
+      direction_iddirection: Number(this.nouvelleDirectionId),
+      service_idservice: Number(this.nouveauServiceId),
+    }).subscribe({
+      next: (res) => {
+        Object.assign(d, res.data);
+        this.changementDirectionEnCours = false;
+        this.annulerChangementDirection();
+        this.showToast('La direction et le service de votre demande ont été modifiés', 'success');
+        this.loadMesDemandesStage();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.changementDirectionEnCours = false;
+        this.showToast(err.error?.message || 'La modification a échoué', 'error');
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   // ── Changement de type (soutenance ↔ perfectionnement), avant l'approbation ──
