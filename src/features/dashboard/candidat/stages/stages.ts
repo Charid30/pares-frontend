@@ -84,6 +84,8 @@ interface ConventionRenouvellement {
     dureeStage: number;
     dateDebutEffective: string | null;
     dateFinEffective: string | null;
+    direction_iddirection?: number | null;
+    service_idservice?: number | null;
   };
   convention: {
     iddocument: number;
@@ -711,11 +713,15 @@ export class Stages implements OnInit {
     });
   }
 
+  /** Popup « Autre direction » : le renouvellement reste dans la même direction, une autre direction = nouvelle demande */
+  showAutreDirectionInfo = false;
+
   /**
    * Fermer le modal de renouvellement
    */
   fermerRenouvellementModal(): void {
     this.showRenouvellementModal = false;
+    this.showAutreDirectionInfo = false;
     this.renouvellementStageId = null;
     this.conventionInfo = null;
     this.lettreRenouvellementFile = { file: null, name: '', size: 0, error: '' };
