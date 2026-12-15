@@ -1305,6 +1305,11 @@ export class Stages implements OnInit {
   nouveauServiceId = '';
   changementDirectionEnCours = false;
 
+  /** Direction et service : corrigeables avant l'approbation, et sur une demande rejetée (avant la re-soumission) */
+  peutChangerDirection(d: DemandeStage | null): boolean {
+    return !!d && !d.stage_parent_idstage && ['EN_ATTENTE', 'EN_COURS_DE_TRAITEMENT', 'REJETE'].includes(d.statusStage);
+  }
+
   /** Libellé « SIGLE — Nom » de la direction d'une demande */
   libelleDirection(id: number | null | undefined): string {
     const dir = this.directions.find(d => d.iddirection === Number(id));
