@@ -224,7 +224,7 @@ export class Stages implements OnInit {
 
   private apiUrl = environment.apiUrl;
 
-  // ── Calendrier date de début (uniquement 1er ou 15 du mois) ─────────────
+  // ── Calendrier date de début (uniquement le 1er du mois) ─────────────
   readonly moisLabels = [
     'Janvier','Février','Mars','Avril','Mai','Juin',
     'Juillet','Août','Septembre','Octobre','Novembre','Décembre'
@@ -262,8 +262,8 @@ export class Stages implements OnInit {
       const mm      = String(this.calendarMonth + 1).padStart(2, '0');
       const dd      = String(d).padStart(2, '0');
       const dateStr = `${this.calendarYear}-${mm}-${dd}`;
-      // Valide = 1er ou 15, ET strictement futur
-      const isValid = (d === 1 || d === 15) && date > today;
+      // Valide = 1er du mois seulement (le 15 est réservé aux agents RH), ET strictement futur
+      const isValid = d === 1 && date > today;
       cells.push({ day: d, dateStr, isValid });
     }
     return cells;
@@ -1254,12 +1254,12 @@ export class Stages implements OnInit {
    * Calculer les jours restants avant la fin du stage
    */
   /**
-   * Validator : la date de début doit être le 1er ou le 15 du mois
+   * Validator : la date de début doit être le 1er du mois
    */
   dateDebutValidator(control: AbstractControl): ValidationErrors | null {
     if (!control.value) return null;
     const jour = new Date(control.value).getUTCDate();
-    return (jour === 1 || jour === 15) ? null : { jourInvalide: true };
+    return jour === 1 ? null : { jourInvalide: true };
   }
 
   /** Stage accepté (convention jointe) qui n'a pas encore commencé : message au candidat */
