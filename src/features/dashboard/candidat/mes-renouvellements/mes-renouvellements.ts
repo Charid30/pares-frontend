@@ -97,7 +97,7 @@ export class MesRenouvellements implements OnInit {
 
   /** Repère « Comment se déroule un renouvellement ? » (circuit validé le 2026-10-21) */
   readonly deroulementRenouvellement = [
-    { titre: 'Demande', texte: 'Dans la dernière semaine de votre stage, depuis « Mes stages » : seule votre lettre est demandée.' },
+    { titre: 'Demande', texte: 'Dans les deux dernières semaines de votre stage, depuis « Mes stages » : seule votre lettre est demandée.' },
     { titre: 'Examen par la direction', texte: 'Votre direction approuve ou rejette la demande ; sans réponse sous 48 heures, elle est approuvée automatiquement.' },
     { titre: 'Programmation', texte: 'Les ressources humaines préparent la convention du renouvellement.' },
     { titre: 'Prolongation', texte: 'Convention jointe : votre stage continue dès le lendemain de sa date de fin.' },

@@ -9,10 +9,11 @@
         <h1 class="text-xl sm:text-2xl font-semibold text-gray-900 mt-0.5">Demandes d'audience</h1>
         <p class="text-sm text-gray-500 mt-1">Demandez à rencontrer une direction de la SONABHY.</p>
       </div>
-      <!-- Sans demande, la carte « première demande » porte déjà le bouton. Sur téléphone : le signe + seul. -->
-      <button *ngIf="!isLoading && mesDemandes.length > 0" type="button" (click)="ouvrirModal()" aria-label="Nouvelle demande"
-        class="inline-flex items-center justify-center gap-2 flex-shrink-0 w-11 h-11 sm:w-auto sm:h-auto sm:min-h-[44px] text-sm font-semibold sm:py-2.5 sm:px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
-        <svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <!-- Sur téléphone : le signe + seul, même sans demande. Sur ordinateur, sans demande, la carte « première demande » porte le bouton. -->
+      <button *ngIf="!isLoading" type="button" (click)="ouvrirModal()" aria-label="Nouvelle demande"
+        [class.sm:hidden]="mesDemandes.length === 0"
+        class="inline-flex items-center justify-center gap-2 flex-shrink-0 relative after:absolute after:-inset-1 sm:after:hidden w-9 h-9 sm:w-auto sm:h-auto sm:min-h-[44px] text-sm font-semibold sm:py-2.5 sm:px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
         <span class="hidden sm:inline">Nouvelle demande</span>
@@ -31,7 +32,7 @@
         <h2 class="text-base font-semibold text-gray-900">Demandez votre première audience</h2>
         <p class="text-sm text-gray-500 mt-1 max-w-sm mx-auto">Choisissez la direction, puis joignez votre lettre ou remplissez la fiche message.</p>
         <button type="button" (click)="ouvrirModal()"
-          class="mt-5 inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+          class="mt-5 hidden sm:inline-flex items-center justify-center min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
           Créer une demande
         </button>
       </section>
@@ -86,7 +87,7 @@
           </dl>
 
           <!-- Actions -->
-          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row gap-2">
+          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center gap-2">
             <button type="button" (click)="voirDetail(demande)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100">Voir le détail</button>
             <button *ngIf="demande.status === 'EN_ATTENTE'" type="button" (click)="annulerDemande(demande)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium text-gray-500 [@media(hover:hover)]:hover:text-red-700 [@media(hover:hover)]:hover:bg-red-50 active:bg-red-100 sm:ml-auto">Annuler la demande</button>
           </div>

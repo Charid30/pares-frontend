@@ -641,6 +641,10 @@ export class StagesList implements OnInit, OnDestroy {
     return ((this.selectedStage as any)?.documents || []).some((d: any) => d.typeDocument === type);
   }
 
+  get numeroConvention(): string | null {
+    return ((this.selectedStage as any)?.documents || []).find((d: any) => d.typeDocument === 'CONVENTION')?.numeroConvention || null;
+  }
+
   ouvrirDocModal(stage: Stage): void {
     this.docStageId = stage.idstage;
     this.showDocModal = true;
@@ -724,6 +728,67 @@ export class StagesList implements OnInit, OnDestroy {
         next: (res) => { if (res.success) this.selectedStage = res.data; this.cdr.detectChanges(); }
       });
     }
+  }
+
+  /** « En cours de programmation » → « En traitement » (admin) : l'approbation est annulée. */
+  retourStatutEnCours = false;
+
+  async revenirEnTraitement(stage: StageDetails): Promise<void> {
+    if (!stage || this.retourStatutEnCours) return;
+    if (!(await this.confirmService.demander({
+      titre: 'Revenir « En traitement »',
+      message: 'L\'approbation sera annulée : la date proposée et le maître de stage seront effacés. La demande pourra être de nouveau approuvée, rejetée ou transférée.',
+      detail: stage.candidat ? `${stage.candidat.prenom} ${stage.candidat.nom}` : undefined,
+      confirmer: 'Revenir',
+    }))) return;
+    this.retourStatutEnCours = true;
+    this.http.put<any>(`${environment.apiUrl}/stages/${stage.idstage}/annuler-approbation`, {}).subscribe({
+      next: () => {
+        this.retourStatutEnCours = false;
+        this.closeModal();
+        this.loadStages();
+        this.loadStats();
+        this.toastService.succes('La demande est revenue « En traitement ».');
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.retourStatutEnCours = false;
+        this.toastService.erreur(err.error?.message || 'Erreur lors du retour au statut précédent.');
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  /** Suppression d'un stage par l'admin, à tout statut (ses renouvellements partent avec lui). */
+  suppressionEnCours = false;
+
+  async supprimerStage(stage: StageDetails): Promise<void> {
+    if (!stage || this.suppressionEnCours) return;
+    const nom = stage.candidat ? `${stage.candidat.prenom} ${stage.candidat.nom}` : undefined;
+    if (!(await this.confirmService.demander({
+      titre: 'Supprimer la demande de stage',
+      message: 'La demande disparaîtra de toutes les listes, ainsi que les renouvellements qui en sont issus.',
+      detail: nom,
+      confirmer: 'Supprimer',
+      danger: true,
+    }))) return;
+    this.suppressionEnCours = true;
+    this.http.delete<any>(`${environment.apiUrl}/stages/${stage.idstage}`).subscribe({
+      next: (res) => {
+        this.suppressionEnCours = false;
+        this.closeModal();
+        this.loadStages();
+        this.loadStats();
+        const n = res?.data?.stagesSupprimes || 1;
+        this.toastService.succes(n > 1 ? `Demande de stage supprimée avec ses ${n - 1} renouvellement(s).` : 'Demande de stage supprimée.');
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.suppressionEnCours = false;
+        this.toastService.erreur(err.error?.message || 'Erreur lors de la suppression.');
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   closeModal(): void {
@@ -1551,7 +1616,18 @@ export class StagesList implements OnInit, OnDestroy {
   agentsFiltres: { idagents: number; nom: string; prenom: string; matricule: string }[] = [];
   showAgentsSuggestions = false;
   /** Liste des prochains 1er et 15 du mois (aujourd'hui exclu s'il est déjà passé dans la journée) */
+  // Calculée une fois par jour : un getter qui renvoie un nouveau tableau à chaque rafraîchissement recrée
+  // les <option> du <select [(ngModel)]> en boucle (NG0103, « Infinite change detection »).
+  private datesProposablesCache: { jour: string; dates: { value: string; label: string }[] } | null = null;
   get datesProposablesApprobation(): { value: string; label: string }[] {
+    const jour = new Date().toDateString();
+    if (this.datesProposablesCache?.jour !== jour) {
+      this.datesProposablesCache = { jour, dates: this.calculerDatesProposables() };
+    }
+    return this.datesProposablesCache.dates;
+  }
+
+  private calculerDatesProposables(): { value: string; label: string }[] {
     const options: { value: string; label: string }[] = [];
     const aujourdHui = new Date();
     aujourdHui.setHours(0, 0, 0, 0);
@@ -1581,7 +1657,7 @@ export class StagesList implements OnInit, OnDestroy {
     this.showModal = true;
     if (this.agentsListe.length === 0) {
       this.adminStageService.getAgentsListe().subscribe({
-        next: (res) => { this.agentsListe = res.data || []; },
+        next: (res) => { this.agentsListe = res.data || []; this.cdr.detectChanges(); },
         error: () => {}
       });
     }

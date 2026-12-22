@@ -9,10 +9,11 @@
         <h1 class="text-xl sm:text-2xl font-semibold text-gray-900 mt-0.5">Offres commerciales</h1>
         <p class="text-sm text-gray-500 mt-1">Proposez un partenariat, une vente ou un service à la SONABHY.</p>
       </div>
-      <!-- Sans demande, la carte « première demande » porte déjà le bouton. Sur téléphone : le signe + seul. -->
-      <button *ngIf="ifuLoaded && hasDocumentFiscal && pagination.total > 0" type="button" (click)="ouvrirCreateModal()" aria-label="Nouvelle demande"
-        class="inline-flex items-center justify-center gap-2 flex-shrink-0 w-11 h-11 sm:w-auto sm:h-auto sm:min-h-[44px] text-sm font-semibold sm:py-2.5 sm:px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
-        <svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <!-- Sur téléphone : le signe + seul, même sans demande. Sur ordinateur, sans demande, la carte « première demande » porte le bouton. -->
+      <button *ngIf="ifuLoaded && hasDocumentFiscal" type="button" (click)="ouvrirCreateModal()" aria-label="Nouvelle demande"
+        [class.sm:hidden]="pagination.total === 0"
+        class="inline-flex items-center justify-center gap-2 flex-shrink-0 relative after:absolute after:-inset-1 sm:after:hidden w-9 h-9 sm:w-auto sm:h-auto sm:min-h-[44px] text-sm font-semibold sm:py-2.5 sm:px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
         <span class="hidden sm:inline">Nouvelle demande</span>
@@ -27,7 +28,7 @@
         <span class="font-semibold">numéro de récépissé</span> dans votre profil.
       </p>
       <a routerLink="/dashboard/candidat/profil"
-        class="inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs font-semibold py-2 px-4 rounded-lg bg-white border border-amber-300 text-amber-900 [@media(hover:hover)]:hover:bg-amber-100 active:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+        class="inline-flex items-center justify-center self-start sm:self-auto min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs font-semibold py-2 px-4 rounded-lg bg-white border border-amber-300 text-amber-900 [@media(hover:hover)]:hover:bg-amber-100 active:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
         Compléter mon profil
       </a>
     </section>
@@ -61,7 +62,7 @@
     <!-- Erreur de chargement -->
     <div *ngIf="errorMessage && !isLoading" class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
       <p class="flex-1">{{ errorMessage }}</p>
-      <button type="button" (click)="loadMesDemandes()" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100 w-full sm:w-auto">Réessayer</button>
+      <button type="button" (click)="loadMesDemandes()" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100 self-start sm:self-auto">Réessayer</button>
     </div>
 
     <ng-container *ngIf="!isLoading && !errorMessage">
@@ -71,7 +72,7 @@
         <h2 class="text-base font-semibold text-gray-900">Déposez votre première offre</h2>
         <p class="text-sm text-gray-500 mt-1 max-w-sm mx-auto">Décrivez votre proposition et joignez votre CNIB et le document de l'offre.</p>
         <button *ngIf="ifuLoaded && hasDocumentFiscal" type="button" (click)="ouvrirCreateModal()"
-          class="mt-5 inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+          class="mt-5 hidden sm:inline-flex items-center justify-center min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
           Créer une demande
         </button>
       </section>
@@ -112,7 +113,7 @@
             </div>
           </dl>
 
-          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row gap-2">
+          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center gap-2">
             <button type="button" (click)="voirDetails(demande)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100">Voir le détail</button>
           </div>
         </li>
@@ -206,6 +207,27 @@
 
       <!-- ── Étape 1 : informations ── -->
       <div *ngIf="etapeCreate === 1" class="space-y-4">
+
+        <!-- Direction concernée (obligatoire) -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1.5">
+            Direction concernée <span class="text-red-500">*</span>
+          </label>
+          <div class="relative">
+            <select [(ngModel)]="form.direction_iddirection"
+                    class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 text-xs
+                           focus:border-red-400 focus:bg-white focus:outline-none transition-all appearance-none">
+              <option [ngValue]="null">Sélectionner la direction concernée</option>
+              <option *ngFor="let d of directions" [ngValue]="d.iddirection">{{ d.accronyme }} — {{ d.nom }}</option>
+            </select>
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </div>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1">Votre demande sera traitée par cette direction.</p>
+        </div>
 
         <!-- Type d'offre -->
         <div>
@@ -351,7 +373,7 @@
           Fermer
         </button>
         <button type="button" (click)="etapeCreate = 2"
-                [disabled]="!form.typeOffre || !form.titre"
+                [disabled]="!form.direction_iddirection || !form.typeOffre || !form.titre"
                 class="flex-1 px-4 py-2.5 text-white font-semibold text-xs rounded-xl transition-all
                        active:scale-95 flex items-center justify-center gap-1.5
                        disabled:opacity-50 disabled:cursor-not-allowed"

@@ -25,6 +25,7 @@ interface Candidat {
 interface StageDocument {
   iddocument: number;
   typeDocument: string;
+  numeroConvention?: string | null;
 }
 
 interface AutorisationRenouvellement {
@@ -49,7 +50,7 @@ interface Stage {
   /** 'PROLONGE' quand un renouvellement prolonge ce stage (calculé par le backend) */
   statutAffiche?: string;
   /** Chaîne demande + renouvellements (durée totale, fin de prolongation) */
-  chaine?: { dureeTotaleMois: number; nbRenouvellements: number; finProlongation: string | null; prolonge: boolean };
+  chaine?: { dureeTotaleMois: number; nbRenouvellements: number; finProlongation: string | null; prolonge: boolean; dejaRenouvele?: boolean };
   stage_parent_idstage?: number | null;
   // Calculé côté backend : false si ce stage n'est visible que via un rôle "lecture globale"
   // et n'appartient pas à la direction de l'agent connecté (actions alors masquées).
@@ -432,6 +433,7 @@ export class AgentStage implements OnInit, OnDestroy {
         const agent = res.data?.agents?.[0];
         if (agent) {
           this.agentNomComplet = `${agent.prenom || ''} ${agent.nom || ''}`.trim();
+          this.cdr.detectChanges();
         }
       },
       error: () => {} // non bloquant
@@ -447,6 +449,7 @@ export class AgentStage implements OnInit, OnDestroy {
       .subscribe(term => {
         this.search = term.trim();
         if (this.peutConsulter) this.onFiltreChange();
+        this.cdr.detectChanges();
       });
 
     this.routeDataSub = this.route.data.subscribe((data) => {
@@ -546,7 +549,18 @@ export class AgentStage implements OnInit, OnDestroy {
   showAgentsSuggestions = false;
 
   /** Liste des prochains 1er et 15 du mois à proposer */
+  // Calculée une fois par jour : un getter qui renvoie un nouveau tableau à chaque rafraîchissement recrée
+  // les <option> du <select [(ngModel)]> en boucle (NG0103, « Infinite change detection »).
+  private datesProposablesCache: { jour: string; dates: { value: string; label: string }[] } | null = null;
   get datesProposablesApprobation(): { value: string; label: string }[] {
+    const jour = new Date().toDateString();
+    if (this.datesProposablesCache?.jour !== jour) {
+      this.datesProposablesCache = { jour, dates: this.calculerDatesProposables() };
+    }
+    return this.datesProposablesCache.dates;
+  }
+
+  private calculerDatesProposables(): { value: string; label: string }[] {
     const options: { value: string; label: string }[] = [];
     const aujourdHui = new Date();
     aujourdHui.setHours(0, 0, 0, 0);
@@ -574,7 +588,7 @@ export class AgentStage implements OnInit, OnDestroy {
     this.agentsFiltres = [];
     if (this.agentsListe.length === 0) {
       this.http.get<any>(`${this.apiUrl}/stages/agents-liste`).subscribe({
-        next: (res) => { this.agentsListe = res.data || []; },
+        next: (res) => { this.agentsListe = res.data || []; this.cdr.detectChanges(); },
         error: () => {}
       });
     }
@@ -681,6 +695,10 @@ export class AgentStage implements OnInit, OnDestroy {
 
   hasDoc(type: 'CONVENTION' | 'ATTESTATION'): boolean {
     return (this.detailStage?.documents || []).some(d => d.typeDocument === type);
+  }
+
+  get numeroConvention(): string | null {
+    return this.detailStage?.documents?.find(d => d.typeDocument === 'CONVENTION')?.numeroConvention || null;
   }
 
   // ── Décision ──────────────────────────────────────────────

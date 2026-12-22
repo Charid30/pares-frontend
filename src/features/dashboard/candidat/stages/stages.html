@@ -8,10 +8,11 @@
         <p class="text-xs text-gray-500">Espace candidat</p>
         <h1 class="text-xl sm:text-2xl font-semibold text-gray-900 mt-0.5">Mes stages</h1>
       </div>
-      <!-- Sans demande, la carte « première demande » porte déjà le bouton. Sur téléphone : le signe + seul. -->
-      <button *ngIf="!isLoading && !stageActifExistant && mesDemandesStage.length > 0" type="button" (click)="ouvrirModal()" aria-label="Nouvelle demande"
-        class="inline-flex items-center justify-center gap-2 flex-shrink-0 w-11 h-11 sm:w-auto sm:h-auto sm:min-h-[44px] text-sm font-semibold sm:py-2.5 sm:px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
-        <svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <!-- Sur téléphone : le signe + seul, même sans demande. Sur ordinateur, sans demande, la carte « première demande » porte le bouton. -->
+      <button *ngIf="!isLoading && !stageActifExistant" type="button" (click)="ouvrirModal()" aria-label="Nouvelle demande"
+        [class.sm:hidden]="mesDemandesStage.length === 0"
+        class="inline-flex items-center justify-center gap-2 flex-shrink-0 relative after:absolute after:-inset-1 sm:after:hidden w-9 h-9 sm:w-auto sm:h-auto sm:min-h-[44px] text-sm font-semibold sm:py-2.5 sm:px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
         <span class="hidden sm:inline">Nouvelle demande</span>
@@ -46,7 +47,7 @@
         <h2 class="text-base font-semibold text-gray-900">Faites votre première demande de stage</h2>
         <p class="text-sm text-gray-500 mt-1 max-w-sm mx-auto">Préparez vos pièces en PDF (1 Mo maximum chacune) : elles sont toutes demandées au dépôt.</p>
         <button type="button" (click)="ouvrirModal()"
-          class="mt-5 inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+          class="mt-5 hidden sm:inline-flex items-center justify-center gap-2 min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
           Créer une demande
         </button>
       </section>
@@ -155,7 +156,7 @@
           </p>
 
           <!-- Actions : l'action du moment en rouge (contour), les autres discrètes -->
-          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
+          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center gap-2">
 
             <!-- Action principale du moment -->
             <button *ngIf="demande.statusStage === 'REJETE'" type="button" (click)="ouvrirDetail(demande)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-semibold border border-[#c0392b] bg-white text-[#c0392b] [@media(hover:hover)]:hover:bg-red-50 active:bg-red-100">
@@ -985,7 +986,7 @@
           <div *ngIf="selectedDemandeDetail.statusStage === 'ACCEPTE' && selectedDemandeDetail.dateDebutEffective"
             class="flex items-center justify-between px-3 py-2.5">
             <span class="text-xs text-gray-500">Début du stage</span>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700">
               {{ getMessageDebutStage(selectedDemandeDetail.dateDebutEffective) }}
             </span>
           </div>
@@ -1533,7 +1534,7 @@
             <ng-container *ngIf="stageRenouvellementEnCours?.autorisationRenouvellement; else subtitleDefault">
               autorisée jusqu'au {{ stageRenouvellementEnCours!.autorisationRenouvellement!.expiresAt | date:'dd/MM/yyyy' }}
             </ng-container>
-            <ng-template #subtitleDefault>une semaine avant la fin du stage</ng-template>
+            <ng-template #subtitleDefault>deux semaines avant la fin du stage</ng-template>
           </p>
         </div>
       </div>

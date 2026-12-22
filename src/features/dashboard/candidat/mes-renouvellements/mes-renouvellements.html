@@ -3,13 +3,18 @@
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6">
 
     <!-- En-tête : titre + retour aux stages (le renouvellement se demande depuis « Mes stages ») -->
-    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-      <div>
+    <header class="flex items-start sm:items-end justify-between gap-3 sm:gap-4">
+      <div class="min-w-0">
         <p class="text-xs text-gray-500">Espace candidat</p>
         <h1 class="text-xl sm:text-2xl font-semibold text-gray-900 mt-0.5">Mes renouvellements</h1>
       </div>
-      <a *ngIf="!loading && renouvellements.length > 0" routerLink="../stages" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100 w-full sm:w-auto">
-        Voir mes stages
+      <!-- Sur téléphone : une flèche seule, même sans renouvellement. Le renouvellement se demande depuis « Mes stages ». -->
+      <a *ngIf="!loading" routerLink="../stages" aria-label="Voir mes stages" [class.sm:hidden]="renouvellements.length === 0"
+        class="inline-flex items-center justify-center flex-shrink-0 relative after:absolute after:-inset-1 sm:after:hidden w-9 h-9 sm:w-auto sm:h-auto sm:min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs sm:py-2 sm:px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium bg-[#c0392b] text-white sm:bg-white sm:text-gray-700 sm:border sm:border-gray-300 sm:[@media(hover:hover)]:hover:bg-gray-50">
+        <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+        <span class="hidden sm:inline">Voir mes stages</span>
       </a>
     </header>
 
@@ -22,7 +27,7 @@
     <!-- Erreur de chargement -->
     <div *ngIf="error && !loading" class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
       <p class="flex-1">{{ error }}</p>
-      <button type="button" (click)="charger()" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100 w-full sm:w-auto">Réessayer</button>
+      <button type="button" (click)="charger()" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-medium border border-gray-300 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 active:bg-gray-100 self-start sm:self-auto">Réessayer</button>
     </div>
 
     <ng-container *ngIf="!loading && !error">
@@ -42,10 +47,10 @@
       <section *ngIf="renouvellements.length === 0" class="bg-white rounded-xl border border-gray-200 text-center py-12 px-4">
         <h2 class="text-base font-semibold text-gray-900">Aucun renouvellement pour l'instant</h2>
         <p class="text-sm text-gray-500 mt-1 max-w-sm mx-auto">
-          Le renouvellement se demande depuis « Mes stages », dans la dernière semaine de votre stage.
+          Le renouvellement se demande depuis « Mes stages », dans les deux dernières semaines de votre stage.
         </p>
         <a routerLink="../stages"
-          class="mt-5 inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+          class="mt-5 hidden sm:inline-flex items-center justify-center min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
           Voir mes stages
         </a>
       </section>
@@ -100,7 +105,7 @@
           </dl>
 
           <!-- Actions -->
-          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
+          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center gap-2">
             <button *ngIf="r.statusRenouvellement === 'REJETE'" type="button" (click)="ouvrirResoumission(r)" class="inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs py-2 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2 font-semibold border border-[#c0392b] bg-white text-[#c0392b] [@media(hover:hover)]:hover:bg-red-50 active:bg-red-100">
               {{ r.lettreNonConforme ? 'Remplacer la lettre et re-soumettre' : 'Re-soumettre' }}
             </button>

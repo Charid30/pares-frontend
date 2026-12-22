@@ -3,19 +3,20 @@
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6">
 
     <!-- En-tête : salutation + action principale -->
-    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-      <div>
+    <header class="flex items-start sm:items-end justify-between gap-3 sm:gap-4">
+      <div class="min-w-0">
         <p class="text-xs text-gray-500">{{ dateDuJour }}</p>
         <h1 class="text-xl sm:text-2xl font-semibold text-gray-900 mt-0.5">Bonjour, {{ prenom }}</h1>
       </div>
-      <!-- Sans demande, la carte ci-dessous porte déjà le bouton ; avec une demande active, « Voir le détail » -->
-      @if (!chargement && stage && peutDemander) {
-        <a routerLink="/dashboard/candidat/stages" [queryParams]="{ nouvelle: 1 }"
-           class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+      <!-- Sur téléphone : le signe + seul, même sans demande. Sur ordinateur, sans demande, la carte ci-dessous porte le bouton. -->
+      @if (!chargement && peutDemander) {
+        <a routerLink="/dashboard/candidat/stages" [queryParams]="{ nouvelle: 1 }" aria-label="Nouvelle demande de stage"
+           [class.sm:hidden]="!stage"
+           class="inline-flex items-center justify-center gap-2 flex-shrink-0 relative after:absolute after:-inset-1 sm:after:hidden w-9 h-9 sm:w-auto sm:h-auto sm:min-h-[44px] text-sm font-semibold sm:py-2.5 sm:px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
           </svg>
-          Nouvelle demande de stage
+          <span class="hidden sm:inline">Nouvelle demande de stage</span>
         </a>
       }
     </header>
@@ -36,7 +37,7 @@
           @for (a of aFaire; track a.texte) {
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-4 py-3">
               <p class="flex-1 text-sm text-amber-900">{{ a.texte }}</p>
-              <a [routerLink]="a.lien" class="inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs font-semibold py-2 px-4 rounded-lg bg-white border border-amber-300 text-amber-900 [@media(hover:hover)]:hover:bg-amber-100 active:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+              <a [routerLink]="a.lien" class="inline-flex items-center justify-center self-start sm:self-auto min-h-[44px] lg:min-h-[36px] text-sm lg:text-xs font-semibold py-2 px-4 rounded-lg bg-white border border-amber-300 text-amber-900 [@media(hover:hover)]:hover:bg-amber-100 active:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
                 {{ a.libelleLien }}
               </a>
             </div>
@@ -82,7 +83,7 @@
             <p class="mt-4 text-sm text-gray-600">{{ prochaineEtape }}</p>
           }
           <a routerLink="/dashboard/candidat/stages"
-             class="mt-4 inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] lg:min-h-[36px] text-sm font-medium py-2 px-4 rounded-lg border border-gray-200 text-[#c0392b] [@media(hover:hover)]:hover:border-[#c0392b] active:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+             class="mt-4 inline-flex items-center justify-center min-h-[44px] lg:min-h-[36px] text-sm font-medium py-2 px-4 rounded-lg border border-gray-200 text-[#c0392b] [@media(hover:hover)]:hover:border-[#c0392b] active:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
             Voir le détail
           </a>
         } @else {
@@ -90,7 +91,7 @@
             <h2 class="text-base font-semibold text-gray-900">Déposez votre première demande de stage</h2>
             <p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Préparez votre CNIB et votre dernier diplôme légalisés : toutes les pièces sont demandées au dépôt.</p>
             <a routerLink="/dashboard/candidat/stages" [queryParams]="{ nouvelle: 1 }"
-               class="inline-flex items-center justify-center w-full sm:w-auto mt-4 min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+               class="hidden sm:inline-flex items-center justify-center mt-4 min-h-[44px] text-sm font-semibold py-2.5 px-4 rounded-lg bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] active:bg-[#7d2117] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
               Commencer ma demande
             </a>
           </div>

@@ -10,6 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs/operators';
 import { environment } from '../../../../../environments/environment';
 import { StatCard } from '../../../../../shared/components/stat-card/stat-card';
+import { DirectionConcernee } from '../../../../../shared/components/direction-concernee/direction-concernee';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../../core/services/confirm.service';
 import { classesStatut } from '../../../../../core/constants/statuts';
@@ -43,7 +44,7 @@ interface Aide {
 @Component({
   selector: 'app-agent-aide',
   standalone: true,
-  imports: [CommonModule, FormsModule, StatCard],
+  imports: [CommonModule, FormsModule, StatCard, DirectionConcernee],
   templateUrl: './agent-aide.html',
 })
 export class AgentAide implements OnInit {
@@ -156,7 +157,7 @@ export class AgentAide implements OnInit {
   }
 
   chargerDirections(): void {
-    this.http.get<any>(`${this.apiUrl}/directions`).subscribe({
+    this.http.get<any>(`${this.apiUrl}/users/directions`).subscribe({
       next: (res) => { this.directions = res.data || []; this.cdr.detectChanges(); },
       error: () => {},
     });
@@ -293,8 +294,12 @@ export class AgentAide implements OnInit {
     });
   }
 
-  async evaluer(a: Aide, statut: 'VALIDEE' | 'REJETEE'): Promise<void> {
-    if (!(await this.confirmService.demander({ titre: 'Enregistrer la décision', message: 'La décision sera enregistrée et le demandeur notifié.', confirmer: 'Enregistrer' }))) return;
+  async evaluer(a: Aide, statut: 'VALIDEE' | 'REJETEE', confirme = false): Promise<void> {
+    if (!confirme && statut === 'VALIDEE') {
+      this.demanderSiConcerne(a.idaide, a.direction_iddirection, () => this.evaluer(a, statut, true));
+      return;
+    }
+    if (!confirme && !(await this.confirmService.demander({ titre: 'Enregistrer la décision', message: 'La décision sera enregistrée et le demandeur notifié.', confirmer: 'Enregistrer' }))) return;
     this.http.put(`${this.apiUrl}/aides/${a.idaide}/evaluer`, { statusAide: statut }).subscribe({
       next: () => {
         a.statusAide = statut;
@@ -404,6 +409,49 @@ export class AgentAide implements OnInit {
     });
   }
 
+  // ── Avant de valider : « Cette demande concerne-t-elle votre direction ? » (2026-11-05) ──
+  // Oui → la validation continue ; Non → redirection vers la direction choisie, sans validation.
+  concerne: { id: number; directionId: number | null; suite: () => void } | null = null;
+  soumissionRedirection = false;
+  erreurRedirection = '';
+
+  private demanderSiConcerne(id: number, directionId: number | null | undefined, suite: () => void): void {
+    this.concerne = { id, directionId: directionId ?? null, suite };
+    this.erreurRedirection = '';
+    this.cdr.detectChanges();
+  }
+
+  concerneOui(): void {
+    const suite = this.concerne?.suite;
+    this.concerne = null;
+    suite?.();
+  }
+
+  concerneAnnuler(): void {
+    if (!this.soumissionRedirection) this.concerne = null;
+  }
+
+  concerneRediriger(directionId: number): void {
+    if (!this.concerne || this.soumissionRedirection) return;
+    this.soumissionRedirection = true;
+    this.erreurRedirection = '';
+    this.http.put<any>(`${this.apiUrl}/aides/${this.concerne.id}/transferer`, { direction_iddirection: directionId }).subscribe({
+      next: () => {
+        this.soumissionRedirection = false;
+        this.concerne = null;
+        this.fermerTraitementModal();
+        this.showToast('Succès', 'Demande d\'aide redirigée vers la direction concernée');
+        this.charger();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.soumissionRedirection = false;
+        this.erreurRedirection = err.error?.message || 'Erreur lors de la redirection';
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
   // ── Modal Traitement ──
   ouvrirTraitementModal(a: Aide): void {
     this.aideATraiter = a;
@@ -420,10 +468,14 @@ export class AgentAide implements OnInit {
     this.aideATraiter = null;
   }
 
-  async confirmerTraitement(): Promise<void> {
+  async confirmerTraitement(confirme = false): Promise<void> {
     if (!this.aideATraiter || !this.traitementDecision) return;
     this.erreurTraitement = '';
-    if (!(await this.confirmService.demander({ titre: 'Enregistrer le traitement', message: 'Le traitement de la demande sera enregistré et le demandeur notifié.', confirmer: 'Enregistrer' }))) return;
+    if (!confirme && this.traitementDecision === 'VALIDEE') {
+      this.demanderSiConcerne(this.aideATraiter.idaide, this.aideATraiter.direction_iddirection, () => this.confirmerTraitement(true));
+      return;
+    }
+    if (!confirme && !(await this.confirmService.demander({ titre: 'Enregistrer le traitement', message: 'Le traitement de la demande sera enregistré et le demandeur notifié.', confirmer: 'Enregistrer' }))) return;
     this.soumissionTraitement = true;
     const body: any = { statusAide: this.traitementDecision };
     if (this.traitementDecision === 'REJETEE' && this.traitementMotif.trim()) {

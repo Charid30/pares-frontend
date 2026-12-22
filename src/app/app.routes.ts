@@ -235,6 +235,11 @@ export const routes: Routes = [
                 path: 'profil-drh',
                 loadComponent: () => import('../features/dashboard/admin/profil-drh/admin-profil-drh').then(m => m.AdminProfilDrh)
             },
+            // Notifications push envoyées par l'admin (candidats, agents ou tout le monde)
+            {
+                path: 'notifications-push',
+                loadComponent: () => import('../features/dashboard/admin/notifications-push/admin-notifications-push').then(m => m.AdminNotificationsPush)
+            },
             // Explorateur de base de données (admin uniquement)
             {
                 path: 'db-explorer',
