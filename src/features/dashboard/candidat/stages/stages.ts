@@ -1336,6 +1336,13 @@ export class Stages implements OnInit {
     return this.directions.find(d => String(d.iddirection) === String(this.nouvelleDirectionId))?.services ?? [];
   }
 
+  /** Depuis la carte de la liste : ouvre le détail avec la correction de la direction déjà affichée */
+  ouvrirCorrectionDirection(demande: DemandeStage): void {
+    this.ouvrirDetail(demande);
+    this.ouvrirChangementDirection();
+    this.cdr.detectChanges();
+  }
+
   ouvrirChangementDirection(): void {
     const d = this.selectedDemandeDetail;
     if (!d) return;

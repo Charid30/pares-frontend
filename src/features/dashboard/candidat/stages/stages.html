@@ -255,6 +255,16 @@
                   <p class="text-sm font-semibold text-gray-800 truncate group-hover:text-primary-600 transition-colors">{{ demande.domaineStage }}</p>
                   <p class="text-xs text-gray-500 mt-0.5" *ngIf="demande.niveau">Niveau : {{ libelleNiveau(demande.niveau) }}</p>
 
+                  <!-- Direction et service choisis (corrigeables avant l'approbation ou sur une demande rejetée) -->
+                  <p *ngIf="demande.direction_iddirection" class="text-xs text-gray-500 mt-0.5 flex flex-wrap items-center gap-x-1.5">
+                    <span>Direction : <span class="font-medium text-gray-700">{{ libelleDirection(demande.direction_iddirection) }}</span></span>
+                    <span *ngIf="demande.service_idservice">· Service : <span class="font-medium text-gray-700">{{ libelleService(demande.service_idservice) }}</span></span>
+                    <button *ngIf="peutChangerDirection(demande)" type="button" (click)="ouvrirCorrectionDirection(demande); $event.stopPropagation()"
+                      class="text-[11px] font-semibold text-[#c0392b] [@media(hover:hover)]:hover:text-[#96281b] underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+                      Modifier
+                    </button>
+                  </p>
+
                   <!-- Méta : durée + date souhaitée -->
                   <div class="flex flex-wrap items-center gap-3 mt-1.5 text-[11px] text-gray-400">
                     <span class="flex items-center gap-1">
