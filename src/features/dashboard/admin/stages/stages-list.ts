@@ -1730,11 +1730,11 @@ export class StagesList implements OnInit, OnDestroy {
     });
   }
 
-  getDemandeTypeLabel(type: string): string {
-    return type === 'SUSPENSION' ? 'Suspension' : 'Annulation';
-  }
-
-  getDemandeTypeClass(type: string): string {
-    return type === 'SUSPENSION' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700';
+  /** Texte du bouton flottant : « suspension à traiter », « annulations à traiter »… */
+  get libelleDemandesModification(): string {
+    const types = new Set(this.demandesModification.map(d => d.type));
+    const pluriel = this.demandesModification.length > 1 ? 's' : '';
+    if (types.size > 1) return 'suspensions / annulations à traiter';
+    return `${types.has('ANNULATION') ? 'annulation' : 'suspension'}${pluriel} à traiter`;
   }
 }

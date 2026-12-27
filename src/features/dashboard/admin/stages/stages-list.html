@@ -1,5 +1,5 @@
 <!-- stages-list.html - LISTE DES DEMANDES DE STAGE ADMIN (RESPONSIVE) -->
-<div class="space-y-4 md:space-y-6">
+<div class="space-y-4 md:space-y-6" [class.pb-16]="isAdmin && demandesModification.length > 0">
 
   <!-- Header -->
   <div class="flex items-start sm:items-center justify-between gap-3">
@@ -140,40 +140,6 @@
     </div>
   </div>
 
-  <!-- Section demandes de modification en attente -->
-  <div *ngIf="isAdmin && demandesModification.length > 0"
-       class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-    <div class="flex items-center gap-3 mb-3">
-      <div class="w-9 h-9 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0">
-        <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-        </svg>
-      </div>
-      <div>
-        <p class="text-sm font-bold text-amber-800">{{ demandesModification.length }} demande(s) de modification en attente</p>
-        <p class="text-xs text-amber-600">Suspension ou annulation de stage à traiter</p>
-      </div>
-    </div>
-    <div class="space-y-2">
-      <div *ngFor="let demande of demandesModification"
-           class="flex items-center justify-between bg-white rounded-xl px-4 py-2.5 border border-amber-100">
-        <div class="flex items-center gap-3">
-          <span class="text-xs font-bold px-2 py-0.5 rounded-full" [ngClass]="getDemandeTypeClass(demande.type)">
-            {{ getDemandeTypeLabel(demande.type) }}
-          </span>
-          <span class="text-xs text-gray-700 font-medium">
-            {{ demande.candidat?.prenom }} {{ demande.candidat?.nom }}
-          </span>
-          <span class="text-xs text-gray-400 truncate max-w-[200px]">{{ demande.motif }}</span>
-        </div>
-        <a routerLink="/admin/suspensions"
-           class="flex items-center gap-1.5 py-1.5 px-3 bg-[#c0392b] hover:bg-[#96281b] text-white text-xs font-semibold rounded-xl transition-all">
-          Traiter
-        </a>
-      </div>
-    </div>
-  </div>
-
   <!-- Stats Cards -->
   <div *ngIf="stats" class="grid gap-3 sm:gap-4"
        [ngClass]="stats.programmationEnCours ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'">
@@ -203,7 +169,7 @@
   <!-- Contenu -->
   <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
     <!-- Onglets de vue : Toutes / En cours / Archives -->
-    <div class="flex items-center gap-1 px-3 pt-2 border-b border-gray-100 overflow-x-auto" role="tablist">
+    <div class="flex items-center gap-1 px-3 pt-2 border-b border-gray-100 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
       <button *ngFor="let v of vues" role="tab" [attr.aria-selected]="vueActive === v.key"
               (click)="changerVue(v.key)"
               class="relative flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors"
@@ -1997,6 +1963,16 @@
     </div>
   </div>
 </div>
+
+<!-- Suspensions / annulations à traiter : bouton flottant vers l'écran dédié (sous les fenêtres, z-50) -->
+<a *ngIf="isAdmin && demandesModification.length > 0" routerLink="/admin/suspensions"
+   class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 print:hidden inline-flex items-center gap-2 min-h-[44px] pl-3 pr-4 py-2 rounded-full bg-[#c0392b] text-white text-xs font-semibold shadow-lg transition-colors [@media(hover:hover)]:hover:bg-[#96281b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+  <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+  </svg>
+  <span class="min-w-[20px] h-5 px-1.5 rounded-full bg-white text-[#c0392b] text-[11px] font-bold flex items-center justify-center">{{ demandesModification.length }}</span>
+  {{ libelleDemandesModification }}
+</a>
 
 <!-- Rapport d'activité des stagiaires (Excel / PDF) -->
 <app-rapport-programmation [ouvert]="showRapportProgrammation" (fermer)="showRapportProgrammation = false" />
