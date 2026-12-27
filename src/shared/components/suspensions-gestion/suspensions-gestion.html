@@ -1,0 +1,348 @@
+<!-- Suspensions / annulations : écran commun admin et agents (modèle de la liste des stages) -->
+<div class="space-y-4 md:space-y-6">
+
+  <!-- En-tête -->
+  <div class="flex items-start sm:items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Suspensions / Annulations</h1>
+      <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+        <span class="font-semibold text-gray-700">{{ compteurs().TOUTES }}</span>
+        demande{{ compteurs().TOUTES > 1 ? 's' : '' }} de stagiaires ·
+        @if (peutDecider()) { vous décidez pour la DRH } @else { la décision revient à la DRH }
+      </p>
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <div class="relative">
+        <button type="button" (click)="showFiltres = !showFiltres"
+                class="relative flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-medium rounded-xl border shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+                [ngClass]="nbFiltresActifs() ? 'bg-red-50 border-red-200 text-[#c0392b]' : 'bg-white border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-50'"
+                [attr.aria-expanded]="showFiltres" title="Filtrer la liste">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+          </svg>
+          <span class="hidden sm:inline">Filtres</span>
+          @if (nbFiltresActifs()) {
+            <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center bg-[#c0392b]">{{ nbFiltresActifs() }}</span>
+          }
+        </button>
+        @if (showFiltres) {
+          <div class="fixed inset-0 z-30" (click)="showFiltres = false"></div>
+          <div class="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-gray-100 z-40 overflow-hidden">
+            <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+              <p class="text-xs font-bold text-gray-700 uppercase tracking-wide">Filtrer</p>
+              @if (nbFiltresActifs()) {
+                <button type="button" (click)="effacerFiltres()" class="text-[11px] font-semibold text-[#c0392b] [@media(hover:hover)]:hover:text-[#96281b]">Réinitialiser</button>
+              }
+            </div>
+            <div class="p-4 space-y-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-500 mb-1" for="fType">Type de demande</label>
+                <select id="fType" [ngModel]="filtreType()" (ngModelChange)="filtreType.set($event)"
+                        class="w-full px-3 py-2 rounded-xl text-xs border border-gray-200 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]">
+                  <option value="">Suspensions et annulations</option>
+                  <option value="SUSPENSION">Suspensions</option>
+                  <option value="ANNULATION">Annulations</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-500 mb-1" for="fDir">Direction</label>
+                <select id="fDir" [ngModel]="filtreDirection()" (ngModelChange)="filtreDirection.set($event)"
+                        class="w-full px-3 py-2 rounded-xl text-xs border border-gray-200 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]">
+                  <option [ngValue]="null">Toutes les directions</option>
+                  @for (dir of directions(); track dir.id) { <option [ngValue]="dir.id">{{ dir.nom }}</option> }
+                </select>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Cartes -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+    <button type="button" class="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] rounded-xl" (click)="onglet.set('A_TRAITER')">
+      <app-stat-card label="À traiter" [value]="compteurs().A_TRAITER" sublabel="Décision de la DRH attendue" accent="amber"
+                     [active]="onglet() === 'A_TRAITER'" iconPath="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></app-stat-card>
+    </button>
+    <button type="button" class="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] rounded-xl" (click)="onglet.set('PROGRAMMEE')">
+      <app-stat-card label="Programmées" [value]="compteurs().PROGRAMMEE" sublabel="Approuvées, effet à venir" accent="indigo"
+                     [active]="onglet() === 'PROGRAMMEE'" iconPath="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></app-stat-card>
+    </button>
+    <button type="button" class="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] rounded-xl" (click)="onglet.set('SUSPENDU')">
+      <app-stat-card label="En suspension" [value]="compteurs().SUSPENDU" sublabel="Stagiaires en pause" accent="orange"
+                     [active]="onglet() === 'SUSPENDU'" iconPath="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></app-stat-card>
+    </button>
+    <button type="button" class="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] rounded-xl" (click)="onglet.set('TERMINEE')">
+      <app-stat-card label="Annulés" [value]="compteurs().ANNULE" sublabel="Stages annulés" accent="slate"
+                     [active]="onglet() === 'TERMINEE'" iconPath="M6 18L18 6M6 6l12 12"></app-stat-card>
+    </button>
+  </div>
+
+  <!-- Tableau -->
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <!-- Onglets -->
+    <div class="flex gap-1 px-3 pt-3 border-b border-gray-100 overflow-x-auto">
+      @for (o of onglets; track o.cle) {
+        <button type="button" (click)="onglet.set(o.cle)"
+                class="flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+                [ngClass]="onglet() === o.cle ? 'border-[#c0392b] text-[#c0392b]' : 'border-transparent text-gray-500 [@media(hover:hover)]:hover:text-gray-800'">
+          {{ o.libelle }}
+          <span class="min-w-[18px] px-1.5 py-0.5 rounded-full text-[10px]"
+                [ngClass]="onglet() === o.cle ? 'bg-red-50 text-[#c0392b]' : 'bg-gray-100 text-gray-500'">{{ compteurs()[o.cle] }}</span>
+        </button>
+      }
+    </div>
+
+    @if (nbFiltresActifs() || recherche()) {
+      <p class="px-4 py-2 text-[11px] text-gray-500 bg-gray-50 border-b border-gray-100">
+        Filtres :
+        @if (recherche()) { « {{ recherche() }} » }
+        @if (filtreType()) { · {{ filtreType() === 'SUSPENSION' ? 'suspensions' : 'annulations' }} }
+        @if (filtreDirection()) { · direction choisie }
+        <button type="button" class="ml-2 font-semibold text-[#c0392b]" (click)="effacerFiltres()">effacer</button>
+      </p>
+    }
+
+    @if (chargement()) {
+      <div class="p-12 text-center text-sm text-gray-400">Chargement…</div>
+    } @else if (erreurChargement()) {
+      <div class="p-8 text-center">
+        <p class="text-sm text-red-600">{{ erreurChargement() }}</p>
+        <button type="button" (click)="charger()" class="mt-3 px-3 py-2 text-xs font-semibold rounded-xl bg-[#c0392b] text-white [@media(hover:hover)]:hover:bg-[#96281b]">Réessayer</button>
+      </div>
+    } @else if (!liste().length) {
+      <div class="p-12 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <p class="text-sm text-gray-500">Aucune demande dans cette vue.</p>
+      </div>
+    } @else {
+      <!-- Ordinateur -->
+      <table class="hidden md:table w-full text-sm">
+        <thead class="bg-gray-50 text-[11px] uppercase tracking-wide text-gray-500">
+          <tr>
+            <th class="text-left font-semibold px-4 py-3">Stagiaire</th>
+            <th class="text-left font-semibold px-4 py-3">Demande</th>
+            <th class="text-left font-semibold px-4 py-3">Période</th>
+            <th class="text-left font-semibold px-4 py-3">Déposée le</th>
+            <th class="text-left font-semibold px-4 py-3">Statut</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          @for (d of liste(); track d.id) {
+            <tr class="cursor-pointer [@media(hover:hover)]:hover:bg-gray-50 transition-colors" (click)="ouvrir(d)">
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-red-50 text-[#c0392b] text-xs font-bold flex items-center justify-center flex-shrink-0">{{ initiales(d) }}</div>
+                  <div class="min-w-0">
+                    <p class="font-semibold text-gray-900 truncate">{{ nom(d) }}</p>
+                    <p class="text-xs text-gray-400 truncate">{{ d.stage?.domaineStage }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3">
+                <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold" [ngClass]="classeType(d)">{{ d.type === 'SUSPENSION' ? 'Suspension' : 'Annulation' }}</span>
+                <p class="text-xs text-gray-400 mt-1">{{ d.stage?.direction?.accronyme || d.stage?.direction?.nom || '—' }}</p>
+              </td>
+              <td class="px-4 py-3 text-xs text-gray-700">
+                @if (d.type === 'SUSPENSION') {
+                  {{ fr(debut(d)) }} → {{ fr(reprise(d)) }}
+                  <span class="text-gray-400">({{ dureeJours(debut(d), reprise(d)) }} j)</span>
+                } @else {
+                  à partir du {{ fr(debut(d)) }}
+                }
+                @if (datesModifiees(d)) { <p class="text-[11px] text-[#c0392b] mt-0.5">Dates ajustées par la DRH</p> }
+              </td>
+              <td class="px-4 py-3 text-xs text-gray-500">{{ d.createdDate | date:'dd/MM/yyyy' }}</td>
+              <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold" [ngClass]="classeEtat(d)">{{ libelleEtat(d) }}</span></td>
+              <td class="px-4 py-3 text-right">
+                <button type="button" (click)="$event.stopPropagation(); ouvrir(d)"
+                        class="px-3 py-2 text-xs font-semibold rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+                        [ngClass]="d.status === 'EN_ATTENTE' && d.peutDecider ? 'bg-[#c0392b] text-white [@media(hover:hover)]:hover:bg-[#96281b]' : 'bg-gray-100 text-gray-700 [@media(hover:hover)]:hover:bg-gray-200'">
+                  {{ d.status === 'EN_ATTENTE' && d.peutDecider ? 'Décider' : 'Détail' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <!-- Téléphone / tablette -->
+      <ul class="md:hidden divide-y divide-gray-100">
+        @for (d of liste(); track d.id) {
+          <li>
+            <button type="button" (click)="ouvrir(d)" class="w-full text-left p-4 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm text-gray-900 truncate">{{ nom(d) }}</p>
+                  <p class="text-xs text-gray-400 truncate">{{ d.stage?.domaineStage }} · {{ d.stage?.direction?.accronyme || '—' }}</p>
+                </div>
+                <span class="flex-shrink-0 inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold" [ngClass]="classeEtat(d)">{{ libelleEtat(d) }}</span>
+              </div>
+              <div class="flex items-center gap-2 mt-2 text-xs text-gray-600">
+                <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold" [ngClass]="classeType(d)">{{ d.type === 'SUSPENSION' ? 'Suspension' : 'Annulation' }}</span>
+                @if (d.type === 'SUSPENSION') { {{ fr(debut(d)) }} → {{ fr(reprise(d)) }} } @else { dès le {{ fr(debut(d)) }} }
+              </div>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</div>
+
+<!-- Détail / décision -->
+@if (selection(); as d) {
+  <div class="fixed inset-0 z-[10000] bg-black/50 flex items-end sm:items-center justify-center sm:p-4" (click)="fermer()">
+    <div class="bg-white w-full sm:max-w-2xl max-h-[92vh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <!-- En-tête -->
+      <div class="px-5 py-4 flex items-start justify-between gap-3" style="background:linear-gradient(135deg,#c0392b,#96281b);">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-full bg-white/20 text-white font-bold flex items-center justify-center flex-shrink-0">{{ initiales(d) }}</div>
+          <div class="min-w-0">
+            <h2 class="text-base font-bold text-white truncate">{{ nom(d) }}</h2>
+            <p class="text-xs text-white/80 truncate">Demande de {{ d.type === 'SUSPENSION' ? 'suspension' : 'annulation' }} · {{ d.candidat?.email }}</p>
+          </div>
+        </div>
+        <button type="button" (click)="fermer()" class="w-9 h-9 min-h-[44px] lg:min-h-[36px] rounded-xl text-white/80 [@media(hover:hover)]:hover:bg-white/10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Fermer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <!-- Frise -->
+        <ol class="flex items-start">
+          @for (e of etapes(d); track e.libelle; let last = $last) {
+            <li class="flex-1 flex flex-col items-center text-center relative">
+              @if (!last) { <span class="absolute top-3 left-1/2 w-full h-0.5" [ngClass]="e.fait ? 'bg-[#c0392b]' : 'bg-gray-200'"></span> }
+              <span class="relative z-10 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold"
+                    [ngClass]="e.refus ? 'bg-red-600 text-white' : e.fait ? 'bg-[#c0392b] text-white' : 'bg-white border-2 border-gray-200 text-gray-400'">
+                {{ e.refus ? '✕' : e.fait ? '✓' : '' }}
+              </span>
+              <span class="mt-1.5 text-[11px] font-semibold text-gray-700 leading-tight px-1">{{ e.libelle }}</span>
+              <span class="text-[10px] text-gray-400">{{ e.date ? (e.date | date:'dd/MM/yyyy') : '—' }}</span>
+            </li>
+          }
+        </ol>
+
+        <!-- Stage -->
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="rounded-xl bg-gray-50 p-3"><p class="text-gray-400">Stage</p><p class="font-semibold text-gray-800 mt-0.5">{{ d.stage?.domaineStage || '—' }}</p><p class="text-gray-500">{{ d.stage?.typeStage === 'SOUTENANCE' ? 'Soutenance' : 'Perfectionnement' }}</p></div>
+          <div class="rounded-xl bg-gray-50 p-3"><p class="text-gray-400">Direction</p><p class="font-semibold text-gray-800 mt-0.5">{{ d.stage?.direction?.nom || '—' }}</p></div>
+          <div class="rounded-xl bg-gray-50 p-3"><p class="text-gray-400">Période du stage</p><p class="font-semibold text-gray-800 mt-0.5">{{ fr(d.stage?.dateDebutEffective) }} → {{ fr(d.stage?.dateFinEffective) }}</p>
+            @if (d.dateFinAvantSuspension && d.repriseLe) { <p class="text-gray-500">fin initiale : {{ fr(d.dateFinAvantSuspension) }}</p> }</div>
+          <div class="rounded-xl bg-gray-50 p-3"><p class="text-gray-400">Dates demandées</p>
+            <p class="font-semibold text-gray-800 mt-0.5">
+              @if (d.type === 'SUSPENSION') { {{ fr(d.dateDebut) }} → reprise {{ fr(d.dateReprise) }} } @else { à partir du {{ fr(d.dateDebut) }} }
+            </p>
+            @if (d.type === 'SUSPENSION') { <p class="text-gray-500">{{ dureeJours(d.dateDebut, d.dateReprise) }} jours</p> }</div>
+        </div>
+
+        <!-- Motif et pièce -->
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-1.5">Motif du stagiaire</p>
+          <p class="text-sm text-gray-700 bg-gray-50 rounded-xl p-3 whitespace-pre-line">{{ d.motif }}</p>
+          <div class="flex flex-wrap gap-2 mt-3">
+            @if (d.lettreManuscrite_filename) {
+              <button type="button" (click)="ouvrirLettre(d, 'lettre')" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+                <svg class="w-4 h-4 text-[#c0392b]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Demande manuscrite
+              </button>
+            }
+            @if (d.justification_filename) {
+              <button type="button" (click)="ouvrirLettre(d, 'justification')" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-50">Pièce justificative</button>
+            }
+          </div>
+        </div>
+
+        <!-- Décision prise -->
+        @if (d.status !== 'EN_ATTENTE') {
+          <div class="rounded-xl border p-4 text-sm" [ngClass]="d.status === 'REJETEE' ? 'border-red-200 bg-red-50' : 'border-gray-200 bg-white'">
+            <p class="font-semibold" [ngClass]="d.status === 'REJETEE' ? 'text-red-700' : 'text-gray-800'">
+              {{ d.status === 'REJETEE' ? 'Rejetée' : 'Approuvée' }} par {{ d.processedBy || 'la DRH' }} le {{ d.processedDate | date:'dd/MM/yyyy' }}
+            </p>
+            @if (d.status === 'APPROUVEE') {
+              <p class="text-gray-600 mt-1">
+                Période retenue :
+                @if (d.type === 'SUSPENSION') { du {{ fr(d.dateDebutRetenue) }} à la reprise le {{ fr(d.dateRepriseRetenue) }} ({{ dureeJours(d.dateDebutRetenue, d.dateRepriseRetenue) }} jours) } @else { à compter du {{ fr(d.dateDebutRetenue) }} }
+              </p>
+              @if (datesModifiees(d)) { <p class="text-xs text-[#c0392b] mt-1">Dates différentes de celles demandées.</p> }
+            }
+            @if (d.reponse_drh) { <p class="text-gray-700 mt-1">Motif : {{ d.reponse_drh }}</p> }
+          </div>
+        }
+
+        <!-- Décider -->
+        @if (d.status === 'EN_ATTENTE') {
+          @if (d.peutDecider) {
+            <div class="space-y-4">
+              <p class="text-[11px] font-bold uppercase tracking-wide text-gray-400">Décision de la DRH</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" (click)="decision = 'APPROUVEE'; erreurDecision = ''"
+                        class="px-3 py-2 min-h-[44px] lg:min-h-[36px] rounded-xl border-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+                        [ngClass]="decision === 'APPROUVEE' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-600 [@media(hover:hover)]:hover:border-gray-300'">✓ Approuver</button>
+                <button type="button" (click)="decision = 'REJETEE'; erreurDecision = ''"
+                        class="px-3 py-2 min-h-[44px] lg:min-h-[36px] rounded-xl border-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+                        [ngClass]="decision === 'REJETEE' ? 'border-red-500 bg-red-50 text-red-700' : 'border-gray-200 text-gray-600 [@media(hover:hover)]:hover:border-gray-300'">✕ Rejeter</button>
+              </div>
+
+              @if (decision === 'APPROUVEE') {
+                <div class="rounded-xl bg-gray-50 p-4 space-y-3">
+                  <p class="text-xs text-gray-600">Dates demandées par le stagiaire, modifiables si vous en proposez d'autres.</p>
+                  <div class="grid gap-3" [ngClass]="d.type === 'SUSPENSION' ? 'grid-cols-2' : 'grid-cols-1'">
+                    <label class="block">
+                      <span class="block text-[11px] font-semibold text-gray-500 mb-1">{{ d.type === 'SUSPENSION' ? 'Début de la suspension' : 'Annulation à compter du' }}</span>
+                      <input type="date" [(ngModel)]="dateDebutRetenue" [min]="(d.stage?.dateDebutEffective || '').slice(0, 10)" [max]="(d.stage?.dateFinEffective || '').slice(0, 10)"
+                             class="w-full px-3 py-2 rounded-xl text-xs border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]"/>
+                    </label>
+                    @if (d.type === 'SUSPENSION') {
+                      <label class="block">
+                        <span class="block text-[11px] font-semibold text-gray-500 mb-1">Date de reprise</span>
+                        <input type="date" [(ngModel)]="dateRepriseRetenue" [min]="dateDebutRetenue"
+                               class="w-full px-3 py-2 rounded-xl text-xs border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]"/>
+                      </label>
+                    }
+                  </div>
+                  @if (d.type === 'SUSPENSION' && dureeJours(dateDebutRetenue, dateRepriseRetenue) > 0) {
+                    <p class="text-xs text-gray-700">
+                      Suspension de <strong>{{ dureeJours(dateDebutRetenue, dateRepriseRetenue) }} jours</strong> ;
+                      fin du stage reportée du {{ fr(d.stage?.dateFinEffective) }} au <strong>{{ fr(nouvelleFin(d)) }}</strong>.
+                    </p>
+                  }
+                  @if (datesProposeesDifferentes(d)) {
+                    <p class="text-xs text-[#c0392b]">Autres dates que celles demandées.
+                      <button type="button" class="underline font-semibold" (click)="remettreDatesDemandees(d)">Reprendre les dates demandées</button></p>
+                  }
+                  <p class="text-[11px] text-gray-400">L'effet s'applique automatiquement à la date de début ; tout de suite si elle est déjà arrivée.</p>
+                </div>
+              }
+              @if (decision === 'REJETEE') {
+                <label class="block">
+                  <span class="block text-[11px] font-semibold text-gray-500 mb-1">Motif du rejet (envoyé au stagiaire)</span>
+                  <textarea [(ngModel)]="motifRejet" rows="3" class="w-full px-3 py-2 rounded-xl text-sm border border-gray-200 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]"></textarea>
+                </label>
+              }
+              @if (erreurDecision) { <p class="text-xs text-red-600 bg-red-50 rounded-xl px-3 py-2">{{ erreurDecision }}</p> }
+            </div>
+          } @else {
+            <p class="text-xs text-gray-500 bg-gray-50 rounded-xl p-3">La décision revient à la DRH (agents RH). Vous serez informé de sa réponse.</p>
+          }
+        }
+      </div>
+
+      <!-- Pied -->
+      <div class="px-5 py-3 border-t border-gray-100 flex justify-end gap-2">
+        <button type="button" (click)="fermer()" [disabled]="envoi" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-gray-100 text-gray-700 [@media(hover:hover)]:hover:bg-gray-200">Fermer</button>
+        @if (d.status === 'EN_ATTENTE' && d.peutDecider && decision) {
+          <button type="button" (click)="enregistrerDecision()" [disabled]="envoi"
+                  class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-[#c0392b] text-white [@media(hover:hover)]:hover:bg-[#96281b] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+            {{ envoi ? 'Enregistrement…' : decision === 'APPROUVEE' ? 'Approuver' : 'Rejeter la demande' }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}

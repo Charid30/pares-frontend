@@ -166,10 +166,10 @@
           </span>
           <span class="text-xs text-gray-400 truncate max-w-[200px]">{{ demande.motif }}</span>
         </div>
-        <button (click)="selectedDemande = demande; showDemandesModal = true"
-                class="flex items-center gap-1.5 py-1.5 px-3 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-xl transition-all">
+        <a routerLink="/admin/suspensions"
+           class="flex items-center gap-1.5 py-1.5 px-3 bg-[#c0392b] hover:bg-[#96281b] text-white text-xs font-semibold rounded-xl transition-all">
           Traiter
-        </button>
+        </a>
       </div>
     </div>
   </div>
@@ -1917,13 +1917,6 @@
   </div>
 </div>
 
-<!-- Modal traitement demande de modification -->
-<app-stage-demandes-modal
-  [show]="showDemandesModal"
-  [demande]="selectedDemande"
-  (close)="showDemandesModal = false; selectedDemande = null"
-  (evaluated)="onDemandeEvaluated()"
-></app-stage-demandes-modal>
 
 <!-- ══════════════════════════════════════════════════════════
      MODAL — JOINDRE DOCUMENT (CONVENTION / ATTESTATION)

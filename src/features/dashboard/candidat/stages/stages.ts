@@ -67,7 +67,13 @@ interface DemandeStage {
   /** Le dossier a une lettre de recommandation, même masquée en perfectionnement (serveur) */
   aLettreRecommandation?: boolean;
   dernierDiplome_filename: string | null;
-  demandeModifEnCours: { id: number; type: 'SUSPENSION' | 'ANNULATION'; dateDebut: string | null; createdDate: string } | null;
+  demandeModifEnCours: { id: number; type: 'SUSPENSION' | 'ANNULATION'; dateDebut: string | null; dateReprise?: string | null; createdDate: string } | null;
+  /** Dernière décision de la DRH sur une suspension / annulation */
+  decisionModif?: {
+    id: number; type: 'SUSPENSION' | 'ANNULATION'; status: 'APPROUVEE' | 'REJETEE';
+    dateDebutRetenue: string | null; dateRepriseRetenue: string | null; motif: string | null;
+    processedDate: string | null; appliquee: boolean; reprise: boolean;
+  } | null;
   autorisationRenouvellement: { id: number; expiresAt: string } | null;
   stage_parent_idstage: number | null;
   direction_iddirection?: number | null;
@@ -224,7 +230,7 @@ export class Stages implements OnInit {
   // Demande de modification
   showDemandeModifModal = false;
   demandeModifType: 'SUSPENSION' | 'ANNULATION' = 'SUSPENSION';
-  demandeModifForm = { motif: '', dateDebut: '' };
+  demandeModifForm = { motif: '', dateDebut: '', dateReprise: '' };
   lettreManuscriteFile: File | null = null;
   submittingDemandeModif = false;
   stageForDemandeModif: any = null;
@@ -1727,7 +1733,7 @@ export class Stages implements OnInit {
   ouvrirDemandeModif(stage: any, type: 'SUSPENSION' | 'ANNULATION'): void {
     this.stageForDemandeModif = stage;
     this.demandeModifType = type;
-    this.demandeModifForm = { motif: '', dateDebut: '' };
+    this.demandeModifForm = { motif: '', dateDebut: '', dateReprise: '' };
     this.lettreManuscriteFile = null;
     this.showDemandeModifModal = true;
   }
@@ -1753,7 +1759,23 @@ export class Stages implements OnInit {
   get demandeModifValide(): boolean {
     return this.demandeModifForm.motif.trim().length >= 10
       && !!this.demandeModifForm.dateDebut
+      && this.demandeModifForm.dateDebut >= this.aujourdhuiModif
+      && (this.demandeModifType !== 'SUSPENSION'
+        || (!!this.demandeModifForm.dateReprise && this.demandeModifForm.dateReprise > this.demandeModifForm.dateDebut))
       && !!this.lettreManuscriteFile;
+  }
+
+  /** Date du jour (AAAA-MM-JJ) : une suspension / annulation ne commence pas dans le passé */
+  get aujourdhuiModif(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  /** Jours de suspension demandés (la fin du stage sera reportée d'autant) */
+  get joursSuspensionDemandes(): number {
+    const { dateDebut, dateReprise } = this.demandeModifForm;
+    if (!dateDebut || !dateReprise) return 0;
+    return Math.max(0, Math.round((new Date(dateReprise).getTime() - new Date(dateDebut).getTime()) / 86400000));
   }
 
   /**
@@ -1761,13 +1783,14 @@ export class Stages implements OnInit {
    */
   async soumettreDemandeModif(): Promise<void> {
     if (!this.stageForDemandeModif || !this.demandeModifValide) return;
-    if (!(await this.confirmService.demander({ titre: 'Envoyer la demande', message: 'Votre demande de modification sera envoyée pour traitement.', confirmer: 'Envoyer' }))) return;
+    if (!(await this.confirmService.demander({ titre: 'Envoyer la demande', message: 'Votre demande sera envoyée à la DRH, qui pourra retenir d\'autres dates.', confirmer: 'Envoyer' }))) return;
     this.submittingDemandeModif = true;
 
     const formData = new FormData();
     formData.append('type', this.demandeModifType);
     formData.append('motif', this.demandeModifForm.motif);
     formData.append('dateDebut', this.demandeModifForm.dateDebut);
+    if (this.demandeModifType === 'SUSPENSION') formData.append('dateReprise', this.demandeModifForm.dateReprise);
     formData.append('lettreManuscrite', this.lettreManuscriteFile!, this.lettreManuscriteFile!.name);
 
     this.http.post<any>(`${this.apiUrl}/stages/${this.stageForDemandeModif.idstage}/demandes-modification`, formData).subscribe({

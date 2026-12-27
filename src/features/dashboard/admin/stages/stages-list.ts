@@ -15,14 +15,13 @@ import { environment } from '../../../../environments/environment';
 import { StatCard } from '../../../../shared/components/stat-card/stat-card';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 import { StageDocModal } from './components/stage-doc-modal/stage-doc-modal';
-import { StageDemandesModal } from './components/stage-demandes-modal/stage-demandes-modal';
 import { ToastService } from '../../../../core/services/toast.service';
 
 import { RapportProgrammation } from '../../../../shared/components/rapport-programmation/rapport-programmation';
 @Component({
   selector: 'app-stages-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, StatCard, StageDocModal, StageDemandesModal, RapportProgrammation],
+  imports: [CommonModule, RouterModule, FormsModule, StatCard, StageDocModal, RapportProgrammation],
   templateUrl: './stages-list.html'
 })
 export class StagesList implements OnInit, OnDestroy {
@@ -169,8 +168,6 @@ export class StagesList implements OnInit, OnDestroy {
 
   // Demandes de modification
   demandesModification: any[] = [];
-  showDemandesModal = false;
-  selectedDemande: any = null;
 
   // Affectation direction / service (admin)
   directions: { iddirection: number; nom: string; accronyme: string; services?: { idservice: number; accronyme: string; description: string }[] }[] = [];
@@ -1731,15 +1728,6 @@ export class StagesList implements OnInit, OnDestroy {
         });
       }
     });
-  }
-
-  onDemandeEvaluated(): void {
-    this.showDemandesModal = false;
-    this.selectedDemande = null;
-    this.loadDemandesModification();
-    this.loadStages();
-    this.showToast('success', 'Décision enregistrée', 'La demande a été traitée avec succès.');
-    this.cdr.detectChanges();
   }
 
   getDemandeTypeLabel(type: string): string {

@@ -57,6 +57,11 @@ export interface DemandeModificationStage {
   type: 'SUSPENSION' | 'ANNULATION';
   motif: string;
   dateDebut: string | null;
+  dateReprise?: string | null;
+  dateDebutRetenue?: string | null;
+  dateRepriseRetenue?: string | null;
+  appliqueeLe?: string | null;
+  repriseLe?: string | null;
   justification_filename: string | null;
   lettreManuscrite_filename: string | null;
   status: 'EN_ATTENTE' | 'APPROUVEE' | 'REJETEE';
@@ -420,18 +425,6 @@ export class AdminStageService {
     let params = new HttpParams();
     if (filters.status) params = params.set('status', filters.status);
     return this.http.get<ApiResponse<DemandeModificationStage[]>>(`${this.apiUrl}/demandes-modification`, { params });
-  }
-
-  /**
-   * Évaluer une demande de modification (approuver ou rejeter)
-   */
-  evaluerDemandeModification(id: number, data: { status: 'APPROUVEE' | 'REJETEE'; reponse_drh?: string }): Observable<ApiResponse<DemandeModificationStage>> {
-    return this.http.put<ApiResponse<DemandeModificationStage>>(`${this.apiUrl}/demandes-modification/${id}/evaluer`, data);
-  }
-
-  /** Télécharger un fichier joint d'une demande de modification (justification | lettre) */
-  downloadDemandeModificationFichier(id: number, champ: 'justification' | 'lettre'): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/demandes-modification/${id}/${champ}`, { responseType: 'blob' });
   }
 
   // =====================================================
