@@ -42,20 +42,20 @@ export class StatCard {
 
   private static readonly BAR: Record<StatAccent, string> = {
     blue: 'bg-blue-500', amber: 'bg-amber-500', emerald: 'bg-emerald-500',
-    rose: 'bg-rose-500', red: 'bg-red-500', indigo: 'bg-indigo-500',
-    violet: 'bg-violet-500', slate: 'bg-slate-400', orange: 'bg-orange-500',
+    rose: 'bg-rose-500', red: 'bg-red-500', indigo: 'bg-[#c0392b]',
+    violet: 'bg-[#c0392b]', slate: 'bg-slate-400', orange: 'bg-orange-500',
     teal: 'bg-teal-500',
   };
   private static readonly ICON: Record<StatAccent, string> = {
     blue: 'text-blue-100', amber: 'text-amber-100', emerald: 'text-emerald-100',
-    rose: 'text-rose-100', red: 'text-red-100', indigo: 'text-indigo-100',
-    violet: 'text-violet-100', slate: 'text-slate-100', orange: 'text-orange-100',
+    rose: 'text-rose-100', red: 'text-red-100', indigo: 'text-white/80',
+    violet: 'text-white/80', slate: 'text-slate-100', orange: 'text-orange-100',
     teal: 'text-teal-100',
   };
   private static readonly RING: Record<StatAccent, string> = {
     blue: 'ring-blue-300', amber: 'ring-amber-300', emerald: 'ring-emerald-300',
-    rose: 'ring-rose-300', red: 'ring-red-300', indigo: 'ring-indigo-300',
-    violet: 'ring-violet-300', slate: 'ring-slate-300', orange: 'ring-orange-300',
+    rose: 'ring-rose-300', red: 'ring-red-300', indigo: 'ring-red-300',
+    violet: 'ring-red-300', slate: 'ring-slate-300', orange: 'ring-orange-300',
     teal: 'ring-teal-300',
   };
 

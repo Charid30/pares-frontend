@@ -8,8 +8,8 @@
   font-size: 11px;
   font-weight: 600;
   background: #eef2ff;
-  color: #4f46e5;
-  border: 1px solid #e0e7ff;
+  color: #c0392b;
+  border: 1px solid #e5e7eb;
   white-space: nowrap;
 }
 
@@ -24,8 +24,8 @@
   transition: background 0.15s;
 }
 .service-checkbox-item:hover {
-  background: #f5f3ff;
+  background: #f9fafb;
 }
 .service-checkbox-item.selected {
-  background: #ede9fe;
+  background: #f3f4f6;
 }

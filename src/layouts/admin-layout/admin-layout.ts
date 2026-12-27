@@ -95,7 +95,7 @@ export class AdminLayout implements OnInit, OnDestroy {
       icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
       route: '/admin/suivi-stages',
       badgeKey: 'stagesEnCours',
-      badgeColor: 'bg-indigo-500'
+      badgeColor: 'bg-[#c0392b]'
     },
     {
       label: 'Suspensions / Annulations',
@@ -116,7 +116,7 @@ export class AdminLayout implements OnInit, OnDestroy {
       icon: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
       route: '/admin/aides-sociales',
       badgeKey: 'aidesEnAttente',
-      badgeColor: 'bg-purple-500'
+      badgeColor: 'bg-[#c0392b]'
     },
     {
       label: 'Audiences',
@@ -376,7 +376,7 @@ export class AdminLayout implements OnInit, OnDestroy {
 
   getActivityColor(type: string): string {
     const map: Record<string, string> = {
-      candidat:    'bg-violet-100 text-violet-700',
+      candidat:    'bg-gray-100 text-[#96281b]',
       stage:       'bg-emerald-100 text-emerald-700',
       recrutement: 'bg-blue-100 text-blue-700',
     };
@@ -387,7 +387,7 @@ export class AdminLayout implements OnInit, OnDestroy {
     const map: Record<string, string> = {
       SOUMISE: 'bg-blue-50 text-blue-600', EN_VERIFICATION: 'bg-yellow-50 text-yellow-600',
       ACCEPTEE: 'bg-green-50 text-green-700', REJETEE: 'bg-red-50 text-red-600',
-      EN_ATTENTE: 'bg-yellow-50 text-yellow-600', EN_COURS: 'bg-indigo-50 text-indigo-600',
+      EN_ATTENTE: 'bg-yellow-50 text-yellow-600', EN_COURS: 'bg-gray-50 text-[#c0392b]',
       TERMINE: 'bg-green-50 text-green-700', ACTIVE: 'bg-green-50 text-green-700',
     };
     return map[status] || 'bg-gray-50 text-gray-500';

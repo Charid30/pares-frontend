@@ -181,7 +181,7 @@
                     </button>
                     <button *ngIf="(peutValider || peutRejeter) && a.statusAide !== 'VALIDEE' && a.statusAide !== 'REJETEE' && a.statusAide !== 'EXPIREE'"
                             (click)="ouvrirTraitementModal(a)"
-                            class="p-1.5 text-gray-400 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition-all duration-150"
+                            class="p-1.5 text-gray-400 hover:text-[#96281b] hover:bg-gray-50 rounded-lg transition-all duration-150"
                             title="Traiter">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
@@ -258,7 +258,7 @@
               </button>
               <button *ngIf="(peutValider || peutRejeter) && a.statusAide !== 'VALIDEE' && a.statusAide !== 'REJETEE' && a.statusAide !== 'EXPIREE'"
                       (click)="ouvrirTraitementModal(a)"
-                      class="flex items-center gap-1.5 py-2 px-3 text-xs font-semibold text-violet-600 bg-violet-50 rounded-xl hover:bg-violet-100 active:scale-95 transition-all">
+                      class="flex items-center gap-1.5 py-2 px-3 text-xs font-semibold text-[#c0392b] bg-gray-50 rounded-xl hover:bg-gray-100 active:scale-95 transition-all">
                 <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                 </svg>
@@ -533,7 +533,7 @@
               </div>
               <ng-container *ngIf="detailAide.cnib_filename">
                 <button (click)="previewFichier('cnib')" title="Aperçu"
-                        class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                        class="p-1.5 text-gray-400 hover:text-[#96281b] hover:bg-gray-50 rounded-lg transition-colors">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -566,7 +566,7 @@
               </div>
               <ng-container *ngIf="detailAide.demandeAide_filename">
                 <button (click)="previewFichier('demandeAide')" title="Aperçu"
-                        class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                        class="p-1.5 text-gray-400 hover:text-[#96281b] hover:bg-gray-50 rounded-lg transition-colors">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -596,7 +596,7 @@
           </button>
           <button *ngIf="(peutValider || peutRejeter) && detailAide.statusAide !== 'VALIDEE' && detailAide.statusAide !== 'REJETEE' && detailAide.statusAide !== 'EXPIREE'"
                   (click)="ouvrirTraitementModal(detailAide!); fermerDetail()"
-                  class="px-4 py-2 text-sm font-medium text-violet-700 bg-violet-50 hover:bg-violet-100 rounded-xl transition-colors">
+                  class="px-4 py-2 text-sm font-medium text-[#96281b] bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors">
             ⚖ Traiter
           </button>
         </div>
@@ -716,7 +716,7 @@
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-md"
          (click)="$event.stopPropagation()">
       <div class="px-6 py-4 flex items-center justify-between rounded-t-2xl"
-           style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">
+           style="background:linear-gradient(135deg,#c0392b,#96281b)">
         <div>
           <h3 class="font-bold text-white text-lg">Évaluer l'aide</h3>
           <p class="text-white/70 text-sm truncate max-w-xs">{{ aideATraiter.titre }}</p>

@@ -192,7 +192,7 @@
                 {{ r.stageActuel?.domaineStage || '—' }}
                 <span class="text-gray-400 font-normal">(#{{ r.stageActuel?.idstage }})</span>
               </p>
-              <span class="inline-block mt-0.5 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-indigo-50 text-indigo-600">
+              <span class="inline-block mt-0.5 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-gray-50 text-[#c0392b]">
                 + {{ r.dureeDemandee }} mois
               </span>
             </td>
@@ -208,7 +208,7 @@
                   {{ getStatutLabel(r.statusRenouvellement) }}
                 </span>
                 <span *ngIf="r.resoumis && r.statusRenouvellement === 'EN_ATTENTE'"
-                      class="px-2 py-1 text-[10px] font-semibold rounded-full bg-indigo-100 text-indigo-700" title="Re-soumis après un rejet">
+                      class="px-2 py-1 text-[10px] font-semibold rounded-full bg-gray-100 text-[#96281b]" title="Re-soumis après un rejet">
                   Re-soumis
                 </span>
                 <!-- Convention du renouvellement : utile seulement une fois accepté -->
@@ -280,7 +280,7 @@
              [ngClass]="{
                'bg-green-500':  r.statusRenouvellement === 'ACCEPTE',
                'bg-red-500':    r.statusRenouvellement === 'REJETE',
-               'bg-indigo-500': r.statusRenouvellement === 'EN_COURS',
+               'bg-[#c0392b]': r.statusRenouvellement === 'EN_COURS',
                'bg-orange-400': r.statusRenouvellement === 'EXPIRE',
                'bg-gray-400':   r.statusRenouvellement === 'TERMINE',
                'bg-blue-400':   r.statusRenouvellement === 'PROGRAMMATION_EN_COURS',
@@ -303,7 +303,7 @@
             </span>
           </div>
           <div class="flex items-center gap-2 flex-wrap text-xs text-gray-500">
-            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-medium">{{ r.dureeDemandee }} mois</span>
+            <span class="px-2 py-0.5 rounded-full bg-gray-100 text-[#96281b] font-medium">{{ r.dureeDemandee }} mois</span>
             <span>{{ r.dateRenouvellement | date:'dd/MM/yyyy' }}</span>
             <span *ngIf="r.stageNouveau?.documents?.length"
                   class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">
@@ -808,9 +808,9 @@
 <div *ngIf="showConventionModal"
      class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-    <div class="px-6 py-5 border-b border-gray-100 bg-indigo-50">
-      <h3 class="text-base font-bold text-indigo-800">Joindre / Remplacer la convention</h3>
-      <p class="text-sm mt-1 text-indigo-600">
+    <div class="px-6 py-5 border-b border-gray-100 bg-gray-50">
+      <h3 class="text-base font-bold text-[#96281b]">Joindre / Remplacer la convention</h3>
+      <p class="text-sm mt-1 text-[#c0392b]">
         Uploadez la convention de stage pour ce renouvellement accepté.
       </p>
     </div>
@@ -821,13 +821,13 @@
         </label>
         <p class="text-xs text-gray-400 mb-2">Fichier PDF uniquement</p>
         <label class="flex items-center gap-3 px-4 py-3 border-2 border-dashed rounded-xl cursor-pointer transition-colors"
-               [ngClass]="conventionRemplacement ? 'border-indigo-400 bg-indigo-50' : 'border-gray-200 bg-gray-50 hover:border-indigo-300 hover:bg-indigo-50/50'">
-          <svg class="w-5 h-5 flex-shrink-0" [ngClass]="conventionRemplacement ? 'text-indigo-600' : 'text-gray-400'"
+               [ngClass]="conventionRemplacement ? 'border-[#c0392b] bg-gray-50' : 'border-gray-200 bg-gray-50 hover:border-gray-300 hover:bg-gray-50/50'">
+          <svg class="w-5 h-5 flex-shrink-0" [ngClass]="conventionRemplacement ? 'text-[#c0392b]' : 'text-gray-400'"
                fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
           </svg>
-          <span class="text-sm flex-1 truncate" [ngClass]="conventionRemplacement ? 'text-indigo-700 font-medium' : 'text-gray-400'">
+          <span class="text-sm flex-1 truncate" [ngClass]="conventionRemplacement ? 'text-[#96281b] font-medium' : 'text-gray-400'">
             {{ conventionRemplacement ? conventionRemplacement.name : 'Cliquer pour sélectionner un fichier PDF' }}
           </span>
           <input type="file" accept=".pdf,application/pdf" class="hidden" (change)="onConventionRemplacementChange($event)"/>
@@ -840,7 +840,7 @@
         </button>
         <button (click)="confirmerConvention()"
                 [disabled]="soumissionConvention || !conventionRemplacement"
-                class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-50 active:scale-95 transition-all">
+                class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#c0392b] hover:bg-[#96281b] rounded-xl disabled:opacity-50 active:scale-95 transition-all">
           <svg *ngIf="soumissionConvention" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
