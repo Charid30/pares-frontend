@@ -2,6 +2,8 @@ import { Component, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { timeout } from 'rxjs';
+import { AlerteService, messagePanne } from '../../../core/services/alerte.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { PushNotificationService } from '../../../core/services/push-notification.service';
 
@@ -26,20 +28,18 @@ export class Login {
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
     private pushService: PushNotificationService,
+    private alerte: AlerteService,
   ) { }
 
   ngOnInit(): void {
-    // Rediriger si déjà connecté
-    if (this.authService.isLoggedIn()) {
-      this.redirectToDashboard();
-      return;
-    }
-
     this.loginForm = this.fb.group({
       username: ['', [Validators.required]],
       password: ['', [Validators.required]],
       rememberMe: [false]
     });
+
+    // Rediriger si déjà connecté (formulaire déjà créé : la page reste utilisable si la redirection échoue)
+    if (this.authService.isLoggedIn()) this.redirectToDashboard();
   }
 
   onSubmit(): void {
@@ -50,16 +50,18 @@ export class Login {
 
       const { username, password, rememberMe } = this.loginForm.value;
 
-      this.authService.login(username, password, !!rememberMe).subscribe({
+      this.authService.login(username, password, !!rememberMe).pipe(timeout(30_000)).subscribe({
         next: (response) => {
           this.ngZone.run(() => {
-            this.isLoading = false;
             if (response.success) {
               this.redirectToDashboard();
               // Demander la permission push après login (non bloquant)
               if (this.pushService.isSupported && this.pushService.permission === 'default') {
                 this.pushService.subscribe().catch(() => { });
               }
+            } else {
+              this.isLoading = false;
+              this.errorMessage = response.message || 'Une erreur est survenue lors de la connexion';
             }
             this.cdr.detectChanges();
           });
@@ -79,10 +81,8 @@ export class Login {
               this.errorMessage = '⚠️ Contenu suspect détecté. Vos actions ont été enregistrées et votre IP surveillée.';
             } else if (error.status === 403 && error.error?.message?.includes('banni')) {
               this.errorMessage = error.error.message;
-            } else if (error.status === 0) {
-              this.errorMessage = 'Impossible de contacter le serveur. Vérifiez votre connexion.';
             } else {
-              this.errorMessage = error.error?.message || 'Une erreur est survenue lors de la connexion';
+              this.errorMessage = messagePanne(error) || error.error?.message || 'Une erreur est survenue lors de la connexion';
             }
             this.cdr.detectChanges();
           });
@@ -95,8 +95,18 @@ export class Login {
     this.showPassword = !this.showPassword;
   }
 
-  private redirectToDashboard(): void {
-    this.router.navigate([this.authService.getDashboardRoute()]);
+  /** Connecté, mais l'espace ne s'ouvre pas (fichier manquant après une mise à jour, accès refusé…) : le dire. */
+  private async redirectToDashboard(): Promise<void> {
+    this.isLoading = true;
+    const route = this.authService.getDashboardRoute();
+    let erreur: unknown;
+    await this.router.navigate([route]).catch((e) => { erreur = e; });
+    if (!erreur && !this.router.url.startsWith('/auth/login')) return;
+
+    this.isLoading = false;
+    this.errorMessage = 'Vous êtes connecté, mais votre espace ne s\'est pas ouvert. Actualisez la page (Ctrl + F5).';
+    this.alerte.journaliser(`Connexion réussie, mais ${route} ne s'ouvre pas`, erreur);
+    this.cdr.detectChanges();
   }
 
 }

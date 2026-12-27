@@ -2,16 +2,23 @@ import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { Router } from '@angular/router';
+import { AlerteService, messagePanne } from '../services/alerte.service';
 import { AuthService } from '../services/auth.service';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
+  const alerte = inject(AlerteService);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
       // 401 sur login/register = mauvais identifiants, ne pas déconnecter
       const isAuthEndpoint = req.url.includes('/auth/login') || req.url.includes('/auth/register');
+
+      alerte.journaliserRequete(req.method, req.url, error);
+      // Panne du serveur ou du réseau ; la connexion et l'inscription l'affichent dans leur page
+      const panne = messagePanne(error);
+      if (panne && !isAuthEndpoint) alerte.afficher('Connexion au serveur', panne);
 
       if (error.status === 401 && !isAuthEndpoint) {
         authService.logoutExpired();

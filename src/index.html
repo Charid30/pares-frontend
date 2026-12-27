@@ -11,14 +11,25 @@
   <!-- theme-color sombre pour correspondre au header de l'app -->
   <meta name="theme-color" content="#0f172a">
   <!-- PWA Apple -->
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <!-- black-translucent : la status bar devient transparente sur fond sombre (iPhone X+) -->
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SONABHY">
   <link rel="apple-touch-icon" sizes="192x192" href="icon-192x192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="icon-512x512.png">
+  <!-- Page blanche si l'application ne démarre pas : message affiché après 12 s, retiré par Angular au démarrage -->
+  <style>
+    .demarrage { font-family: system-ui, sans-serif; max-width: 26rem; margin: 30vh auto 0; padding: 0 1.5rem; text-align: center; color: #374151; opacity: 0; animation: demarrage 1ms 12s forwards; }
+    @keyframes demarrage { to { opacity: 1; } }
+  </style>
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <div class="demarrage">
+      <p><strong>Le portail met du temps à s'ouvrir.</strong></p>
+      <p>Vérifiez votre connexion, puis actualisez la page (Ctrl + F5).</p>
+    </div>
+  </app-root>
 </body>
 </html>

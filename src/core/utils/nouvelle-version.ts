@@ -1,8 +1,6 @@
 // Après un déploiement, une page restée ouverte réclame des fichiers chunk-XXXXXXXX.js qui n'existent plus sur le serveur :
 // l'écran demandé ne s'ouvre pas. On recharge alors l'application, directement sur la page demandée.
-import { inject } from '@angular/core';
 import { NavigationError } from '@angular/router';
-import { ToastService } from '../services/toast.service';
 
 const CLE = 'rechargement-nouvelle-version';
 const DELAI_MS = 30_000; // un seul rechargement par période : jamais de boucle si le fichier manque vraiment
@@ -27,10 +25,7 @@ export function rechargerSiNouvelleVersion(
   return true;
 }
 
-/** Gestionnaire d'erreur de navigation du routeur. */
+/** Gestionnaire d'erreur de navigation du routeur ; sans rechargement, GestionErreurs (alerte.service.ts) affiche le message. */
 export function gererErreurNavigation(e: NavigationError): void {
-  const toast = inject(ToastService);
-  if (!rechargerSiNouvelleVersion(e.error, e.url) && estFichierManquant(e.error)) {
-    toast.erreur('Cette page n\'a pas pu être chargée. Vérifiez votre connexion, puis actualisez la page.');
-  }
+  rechargerSiNouvelleVersion(e.error, e.url);
 }
