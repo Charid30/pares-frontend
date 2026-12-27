@@ -138,7 +138,7 @@ export class Activites implements OnInit, OnDestroy {
       stage:       'bg-amber-100 text-amber-700',
       recrutement: 'bg-primary-100 text-primary-700',
       offre:       'bg-secondary-100 text-secondary-700',
-      aide:        'bg-gray-100 text-[#96281b]',
+      aide:        'bg-gray-100 text-gray-700',
     };
     return map[type] || 'bg-gray-100 text-gray-600';
   }
@@ -161,7 +161,7 @@ export class Activites implements OnInit, OnDestroy {
       EN_COURS:   'bg-blue-50 text-blue-700 border border-blue-200',
       ACCEPTE:    'bg-green-50 text-green-700 border border-green-200',
       REJETE:     'bg-red-50 text-red-700 border border-red-200',
-      SOUMISE:    'bg-gray-50 text-[#96281b] border border-gray-200',
+      SOUMISE:    'bg-gray-50 text-gray-700 border border-gray-200',
       TERMINE:    'bg-gray-50 text-gray-600 border border-gray-200',
     };
     return map[status] || 'bg-gray-50 text-gray-500 border border-gray-200';

@@ -208,7 +208,7 @@
                   {{ getStatutLabel(r.statusRenouvellement) }}
                 </span>
                 <span *ngIf="r.resoumis && r.statusRenouvellement === 'EN_ATTENTE'"
-                      class="px-2 py-1 text-[10px] font-semibold rounded-full bg-gray-100 text-[#96281b]" title="Re-soumis après un rejet">
+                      class="px-2 py-1 text-[10px] font-semibold rounded-full bg-gray-100 text-gray-700" title="Re-soumis après un rejet">
                   Re-soumis
                 </span>
                 <!-- Convention du renouvellement : utile seulement une fois accepté -->
@@ -303,7 +303,7 @@
             </span>
           </div>
           <div class="flex items-center gap-2 flex-wrap text-xs text-gray-500">
-            <span class="px-2 py-0.5 rounded-full bg-gray-100 text-[#96281b] font-medium">{{ r.dureeDemandee }} mois</span>
+            <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-medium">{{ r.dureeDemandee }} mois</span>
             <span>{{ r.dateRenouvellement | date:'dd/MM/yyyy' }}</span>
             <span *ngIf="r.stageNouveau?.documents?.length"
                   class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">

@@ -376,7 +376,7 @@ export class AdminLayout implements OnInit, OnDestroy {
 
   getActivityColor(type: string): string {
     const map: Record<string, string> = {
-      candidat:    'bg-gray-100 text-[#96281b]',
+      candidat:    'bg-gray-100 text-gray-700',
       stage:       'bg-emerald-100 text-emerald-700',
       recrutement: 'bg-blue-100 text-blue-700',
     };

@@ -94,7 +94,7 @@
         }
         <div class="flex flex-wrap gap-2">
           <button (click)="ouvrirDetails(ip)"
-            class="min-h-[44px] px-3 rounded-lg text-xs font-medium bg-gray-50 border border-gray-200 text-[#96281b]">Détails</button>
+            class="min-h-[44px] px-3 rounded-lg text-xs font-medium bg-gray-50 border border-gray-200 text-gray-700">Détails</button>
           @if (isBanned(ip) && !ip.permanent) {
           <button (click)="banPermanently(ip)" [disabled]="isLoadingAction"
             class="min-h-[44px] px-3 rounded-lg text-xs font-medium bg-gray-900 text-white disabled:opacity-50">Bannir à vie</button>
@@ -212,7 +212,7 @@
             <td class="px-5 py-3.5">
               <div class="flex items-center justify-end gap-2">
                 <button (click)="ouvrirDetails(ip)" title="Voir les requêtes et le profil associé"
-                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-50 border border-gray-200 text-[#96281b] hover:bg-gray-100 active:scale-95 transition-all">
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100 active:scale-95 transition-all">
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

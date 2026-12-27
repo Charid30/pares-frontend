@@ -768,10 +768,10 @@ ${embedsHtml}<script>let n=0;document.querySelectorAll('embed').forEach(e=>e.add
       case 'PROGRAMMATION_EN_COURS': return 'bg-blue-100 text-blue-700';
       case 'ACCEPTE':                return 'bg-green-100 text-green-700';
       case 'REJETE':                 return 'bg-red-100 text-red-700';
-      case 'EN_COURS':               return 'bg-gray-100 text-[#96281b]';
+      case 'EN_COURS':               return 'bg-gray-100 text-gray-700';
       case 'EXPIRE':                 return 'bg-orange-100 text-orange-700';
       case 'TERMINE':                return 'bg-gray-200 text-gray-600';
-      case 'RAPPORT_SOUMIS':         return 'bg-gray-100 text-[#96281b]';
+      case 'RAPPORT_SOUMIS':         return 'bg-gray-100 text-gray-700';
       default:                       return 'bg-gray-100 text-gray-500';
     }
   }

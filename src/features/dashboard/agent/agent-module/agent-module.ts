@@ -61,7 +61,7 @@ const MODULE_ICONS: Record<string, string> = {
         <h3 class="text-sm font-semibold text-gray-700 mb-3">Vos permissions sur ce module</h3>
         <div class="flex flex-wrap gap-2" *ngIf="actions.length > 0">
           <span *ngFor="let action of actions"
-                class="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 text-[#96281b] border border-gray-200 text-sm font-medium rounded-xl">
+                class="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 text-gray-700 border border-gray-200 text-sm font-medium rounded-xl">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>

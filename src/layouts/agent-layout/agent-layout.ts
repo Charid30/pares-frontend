@@ -442,8 +442,8 @@ export class AgentLayout implements OnInit, OnDestroy {
   /** Couleur du badge selon le type de module */
   getEventColor(type: string): string {
     const map: Record<string, string> = {
-      CANDIDATURES:     'bg-gray-100 text-[#96281b]',
-      CANDIDATS:        'bg-gray-100 text-[#96281b]',
+      CANDIDATURES:     'bg-gray-100 text-gray-700',
+      CANDIDATS:        'bg-gray-100 text-gray-700',
       STAGE:            'bg-emerald-100 text-emerald-700',
       SUIVI_STAGE:      'bg-teal-100 text-teal-700',
       OFFRE:            'bg-amber-100 text-amber-700',
