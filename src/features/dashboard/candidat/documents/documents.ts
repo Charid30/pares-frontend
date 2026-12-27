@@ -4,6 +4,7 @@ import { Component, ChangeDetectorRef, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../../core/services/toast.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 interface StageRapport {
   idstage: number;
@@ -49,7 +50,7 @@ export class Documents {
     this.loadStagesRapports();
   }
 
-  // ── Computed getters pour le hero ──────────────────────────────
+  // ── Computed getters pour le résumé ────────────────────────────
   /** Stages affichés : on masque les stages rejetés/annulés */
   get stagesAffiches(): StageRapport[] {
     return this.stagesRapports.filter(s => s.statusStage !== 'REJETE' && s.statusStage !== 'ANNULE');
@@ -114,15 +115,7 @@ export class Documents {
    * Classes Tailwind pour le badge statut rapport
    */
   getStatusRapportClass(status: string | null): string {
-    if (!status) return 'bg-gray-100 text-gray-500 border border-gray-200';
-
-    const classes: { [key: string]: string } = {
-      'SOUMIS':        'bg-blue-50 text-blue-700 border border-blue-200',
-      'EN_EVALUATION': 'bg-amber-50 text-amber-700 border border-amber-200',
-      'VALIDE':        'bg-green-50 text-green-700 border border-green-200',
-      'REFUSE':        'bg-red-50 text-red-700 border border-red-200',
-    };
-    return classes[status] || 'bg-gray-100 text-gray-500 border border-gray-200';
+    return classesStatut(status, 'pastille');
   }
 
   /**

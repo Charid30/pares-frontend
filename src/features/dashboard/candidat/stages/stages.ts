@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 
 interface FileInfo {
   file: File | null;
@@ -152,14 +153,38 @@ export class Stages implements OnInit {
     this.activeFilter = filter;
   }
 
-  get demandesFiltrees(): DemandeStage[] {
-    if (this.activeFilter === 'en_cours') {
-      return this.mesDemandesStage.filter(s => s.statusStage === 'EN_COURS' || s.statusStage === 'ACCEPTE');
+  readonly ongletsFiltre: { cle: 'tous' | 'en_cours' | 'rejetees'; libelle: string }[] = [
+    { cle: 'tous', libelle: 'Toutes' },
+    { cle: 'en_cours', libelle: 'En cours' },
+    { cle: 'rejetees', libelle: 'Rejetées' },
+  ];
+
+  /** Repère « Comment se déroule une demande de stage ? » (circuit validé le 2026-10-21) */
+  readonly deroulementDemande = [
+    { titre: 'Dépôt de la demande', texte: 'Toutes les pièces sont demandées au dépôt, en PDF (1 Mo maximum chacune).' },
+    { titre: 'Examen par la direction', texte: 'La direction choisie vérifie vos pièces, puis approuve ou rejette la demande.' },
+    { titre: 'Programmation', texte: 'Les ressources humaines préparent votre convention et fixent la date de début.' },
+    { titre: 'Stage accepté', texte: 'La convention est jointe : vous pouvez la consulter et la télécharger ici.' },
+    { titre: 'Fin du stage', texte: 'Soumettez votre rapport ; une fois validé, votre attestation est délivrée.' },
+  ];
+
+  private filtrerDemandes(filtre: 'tous' | 'en_cours' | 'rejetees'): DemandeStage[] {
+    if (filtre === 'en_cours') {
+      // « Prolongé » : stage initial expiré dont le renouvellement est en cours (statut calculé)
+      return this.mesDemandesStage.filter(s => s.statusStage === 'EN_COURS' || s.statusStage === 'ACCEPTE' || s.statutAffiche === 'PROLONGE');
     }
-    if (this.activeFilter === 'rejetees') {
+    if (filtre === 'rejetees') {
       return this.mesDemandesStage.filter(s => s.statusStage === 'REJETE' || s.statusStage === 'ANNULE');
     }
     return this.mesDemandesStage;
+  }
+
+  get demandesFiltrees(): DemandeStage[] {
+    return this.filtrerDemandes(this.activeFilter);
+  }
+
+  nombreDemandes(filtre: 'tous' | 'en_cours' | 'rejetees'): number {
+    return this.filtrerDemandes(filtre).length;
   }
 
   // Formulaire de demande de stage
@@ -559,18 +584,6 @@ export class Stages implements OnInit {
    */
   get stageRejeteExistant(): DemandeStage | undefined {
     return this.mesDemandesStage.find(s => s.statusStage === 'REJETE');
-  }
-
-  get countEnAttente(): number {
-    return this.mesDemandesStage.filter(s =>
-      s.statusStage === 'EN_ATTENTE' || s.statusStage === 'PROGRAMMATION_EN_COURS'
-    ).length;
-  }
-
-  get countEnCours(): number {
-    return this.mesDemandesStage.filter(s =>
-      s.statusStage === 'EN_COURS' || s.statusStage === 'ACCEPTE'
-    ).length;
   }
 
   /**
@@ -1096,21 +1109,18 @@ export class Stages implements OnInit {
    * Retourne la classe CSS pour le badge de statut
    */
   getStatusClass(status: string): string {
-    const classes: { [key: string]: string } = {
-      'EN_ATTENTE':           'bg-amber-100 text-amber-700 border-amber-200',
-      'EN_COURS_DE_TRAITEMENT': 'bg-blue-100 text-blue-700 border-blue-200',
-      'ACCEPTE':              'bg-emerald-100 text-emerald-700 border-emerald-200',
-      'REJETE':               'bg-red-100 text-red-700 border-red-200',
-      'EN_COURS':             'bg-teal-100 text-teal-700 border-teal-200',
-      'TERMINE':              'bg-gray-100 text-gray-600 border-gray-200',
-      'RAPPORT_SOUMIS':       'bg-indigo-100 text-indigo-700 border-indigo-200',
-      'EXPIRE':               'bg-orange-100 text-orange-700 border-orange-200',
-      'PROLONGE':             'bg-indigo-100 text-indigo-700 border-indigo-200',
-      'PROGRAMMATION_EN_COURS': 'bg-blue-100 text-blue-700 border-blue-200',
-      'SUSPENDU':             'bg-orange-100 text-orange-700 border-orange-200',
-      'ANNULE':               'bg-gray-100 text-gray-500 border-gray-200',
-    };
-    return classes[status] || 'bg-gray-100 text-gray-600 border-gray-200';
+    return classesStatut(status, 'bordureCouleur');
+  }
+
+  /** Pastille sans bordure des cartes de la liste */
+  classesPastille(status: string): string {
+    return classesStatut(status, 'pastille');
+  }
+
+  /** Statut du renouvellement lié, tel qu'affiché sur la carte (rapport soumis = renouvellement terminé) */
+  statutRenouvellement(demande: DemandeStage): string {
+    const statut = demande.renouvellement?.statusRenouvellement || '';
+    return statut === 'RAPPORT_SOUMIS' ? 'TERMINE' : statut;
   }
 
   /**

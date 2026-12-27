@@ -2,14 +2,17 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, ChangeDetectorRef, OnInit, inject } from '@angular/core';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 
+// Une demande est validée dès que sa convention est jointe (ACCEPTE), et le reste une fois le stage commencé ou fini
+const STATUTS_VALIDES = ['ACCEPTE', 'EN_COURS', 'SUSPENDU', 'EXPIRE', 'RAPPORT_SOUMIS', 'TERMINE'];
+const STATUTS_EN_ATTENTE = ['EN_ATTENTE', 'EN_COURS_DE_TRAITEMENT', 'PROGRAMMATION_EN_COURS'];
+
 @Component({
   selector: 'app-profil',
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './profil.html',
   styleUrl: './profil.css',
 })
@@ -94,13 +97,15 @@ export class Profil implements OnInit {
   }
 
   loadStats(): void {
-    this.http.get<any>(`${this.apiUrl}/candidat/stats`).subscribe({
+    this.http.get<any>(`${this.apiUrl}/candidat/mes-demandes-stage`).subscribe({
       next: (response) => {
         if (response.success) {
+          // Demandes uniquement : un renouvellement (stage enfant) n'est pas une candidature de plus
+          const demandes: any[] = response.data.filter((s: any) => !s.stage_parent_idstage);
           this.stats = {
-            totalCandidatures: response.data.totalCandidatures,
-            validees:          response.data.candidaturesValidees,
-            enAttente:         response.data.candidaturesEnAttente,
+            totalCandidatures: demandes.length,
+            validees:          demandes.filter(s => STATUTS_VALIDES.includes(s.statusStage)).length,
+            enAttente:         demandes.filter(s => STATUTS_EN_ATTENTE.includes(s.statusStage)).length,
           };
         }
         this.cdr.detectChanges();

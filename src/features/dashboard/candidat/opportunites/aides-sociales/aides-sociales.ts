@@ -7,9 +7,9 @@ import { Component, ChangeDetectorRef, OnInit, NgZone, inject } from '@angular/c
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../../../environments/environment';
-import { Loader } from '../../../../../shared/components/loader/loader';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../../core/services/confirm.service';
+import { classesStatut } from '../../../../../core/constants/statuts';
 
 // Table `aides` — entrée créée par le candidat (creePar='CANDIDAT')
 interface MaDemandeAide {
@@ -38,7 +38,7 @@ interface Pagination {
 @Component({
   selector: 'app-aides-sociales',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, DatePipe, Loader],
+  imports: [CommonModule, RouterModule, FormsModule, DatePipe],
   templateUrl: './aides-sociales.html',
   styleUrl: './aides-sociales.css',
 })
@@ -207,6 +207,20 @@ export class AidesSociales implements OnInit {
     });
   }
 
+  /** Onglets de statut de la liste (clé vide = toutes) */
+  readonly ongletsStatut = [
+    { cle: '', libelle: 'Toutes' },
+    { cle: 'EN_ATTENTE', libelle: 'En attente' },
+    { cle: 'EN_TRAITEMENT', libelle: 'En traitement' },
+    { cle: 'VALIDEE', libelle: 'Validées' },
+    { cle: 'REJETEE', libelle: 'Rejetées' },
+  ];
+
+  choisirStatut(statut: string): void {
+    this.filtreStatut = statut;
+    this.appliquerFiltres();
+  }
+
   effacerFiltres(): void {
     this.searchTerm = '';
     this.filtreStatut = '';
@@ -355,29 +369,16 @@ export class AidesSociales implements OnInit {
   // ─── Helpers statut ───────────────────────────────────────────────────────
   // statusAide SQL: EN_ATTENTE | EN_TRAITEMENT | VALIDEE | REJETEE | CLOTUREE
   getStatutClass(statut: string): string {
-    const classes: Record<string, string> = {
-      'EN_ATTENTE':    'bg-blue-100 text-blue-700',
-      'EN_TRAITEMENT': 'bg-amber-100 text-amber-700',
-      'VALIDEE':       'bg-emerald-100 text-emerald-700',
-      'REJETEE':       'bg-red-100 text-red-700',
-      'ACTIVE':        'bg-teal-100 text-teal-700',
-      'CLOTUREE':      'bg-gray-100 text-gray-600',
-      'BROUILLON':     'bg-gray-100 text-gray-500',
-    };
-    return classes[statut] || 'bg-gray-100 text-gray-600';
+    return classesStatut(statut, 'pastille');
   }
 
-  getStatutBarClass(statut: string): string {
-    const classes: Record<string, string> = {
-      'EN_ATTENTE':    'bg-blue-500',
-      'EN_TRAITEMENT': 'bg-amber-400',
-      'VALIDEE':       'bg-emerald-500',
-      'REJETEE':       'bg-red-500',
-      'ACTIVE':        'bg-teal-500',
-      'CLOTUREE':      'bg-gray-400',
-      'BROUILLON':     'bg-gray-300',
+  /** Libellé du type d'aide (mêmes libellés que le formulaire) */
+  libelleType(type: string): string {
+    const libelles: Record<string, string> = {
+      SCOLAIRE: 'Aide scolaire', MEDICAL: 'Aide médicale', FUNERAILLES: 'Aide funérailles', MARIAGE: 'Aide mariage',
+      NAISSANCE: 'Aide naissance', LOGEMENT: 'Aide logement', AUTRE: 'Autre',
     };
-    return classes[statut] || 'bg-gray-400';
+    return libelles[type] || type;
   }
 
   getStatutLabel(statut: string): string {
@@ -411,7 +412,7 @@ export class AidesSociales implements OnInit {
       'MEDICAL':     'bg-red-100 text-red-700',
       'FUNERAILLES': 'bg-gray-100 text-gray-700',
       'MARIAGE':     'bg-pink-100 text-pink-700',
-      'NAISSANCE':   'bg-purple-100 text-purple-700',
+      'NAISSANCE':   'bg-sky-100 text-sky-700',
       'LOGEMENT':    'bg-orange-100 text-orange-700',
       'AUTRE':       'bg-gray-100 text-gray-700',
     };
