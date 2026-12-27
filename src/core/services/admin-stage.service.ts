@@ -194,11 +194,17 @@ export interface StageSuivi {
   moisRestantsAvantLimit: number;
   renouvellementPossible: boolean;
   joursRestants: number | null;
+  // Suspension : décompte arrêté, fin reportée de la durée de la suspension
+  suspendu: boolean;
+  suspension: { dateDebut: string; dateReprise: string } | null;
+  joursSuspendus: number;
+  dateFinPrevue: string | null;
 }
 
 export interface PaginatedResponse<T> {
   items: T[];
   total: number;
+  totalSuspendus?: number; // suivi des stages seulement
   page: number;
   totalPages: number;
   limit: number;

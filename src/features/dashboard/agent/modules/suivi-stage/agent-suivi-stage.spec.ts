@@ -43,6 +43,20 @@ describe('AgentSuiviStage — suivi épuré', () => {
     expect(f.nativeElement.textContent).toContain('5 jours restants');
   });
 
+  it('stage suspendu : décompte arrêté, avancement figé, hors des fins proches et en fin de liste', () => {
+    const f = creer();
+    const suspendu = { ...stage(4, 'Paul', 'Zongo', 'SOUTENANCE', 5, -95, -5), suspendu: true,
+      suspension: { dateDebut: jour(-10), dateReprise: jour(20) }, dateFinPrevue: jour(25), joursSuspendus: 0 };
+    http.expectOne(r => r.url.endsWith('/stages/suivi')).flush({ data: { items: [suspendu, ...STAGES_EXEMPLE] } });
+    f.detectChanges();
+    const c = f.componentInstance;
+    expect(c.finSous7Jours).toBe(1);
+    expect(c.stagesFiltres.map(s => s.idstage)).toEqual([2, 3, 1, 4]);
+    expect(c.getAvancement(c.stagesFiltres[3])).toBe(94); // 85 jours faits sur 90
+    expect(f.nativeElement.textContent).toContain('5 jours à la reprise');
+    expect(f.nativeElement.textContent).toContain('Suspendu · reprise le');
+  });
+
   it('filtre par type et trie par nom', () => {
     const f = creer();
     http.expectOne(r => r.url.endsWith('/stages/suivi')).flush({ data: { items: STAGES_EXEMPLE } });

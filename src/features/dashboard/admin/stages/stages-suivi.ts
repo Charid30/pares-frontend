@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AdminStageService, StageSuivi } from '../../../../core/services/admin-stage.service';
+import { classesStatut } from '../../../../core/constants/statuts';
 import { StatCard } from '../../../../shared/components/stat-card/stat-card';
 
 @Component({
@@ -21,11 +22,13 @@ export class StagesSuivi implements OnInit {
   searchQuery = '';
 
   readonly DUREE_MAX_MOIS = 6;
+  readonly classeSuspendu = classesStatut('SUSPENDU');
 
   // Pagination
   currentPage = 1;
   pageSize = 10;
   totalItems = 0;
+  totalSuspendus = 0;
   totalPages = 1;
 
   constructor(
@@ -54,6 +57,7 @@ export class StagesSuivi implements OnInit {
             this.stages = data.items;
             this.filteredStages = data.items;
             this.totalItems = data.total;
+            this.totalSuspendus = data.totalSuspendus ?? 0;
             this.totalPages = data.totalPages;
             this.currentPage = data.page;
           }
@@ -123,8 +127,12 @@ export class StagesSuivi implements OnInit {
     return 'text-green-700';
   }
 
-  // Libelle jours restants
-  getJoursRestantsLabel(joursRestants: number | null): string {
+  // Libelle jours restants (stage suspendu : jours qu'il restera à faire à la reprise)
+  getJoursRestantsLabel({ joursRestants, suspendu }: StageSuivi): string {
+    if (suspendu) {
+      if (joursRestants === null) return 'Décompte arrêté';
+      return `${joursRestants} jour${joursRestants > 1 ? 's' : ''} à faire à la reprise`;
+    }
     if (joursRestants === null) return 'Date non définie';
     if (joursRestants < 0) return 'Terminé';
     if (joursRestants === 0) return 'Dernier jour';
@@ -133,7 +141,8 @@ export class StagesSuivi implements OnInit {
   }
 
   // Couleur du badge jours restants
-  getJoursRestantsBadgeClass(joursRestants: number | null): string {
+  getJoursRestantsBadgeClass({ joursRestants, suspendu }: StageSuivi): string {
+    if (suspendu) return 'bg-gray-100 text-gray-600';
     if (joursRestants === null || joursRestants < 0) return 'bg-gray-100 text-gray-600';
     if (joursRestants <= 7) return 'bg-red-100 text-red-700';
     if (joursRestants <= 14) return 'bg-orange-100 text-orange-700';
@@ -156,7 +165,7 @@ export class StagesSuivi implements OnInit {
 
   // Stats globales
   get totalEnCours(): number {
-    return this.totalItems;
+    return this.totalItems - this.totalSuspendus;
   }
 
   get totalAtLimite(): number {

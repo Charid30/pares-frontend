@@ -8,6 +8,7 @@ import { RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { SearchService } from '../../../../../core/services/search.service';
+import { classesStatut } from '../../../../../core/constants/statuts';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs/operators';
 import { environment } from '../../../../../environments/environment';
@@ -26,6 +27,11 @@ interface SuiviStage {
   moisRestantsAvantLimit?: number;
   renouvellementPossible?: boolean;
   joursRestants?: number | null;
+  // Suspension : décompte arrêté, fin reportée de la durée de la suspension
+  suspendu?: boolean;
+  suspension?: { dateDebut: string; dateReprise: string } | null;
+  joursSuspendus?: number;
+  dateFinPrevue?: string | null;
   candidat?: { idcandidats: number; nom: string; prenom: string; email: string; telephone?: string };
 }
 
@@ -50,6 +56,7 @@ export class AgentSuiviStage implements OnInit {
       .subscribe(term => { this.search = term.trim(); this.filtrer(); cdr.markForCheck(); });
   })();
 
+  readonly classeSuspendu = classesStatut('SUSPENDU');
   readonly types = [
     { valeur: '', libelle: 'Tous' },
     { valeur: 'SOUTENANCE', libelle: 'Soutenance' },
@@ -110,7 +117,8 @@ export class AgentSuiviStage implements OnInit {
       const nom = `${s.candidat?.nom || ''} ${s.candidat?.prenom || ''} ${s.candidat?.email || ''} ${s.domaineStage || ''}`.toLowerCase();
       return (!terme || nom.includes(terme)) && (!this.filtreType || s.typeStage === this.filtreType);
     });
-    const jours = (s: SuiviStage) => (s.joursRestants ?? Number.MAX_SAFE_INTEGER);
+    // Les stages suspendus passent après les autres : leur fin est reportée
+    const jours = (s: SuiviStage) => (s.suspendu ? Number.MAX_SAFE_INTEGER : s.joursRestants ?? Number.MAX_SAFE_INTEGER);
     const nom = (s: SuiviStage) => `${s.candidat?.nom || ''} ${s.candidat?.prenom || ''}`.trim().toLowerCase();
     liste.sort((a, b) => this.tri === 'fin' ? jours(a) - jours(b)
       : this.tri === 'avancement' ? this.getAvancement(b) - this.getAvancement(a)
@@ -125,8 +133,9 @@ export class AgentSuiviStage implements OnInit {
 
   // ── Chiffres ─────────────────────────────────────────────────────────────
 
-  get finSous30Jours(): number { return this.stages.filter(s => (s.joursRestants ?? 999) <= 30).length; }
-  get finSous7Jours(): number { return this.stages.filter(s => (s.joursRestants ?? 999) <= 7).length; }
+  get suspendus(): number { return this.stages.filter(s => s.suspendu).length; }
+  get finSous30Jours(): number { return this.stages.filter(s => !s.suspendu && (s.joursRestants ?? 999) <= 30).length; }
+  get finSous7Jours(): number { return this.stages.filter(s => !s.suspendu && (s.joursRestants ?? 999) <= 7).length; }
 
   /** Durée moyenne prévue, en mois (une décimale) */
   get dureeMoyenne(): string {
@@ -153,25 +162,26 @@ export class AgentSuiviStage implements OnInit {
   }
 
   urgence(s: SuiviStage): Urgence {
+    if (s.suspendu) return 'normal';
     const j = s.joursRestants ?? 999;
     return j <= 7 ? 'proche' : j <= 30 ? 'bientot' : 'normal';
   }
 
   libelleRestant(s: SuiviStage): string {
     const j = s.joursRestants;
+    if (s.suspendu) return j === null || j === undefined ? 'Décompte arrêté' : `${j} jour${j > 1 ? 's' : ''} à la reprise`;
     if (j === null || j === undefined) return '';
     if (j <= 0) return 'Se termine aujourd\'hui';
     return j === 1 ? '1 jour restant' : `${j} jours restants`;
   }
 
+  /** Part des jours de stage déjà faits, sans les jours de suspension (figée pendant une suspension) */
   getAvancement(s: SuiviStage): number {
-    if (!s.dateDebutEffective || !s.dateFinEffective) return 0;
-    const debut = new Date(s.dateDebutEffective).getTime();
-    const fin = new Date(s.dateFinEffective).getTime();
-    const now = Date.now();
-    if (now <= debut) return 0;
-    if (now >= fin) return 100;
-    return Math.round(((now - debut) / (fin - debut)) * 100);
+    if (!s.dateDebutEffective || !s.dateFinEffective || s.joursRestants === null || s.joursRestants === undefined) return 0;
+    const jours = (new Date(s.dateFinEffective).getTime() - new Date(s.dateDebutEffective).getTime()) / 86400000;
+    const total = jours - (s.joursSuspendus || 0);
+    if (total <= 0) return 100;
+    return Math.max(0, Math.min(100, Math.round((1 - s.joursRestants / total) * 100)));
   }
 
   // ── Détail ───────────────────────────────────────────────────────────────
