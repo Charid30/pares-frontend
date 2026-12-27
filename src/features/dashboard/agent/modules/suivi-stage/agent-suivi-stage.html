@@ -116,7 +116,7 @@
                   <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 text-[11px]">Renouvellement</span>
                 }
                 @if (s.suspendu) {
-                  <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[11px]" [ngClass]="classeSuspendu">Suspendu{{ s.suspension ? ' · reprise le ' + (s.suspension.dateReprise | date:'dd/MM/yyyy') : '' }}</span>
+                  <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[11px]" [ngClass]="classeSuspendu">Suspendu{{ s.suspension?.dateReprise ? ' · reprise le ' + (s.suspension?.dateReprise | date:'dd/MM/yyyy') : ' · reprise non fixée' }}</span>
                 } @else if (s.suspension) {
                   <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 text-[11px]">Suspension prévue le {{ s.suspension.dateDebut | date:'dd/MM/yyyy' }}</span>
                 }
@@ -130,7 +130,7 @@
                   <span class="w-9 text-right text-xs text-gray-600 tabular-nums">{{ getAvancement(s) }}%</span>
                 </div>
                 @if (s.dateDebutEffective) {
-                  <p class="mt-1 text-[11px] text-gray-400">{{ s.dateDebutEffective | date:'dd/MM/yyyy' }} → {{ (s.suspension ? s.dateFinPrevue : s.dateFinEffective) | date:'dd/MM/yyyy' }}{{ s.suspension ? ' (reportée)' : '' }}</p>
+                  <p class="mt-1 text-[11px] text-gray-400">{{ s.dateDebutEffective | date:'dd/MM/yyyy' }} → {{ (s.suspension && s.dateFinPrevue ? s.dateFinPrevue : s.dateFinEffective) | date:'dd/MM/yyyy' }}{{ s.suspension ? (s.dateFinPrevue ? ' (reportée)' : ' (à reporter)') : '' }}</p>
                 }
               </div>
               <!-- Fin -->
@@ -194,7 +194,7 @@
           <div><dt class="text-xs text-gray-500">Début</dt><dd class="text-gray-900">{{ detailItem.dateDebutEffective ? (detailItem.dateDebutEffective | date:'dd MMMM yyyy') : '—' }}</dd></div>
           @if (detailItem.suspension) {
             <div><dt class="text-xs text-gray-500">{{ detailItem.suspendu ? 'Suspendu depuis le' : 'Suspension prévue le' }}</dt><dd class="text-gray-900">{{ detailItem.suspension.dateDebut | date:'dd MMMM yyyy' }}</dd></div>
-            <div><dt class="text-xs text-gray-500">Reprise</dt><dd class="text-gray-900">{{ detailItem.suspension.dateReprise | date:'dd MMMM yyyy' }}</dd></div>
+            <div><dt class="text-xs text-gray-500">Reprise</dt><dd class="text-gray-900">{{ detailItem.suspension.dateReprise ? (detailItem.suspension.dateReprise | date:'dd MMMM yyyy') : 'Non fixée' }}</dd></div>
             <div><dt class="text-xs text-gray-500">Fin reportée au</dt><dd class="text-gray-900">{{ detailItem.dateFinPrevue ? (detailItem.dateFinPrevue | date:'dd MMMM yyyy') : '—' }}</dd></div>
           }
           @if (detailItem.joursSuspendus) {

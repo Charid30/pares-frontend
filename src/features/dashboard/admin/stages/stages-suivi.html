@@ -173,7 +173,7 @@
                   <!-- Badge suspension -->
                   @if (stage.suspendu) {
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" [ngClass]="classeSuspendu">
-                      Suspendu{{ stage.suspension ? ' · reprise le ' + formatDate(stage.suspension.dateReprise) : '' }}
+                      Suspendu{{ stage.suspension?.dateReprise ? ' · reprise le ' + formatDate(stage.suspension!.dateReprise) : ' · reprise non fixée' }}
                     </span>
                   } @else if (stage.suspension) {
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
