@@ -122,8 +122,7 @@ export interface PaginatedResponse<T> {
 export interface UserStats {
   totalUsers: number;
   totalAgents: number;
-  agentsRH: number;
-  agentsFinanciers: number;
-  agentsCommerciaux: number;
+  agentsActifs: number;
+  agentsDesactives: number;
   admins: number;
 }

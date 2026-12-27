@@ -1,4 +1,5 @@
 // src/features/dashboard/admin/utilisateurs/utilisateurs-list.ts
+// Écran commun à l'admin (« Utilisateurs & Rôles ») et aux agents (« Agents ») : actions selon les permissions AGENTS
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, NgZone, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -11,6 +12,7 @@ import { SearchService } from '../../../../core/services/search.service';
 import { StatCard } from '../../../../shared/components/stat-card/stat-card';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-utilisateurs-list',
@@ -32,6 +34,24 @@ import { ConfirmService } from '../../../../core/services/confirm.service';
 export class UtilisateursList implements OnInit, OnDestroy {
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
+  private readonly authService = inject(AuthService);
+
+  // Permissions (l'admin a tout)
+  get estAdmin(): boolean      { return this.authService.hasRole('ADMIN'); }
+  get peutCreer(): boolean     { return this.authService.hasPermission('AGENTS', 'CREER'); }
+  get peutModifier(): boolean  { return this.authService.hasPermission('AGENTS', 'MODIFIER'); }
+  get peutSupprimer(): boolean { return this.authService.hasPermission('AGENTS', 'SUPPRIMER'); }
+
+  /** Un compte administrateur n'est géré que par un administrateur (même règle côté serveur). */
+  estGerable(agent: Agent): boolean {
+    return this.estAdmin || !this.getAgentRoles(agent).some(r => r.accronyme === 'ADMIN');
+  }
+
+  /** Rôles proposés dans le formulaire : seul un administrateur attribue le rôle ADMIN. */
+  get rolesAttribuables(): Role[] {
+    return this.estAdmin ? this.roles : this.roles.filter(r => r.accronyme !== 'ADMIN');
+  }
+
   // Données
   agents: Agent[] = [];
   roles: Role[] = [];
@@ -51,6 +71,7 @@ export class UtilisateursList implements OnInit, OnDestroy {
   selectedService: number | null = null;
 
   // État
+  loading = true;
   submitting = false;
   error = '';
 
@@ -107,6 +128,7 @@ export class UtilisateursList implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    this.searchService.activer(); // barre « Rechercher… » du header de l'espace agent
     this.loadRoles();
     this.loadServices();
     this.loadDirections();
@@ -220,12 +242,14 @@ export class UtilisateursList implements OnInit, OnDestroy {
             this.totalItems = response.data.total;
             this.totalPages = response.data.totalPages;
           }
+          this.loading = false;
           this.cdr.detectChanges();
         });
       },
       error: (err) => {
         this.ngZone.run(() => {
           this.error = 'Erreur lors du chargement des agents';
+          this.loading = false;
           console.error('Erreur:', err);
           this.cdr.detectChanges();
         });
@@ -409,8 +433,8 @@ export class UtilisateursList implements OnInit, OnDestroy {
         if (this.modalMode === 'create') {
           if (!this.userInfo.password) {
             this.stepErrors[step].push('Le mot de passe est requis');
-          } else if (this.userInfo.password.length < 6) {
-            this.stepErrors[step].push('Le mot de passe doit contenir au moins 6 caractères');
+          } else if (this.userInfo.password.length < 8) {
+            this.stepErrors[step].push('Le mot de passe doit contenir au moins 8 caractères');
           }
           if (this.userInfo.password !== this.userInfo.confirmPassword) {
             this.stepErrors[step].push('Les mots de passe ne correspondent pas');
@@ -614,8 +638,8 @@ export class UtilisateursList implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.newPassword.length < 6) {
-      this.showToast('error', 'Erreur', 'Le mot de passe doit contenir au moins 6 caractères');
+    if (this.newPassword.length < 8) {
+      this.showToast('error', 'Erreur', 'Le mot de passe doit contenir au moins 8 caractères');
       return;
     }
 
@@ -725,6 +749,7 @@ export class UtilisateursList implements OnInit, OnDestroy {
         this.ngZone.run(() => {
           if (response.success) {
             agent.actif = nouvelEtat;
+            this.loadStats();
             this.showToast('success', nouvelEtat ? 'Réactivé !' : 'Désactivé !',
               `Le compte de ${agentName} a été ${nouvelEtat ? 'réactivé' : 'désactivé'}`);
           }
@@ -795,6 +820,12 @@ export class UtilisateursList implements OnInit, OnDestroy {
   getServiceName(serviceId: number): string {
     const service = this.services.find(s => s.idservice === serviceId);
     return service?.description || service?.accronyme || 'N/A';
+  }
+
+  /** Rattachement court (liste) : acronymes des directions, sinon celui du service. */
+  getRattachementCourt(agent: Agent): string {
+    if (agent.directions?.length) return agent.directions.map(d => d.accronyme || d.nom).join(', ');
+    return agent.service?.accronyme || agent.directionDirecte?.accronyme || '—';
   }
 
   /** Libellé du rattachement d'un agent : son service, ou ses directions. */

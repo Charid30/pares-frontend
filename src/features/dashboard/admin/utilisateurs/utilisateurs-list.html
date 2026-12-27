@@ -3,10 +3,10 @@
   <!-- Header -->
   <div class="flex items-center justify-between gap-3">
     <div>
-      <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Utilisateurs & Rôles</h1>
-      <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Gérez les comptes administrateurs et agents</p>
+      <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">{{ estAdmin ? 'Utilisateurs & Rôles' : 'Agents' }}</h1>
+      <p class="text-xs sm:text-sm text-gray-500 mt-0.5">{{ estAdmin ? 'Gérez les comptes administrateurs et agents' : 'Comptes des agents, rôles et rattachements' }}</p>
     </div>
-    <button (click)="openCreateModal()"
+    <button *ngIf="peutCreer" (click)="openCreateModal()"
             class="group relative flex-shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-5 py-2 sm:py-2.5 bg-[#c0392b] text-white rounded-xl text-sm font-medium hover:bg-[#96281b] active:scale-95 transition-all shadow-sm overflow-hidden">
       <div class="absolute inset-0 bg-white/10 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
       <svg class="w-4 h-4 relative z-10 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -20,12 +20,12 @@
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" *ngIf="stats">
     <app-stat-card accent="indigo" label="Total" [value]="stats.totalAgents"
       iconPath="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></app-stat-card>
-    <app-stat-card accent="blue" label="Agents RH" [value]="stats.agentsRH"
-      iconPath="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></app-stat-card>
-    <app-stat-card accent="emerald" label="Agents Fin." [value]="stats.agentsFinanciers"
-      iconPath="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></app-stat-card>
-    <app-stat-card accent="amber" label="Agents Com." [value]="stats.agentsCommerciaux"
-      iconPath="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></app-stat-card>
+    <app-stat-card accent="emerald" label="Actifs" [value]="stats.agentsActifs"
+      iconPath="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></app-stat-card>
+    <app-stat-card accent="amber" label="Désactivés" [value]="stats.agentsDesactives"
+      iconPath="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></app-stat-card>
+    <app-stat-card accent="blue" label="Administrateurs" [value]="stats.admins"
+      iconPath="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></app-stat-card>
   </div>
 
   <!-- Filtres -->
@@ -48,16 +48,25 @@
 
   <!-- Liste des agents -->
   <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <!-- Chargement -->
+    <div *ngIf="loading" class="p-12 text-center">
+      <div class="w-10 h-10 border-4 border-[#c0392b] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-gray-400 text-sm">Chargement des agents...</p>
+    </div>
+
+    <!-- Erreur de chargement -->
+    <div *ngIf="error && !loading" class="p-6 text-center text-sm text-red-700">{{ error }}</div>
+
     <!-- Empty state -->
-    <div *ngIf="agents.length === 0" class="p-8 text-center">
+    <div *ngIf="!loading && !error && agents.length === 0" class="p-8 text-center">
       <div class="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
         <svg class="w-8 h-8 text-[#c0392b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
         </svg>
       </div>
       <h3 class="text-lg font-semibold text-gray-900 mb-2">Aucun agent trouvé</h3>
-      <p class="text-gray-500 mb-4">Commencez par créer un nouvel agent</p>
-      <button (click)="openCreateModal()" class="px-4 py-2 bg-[#c0392b] text-white rounded-xl hover:bg-[#96281b] transition-colors">
+      <p *ngIf="peutCreer && !searchQuery" class="text-gray-500 mb-4">Commencez par créer un nouvel agent</p>
+      <button *ngIf="peutCreer && !searchQuery" (click)="openCreateModal()" class="px-4 py-2 bg-[#c0392b] text-white rounded-xl hover:bg-[#96281b] transition-colors">
         Créer un agent
       </button>
     </div>
@@ -69,7 +78,7 @@
           <tr>
             <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Agent</th>
             <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Matricule</th>
-            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Service</th>
+            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Rattachement</th>
             <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Rôle</th>
             <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Username</th>
             <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
@@ -101,7 +110,7 @@
               <span class="text-sm text-gray-600 font-mono">{{ agent.matricule }}</span>
             </td>
             <td class="px-6 py-4">
-              <span class="text-sm text-gray-600">{{ agent.service?.accronyme || agent.directionDirecte?.accronyme || 'N/A' }}</span>
+              <span class="text-sm text-gray-600">{{ getRattachementCourt(agent) }}</span>
             </td>
             <td class="px-6 py-4">
               <div class="flex flex-wrap gap-1">
@@ -125,21 +134,21 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
                 </button>
-                <button (click)="openEditModal(agent)"
+                <button *ngIf="peutModifier && estGerable(agent)" (click)="openEditModal(agent)"
                         class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                         title="Modifier" aria-label="Modifier l'agent">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
                 </button>
-                <button (click)="openPasswordModal(agent)"
+                <button *ngIf="peutModifier && estGerable(agent)" (click)="openPasswordModal(agent)"
                         class="p-2 text-gray-400 hover:text-yellow-600 hover:bg-yellow-50 rounded-lg transition-colors"
                         title="Changer mot de passe" aria-label="Changer le mot de passe">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                   </svg>
                 </button>
-                <button *ngIf="!agent.compteInterim" (click)="demanderToggleActif(agent)"
+                <button *ngIf="peutModifier && estGerable(agent) && !agent.compteInterim" (click)="demanderToggleActif(agent)"
                         class="p-2 rounded-lg transition-colors"
                         [ngClass]="(agent.actif ?? true) ? 'text-gray-400 hover:text-amber-600 hover:bg-amber-50' : 'text-emerald-500 hover:text-emerald-600 hover:bg-emerald-50'"
                         [title]="(agent.actif ?? true) ? 'Désactiver' : 'Réactiver'"
@@ -151,7 +160,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </button>
-                <button (click)="demanderSuppression(agent)"
+                <button *ngIf="peutSupprimer && estGerable(agent)" (click)="demanderSuppression(agent)"
                         class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                         title="Supprimer" aria-label="Supprimer l'agent">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -205,7 +214,7 @@
               <svg class="w-3.5 h-3.5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/>
               </svg>
-              <p class="text-xs text-gray-600 truncate">{{ agent.service?.accronyme || agent.directionDirecte?.accronyme || 'Aucun service' }}</p>
+              <p class="text-xs text-gray-600 truncate">{{ getRattachementCourt(agent) }}</p>
             </div>
             <div class="flex items-center gap-2">
               <svg class="w-3.5 h-3.5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -225,7 +234,7 @@
               </svg>
               Voir
             </button>
-            <button (click)="openEditModal(agent)"
+            <button *ngIf="peutModifier && estGerable(agent)" (click)="openEditModal(agent)"
                     class="flex items-center gap-1.5 py-2 px-3 text-xs font-semibold text-amber-600 bg-amber-50 rounded-xl hover:bg-amber-100 active:scale-95 transition-all">
               <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -233,14 +242,14 @@
               Modifier
             </button>
             <div class="flex-1"></div>
-            <button (click)="openPasswordModal(agent)"
+            <button *ngIf="peutModifier && estGerable(agent)" (click)="openPasswordModal(agent)"
                     class="p-2 text-yellow-600 bg-yellow-50 rounded-xl hover:bg-yellow-100 active:scale-95 transition-all"
                     title="Changer mot de passe">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
               </svg>
             </button>
-            <button *ngIf="!agent.compteInterim" (click)="demanderToggleActif(agent)"
+            <button *ngIf="peutModifier && estGerable(agent) && !agent.compteInterim" (click)="demanderToggleActif(agent)"
                     class="p-2 rounded-xl active:scale-95 transition-all"
                     [ngClass]="(agent.actif ?? true) ? 'text-amber-600 bg-amber-50 hover:bg-amber-100' : 'text-emerald-600 bg-emerald-50 hover:bg-emerald-100'"
                     [title]="(agent.actif ?? true) ? 'Désactiver' : 'Réactiver'">
@@ -251,7 +260,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
             </button>
-            <button (click)="demanderSuppression(agent)"
+            <button *ngIf="peutSupprimer && estGerable(agent)" (click)="demanderSuppression(agent)"
                     class="p-2 text-red-600 bg-red-50 rounded-xl hover:bg-red-100 active:scale-95 transition-all"
                     title="Supprimer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -462,8 +471,8 @@
             <p class="text-sm font-semibold text-gray-900 truncate">{{ selectedAgent.email || 'N/A' }}</p>
           </div>
           <div class="p-3.5 bg-gray-50 rounded-2xl">
-            <p class="text-[10px] text-gray-400 uppercase tracking-wide mb-1">{{ selectedAgent.directionDirecte ? 'Direction' : 'Service' }}</p>
-            <p class="text-sm font-semibold text-gray-900 truncate">{{ selectedAgent.service?.description || selectedAgent.directionDirecte?.nom || 'N/A' }}</p>
+            <p class="text-[10px] text-gray-400 uppercase tracking-wide mb-1">{{ selectedAgent.directions?.length || selectedAgent.directionDirecte ? 'Direction(s)' : 'Service' }}</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getRattachementLabel(selectedAgent) }}</p>
           </div>
           <div class="p-3.5 bg-gray-50 rounded-2xl">
             <p class="text-[10px] text-gray-400 uppercase tracking-wide mb-1">Rôle(s)</p>
@@ -524,7 +533,7 @@
             </svg>
             <input type="email"
                    [(ngModel)]="agentInfo.email"
-                   placeholder="Ex: bationor10@gmail.com"
+                   placeholder="Ex: prenom.nom@sonabhy.bf"
                    class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-[#c0392b] focus:border-[#c0392b] focus:bg-white transition-all">
           </div>
         </div>
@@ -643,7 +652,7 @@
               </svg>
               <input type="password"
                      [(ngModel)]="userInfo.password"
-                     placeholder="Min. 6 caractères"
+                     placeholder="8 caractères : majuscule, minuscule, chiffre"
                      class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-[#c0392b] focus:border-[#c0392b] focus:bg-white transition-all">
             </div>
           </div>
@@ -689,7 +698,7 @@
           </p>
         </div>
 
-        <div *ngFor="let role of roles"
+        <div *ngFor="let role of rolesAttribuables"
              (click)="toggleRole(role.idrole)"
              class="relative flex items-center gap-4 p-4 border-2 rounded-2xl cursor-pointer transition-all active:scale-[0.98]"
              [ngClass]="isRoleSelected(role.idrole)
@@ -756,7 +765,7 @@
             <input type="password"
                    [(ngModel)]="newPassword"
                    name="newPassword"
-                   placeholder="Min. 6 caractères"
+                   placeholder="8 caractères : majuscule, minuscule, chiffre"
                    class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-[#c0392b] focus:border-[#c0392b] focus:bg-white transition-all">
           </div>
         </div>
@@ -790,7 +799,7 @@
                 class="flex-1 py-3 text-sm font-semibold text-gray-700 bg-white border border-gray-200 rounded-2xl hover:bg-gray-100 transition-colors">
           Fermer
         </button>
-        <button (click)="openEditModal(selectedAgent!)"
+        <button *ngIf="peutModifier && selectedAgent && estGerable(selectedAgent)" (click)="openEditModal(selectedAgent)"
                 class="flex-1 py-3 text-sm font-semibold text-white bg-[#c0392b] rounded-2xl hover:bg-[#96281b] transition-colors shadow-sm">
           Modifier
         </button>

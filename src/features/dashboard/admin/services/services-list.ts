@@ -1,4 +1,4 @@
-// services-list.ts - Composant de gestion des services
+// services-list.ts - Gestion des services : écran commun à l'admin et aux agents (actions selon les permissions SERVICES)
 import { ChangeDetectorRef, Component, NgZone, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,6 +12,7 @@ import {
 import { SearchService } from '../../../../core/services/search.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-services-list',
@@ -23,6 +24,13 @@ import { ConfirmService } from '../../../../core/services/confirm.service';
 export class ServicesList implements OnInit, OnDestroy {
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
+  private readonly authService = inject(AuthService);
+
+  // Permissions (l'admin a tout)
+  get peutCreer(): boolean     { return this.authService.hasPermission('SERVICES', 'CREER'); }
+  get peutModifier(): boolean  { return this.authService.hasPermission('SERVICES', 'MODIFIER'); }
+  get peutSupprimer(): boolean { return this.authService.hasPermission('SERVICES', 'SUPPRIMER'); }
+
   // Données
   services: ServiceItem[] = [];
   totalItems = 0;
@@ -59,6 +67,7 @@ export class ServicesList implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.searchService.activer(); // barre « Rechercher… » du header de l'espace agent
     this.loadServices();
     this.searchSub = this.searchService.term$.pipe(
       debounceTime(300),

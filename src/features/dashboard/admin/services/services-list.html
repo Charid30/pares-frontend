@@ -13,8 +13,8 @@
         </span>
       </p>
     </div>
-    <button (click)="openCreateModal()"
-            class="flex items-center gap-2 px-4 py-2 bg-slate-800 text-white text-sm font-semibold rounded-xl hover:bg-slate-700 active:scale-95 transition-all shadow-sm self-start lg:self-center">
+    <button *ngIf="peutCreer" (click)="openCreateModal()"
+            class="flex items-center gap-2 px-4 py-2 bg-[#c0392b] text-white text-sm font-semibold rounded-xl hover:bg-[#96281b] active:scale-95 transition-all shadow-sm self-start lg:self-center">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
       </svg>
@@ -39,9 +39,9 @@
     </div>
     <h3 class="text-base font-semibold text-gray-900 mb-1">Aucun service trouvé</h3>
     <p class="text-gray-400 text-sm mb-5">
-      {{ searchTerm ? 'Aucun résultat pour "' + searchTerm + '"' : 'Créez votre premier service pour commencer' }}
+      {{ searchTerm ? 'Aucun résultat pour "' + searchTerm + '"' : (peutCreer ? 'Créez votre premier service pour commencer' : 'Aucun service enregistré') }}
     </p>
-    <button *ngIf="!searchTerm" (click)="openCreateModal()"
+    <button *ngIf="!searchTerm && peutCreer" (click)="openCreateModal()"
             class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#c0392b] text-white rounded-xl hover:bg-[#96281b] active:scale-95 transition-all text-sm font-semibold shadow-sm">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
@@ -62,7 +62,7 @@
             <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Service</th>
             <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Description</th>
             <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Créé le</th>
-            <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+            <th *ngIf="peutModifier || peutSupprimer" class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-50">
@@ -84,7 +84,7 @@
 
             <!-- Description -->
             <td class="px-6 py-4 max-w-xs">
-              <p class="text-sm text-gray-600 line-clamp-2">{{ service.description }}</p>
+              <p class="text-sm text-gray-600 line-clamp-2" [title]="service.description">{{ service.description }}</p>
             </td>
 
             <!-- Date -->
@@ -95,9 +95,9 @@
             </td>
 
             <!-- Actions -->
-            <td class="px-6 py-4">
-              <div class="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button (click)="openEditModal(service)"
+            <td *ngIf="peutModifier || peutSupprimer" class="px-6 py-4">
+              <div class="flex items-center justify-end gap-1.5">
+                <button *ngIf="peutModifier" (click)="openEditModal(service)"
                         class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#c0392b] bg-gray-50 rounded-lg hover:bg-gray-100 active:scale-95 transition-all"
                         title="Modifier">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,7 +105,7 @@
                   </svg>
                   Modifier
                 </button>
-                <button (click)="openDeleteModal(service)"
+                <button *ngIf="peutSupprimer" (click)="openDeleteModal(service)"
                         class="p-1.5 text-red-500 bg-red-50 rounded-lg hover:bg-red-100 active:scale-95 transition-all"
                         title="Supprimer" aria-label="Supprimer le service">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -147,8 +147,8 @@
           </div>
 
           <!-- Ligne 3 : Actions -->
-          <div class="flex items-center gap-2 pt-1">
-            <button (click)="openEditModal(service)"
+          <div *ngIf="peutModifier || peutSupprimer" class="flex items-center gap-2 pt-1">
+            <button *ngIf="peutModifier" (click)="openEditModal(service)"
                     class="flex items-center gap-1.5 py-2 px-3 text-xs font-semibold text-amber-600 bg-amber-50 rounded-xl hover:bg-amber-100 active:scale-95 transition-all">
               <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -156,7 +156,7 @@
               Modifier
             </button>
             <div class="flex-1"></div>
-            <button (click)="openDeleteModal(service)"
+            <button *ngIf="peutSupprimer" (click)="openDeleteModal(service)"
                     class="p-2 text-red-600 bg-red-50 rounded-xl hover:bg-red-100 active:scale-95 transition-all"
                     title="Supprimer" aria-label="Supprimer le service">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

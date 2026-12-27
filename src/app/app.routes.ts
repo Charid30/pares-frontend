@@ -472,19 +472,19 @@ export const routes: Routes = [
                 data: { module: 'DEMANDE_AUDIENCE' },
                 loadComponent: () => import('../features/dashboard/agent/modules/audience/agent-audience').then(m => m.AgentAudience),
             },
-            // Module Agents
+            // Module Agents (même écran que l'admin, actions selon les permissions)
             {
                 path: 'agents',
                 canActivate: [permissionGuard],
                 data: { module: 'AGENTS' },
-                loadComponent: () => import('../features/dashboard/agent/modules/agents/agent-agents').then(m => m.AgentAgents),
+                loadComponent: () => import('../features/dashboard/admin/utilisateurs/utilisateurs-list').then(m => m.UtilisateursList),
             },
-            // Module Services
+            // Module Services (même écran que l'admin, actions selon les permissions)
             {
                 path: 'services',
                 canActivate: [permissionGuard],
                 data: { module: 'SERVICES' },
-                loadComponent: () => import('../features/dashboard/agent/modules/services/agent-services').then(m => m.AgentServices),
+                loadComponent: () => import('../features/dashboard/admin/services/services-list').then(m => m.ServicesList),
             },
             // Fallback
             {
