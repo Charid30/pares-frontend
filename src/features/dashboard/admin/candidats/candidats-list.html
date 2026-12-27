@@ -387,7 +387,7 @@
         </div>
 
         <!-- Contenu view -->
-        <div *ngIf="!loading && selectedCandidat">
+        <div *ngIf="!loading && selectedCandidat" class="space-y-5">
 
           <!-- Section Informations de contact -->
           <div>
@@ -493,6 +493,10 @@
             </div>
             <p class="text-sm text-gray-500">Aucune demande de stage pour ce candidat</p>
           </div>
+
+          <!-- Autorisation exceptionnelle de nouvelle demande -->
+          <app-autorisation-demande class="block" [candidatId]="selectedCandidat.idcandidats"
+            [nomCandidat]="selectedCandidat.prenom + ' ' + selectedCandidat.nom" />
 
         </div>
       </div>

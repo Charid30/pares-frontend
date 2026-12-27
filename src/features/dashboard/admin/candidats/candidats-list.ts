@@ -12,11 +12,12 @@ import { environment } from '../../../../environments/environment';
 import { StatCard } from '../../../../shared/components/stat-card/stat-card';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
+import { AutorisationDemande } from './autorisation-demande/autorisation-demande';
 
 @Component({
   selector: 'app-candidats-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, StatCard],
+  imports: [CommonModule, RouterModule, FormsModule, StatCard, AutorisationDemande],
   templateUrl: './candidats-list.html'
 })
 export class CandidatsList implements OnInit, OnDestroy {
@@ -410,6 +411,13 @@ export class CandidatsList implements OnInit, OnDestroy {
   getStageStatusLabel(status: string): string {
     const labels: { [key: string]: string } = {
       'EN_ATTENTE': 'En attente',
+      'EN_COURS_DE_TRAITEMENT': 'En traitement',
+      'PROGRAMMATION_EN_COURS': 'En cours de programmation',
+      'ACCEPTE': 'Accepté',
+      'SUSPENDU': 'Suspendu',
+      'EXPIRE': 'Expiré',
+      'RAPPORT_SOUMIS': 'Rapport soumis',
+      'ANNULE': 'Annulé',
       'VALIDE': 'Validé',
       'EN_COURS': 'En cours',
       'TERMINE': 'Terminé',

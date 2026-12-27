@@ -13,6 +13,8 @@ export interface EligibiliteStage {
   dateDisponible: string | null;
   servicesFermes: { idservice: number; nom: string }[];
   anneeEnCours: { annee: number; moisFaits: number; moisRestants: number };
+  /** Autorisation exceptionnelle de l'admin (pause et rapport en évaluation levés) */
+  derogation?: { expiresAt: string; leverLimites: boolean } | null;
 }
 
 const CLE_REPLIE = 'pares.eligibiliteStage.replie';

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, ChangeDetectorRef, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { catchError, forkJoin, of } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmService } from '../../../../core/services/confirm.service';
@@ -105,7 +106,7 @@ interface ConventionRenouvellement {
 }
 
 // Statuts qui bloquent une nouvelle demande de stage
-const STATUTS_BLOQUANTS = ['EN_ATTENTE', 'EN_COURS_DE_TRAITEMENT', 'ACCEPTE', 'PROGRAMMATION_EN_COURS', 'EN_COURS', 'RAPPORT_SOUMIS'];
+const STATUTS_BLOQUANTS = ['EN_ATTENTE', 'EN_COURS_DE_TRAITEMENT', 'ACCEPTE', 'PROGRAMMATION_EN_COURS', 'EN_COURS', 'SUSPENDU', 'RAPPORT_SOUMIS'];
 
 @Component({
   selector: 'app-stages',
@@ -580,7 +581,9 @@ export class Stages implements OnInit {
    * Vérifie si le candidat a un stage actif qui bloque une nouvelle demande
    */
   get stageActifExistant(): DemandeStage | undefined {
-    return this.mesDemandesStage.find(s => STATUTS_BLOQUANTS.includes(s.statusStage));
+    // Autorisation de l'admin : un rapport en évaluation (attestation pas encore délivrée) ne bloque plus
+    const autorise = !!this.eligibilite?.derogation;
+    return this.mesDemandesStage.find(s => STATUTS_BLOQUANTS.includes(s.statusStage) && !(autorise && s.statusStage === 'RAPPORT_SOUMIS'));
   }
 
   /**
@@ -596,17 +599,21 @@ export class Stages implements OnInit {
    * Charger les demandes de stage du candidat
    */
   /** Éligibilité à une nouvelle demande (repos obligatoire, services fermés) — GET /candidat/eligibilite-stage */
-  eligibilite: { peutDeposer: boolean; raison: string | null; message: string | null; dateDisponible: string | null } | null = null;
+  eligibilite: {
+    peutDeposer: boolean; raison: string | null; message: string | null; dateDisponible: string | null;
+    /** Autorisation exceptionnelle de l'admin */
+    derogation?: { expiresAt: string; leverLimites: boolean } | null;
+  } | null = null;
 
   loadMesDemandesStage(): void {
     this.isLoading = true;
-    this.http.get<any>(`${this.apiUrl}/candidat/eligibilite-stage`).subscribe({
-      next: (res) => { this.eligibilite = res?.data || null; },
-      error: () => { this.eligibilite = null; },
-    });
-
-    this.http.get<any>(`${this.apiUrl}/candidat/mes-demandes-stage`).subscribe({
-      next: (response) => {
+    // Ensemble : le bouton « Nouvelle demande » dépend des deux réponses. L'éligibilité seule ne bloque jamais la page.
+    forkJoin({
+      eligibilite: this.http.get<any>(`${this.apiUrl}/candidat/eligibilite-stage`).pipe(catchError(() => of(null))),
+      response: this.http.get<any>(`${this.apiUrl}/candidat/mes-demandes-stage`),
+    }).subscribe({
+      next: ({ eligibilite, response }) => {
+        this.eligibilite = eligibilite?.data || null;
         if (response.success) {
           this.mesDemandesStage = response.data;
         }
@@ -645,7 +652,7 @@ export class Stages implements OnInit {
     }
     // Une demande rejetée doit d'abord être corrigée (remplacer les documents non
     // conformes puis resoumettre) — on ne permet pas de créer une demande vierge en parallèle.
-    if (this.stageRejeteExistant) {
+    if (this.stageRejeteExistant && !this.eligibilite?.derogation) {
       this.showToast('Votre demande a été rejetée. Remplacez les documents non conformes puis resoumettez-la.', 'error');
       this.ouvrirDetail(this.stageRejeteExistant);
       return;
