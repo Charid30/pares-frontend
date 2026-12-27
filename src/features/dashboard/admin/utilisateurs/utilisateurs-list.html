@@ -341,7 +341,7 @@
         <!-- Icône selon mode -->
         <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
              [ngClass]="{
-               'bg-gray-100': modalMode === 'create' || modalMode === 'edit',
+               'bg-red-50': modalMode === 'create' || modalMode === 'edit',
                'bg-amber-100':  modalMode === 'password',
                'bg-gray-100':   modalMode === 'view'
              }">
