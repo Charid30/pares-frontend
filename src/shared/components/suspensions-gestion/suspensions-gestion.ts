@@ -238,12 +238,27 @@ export class SuspensionsGestion implements OnInit {
     this.selection.set(null);
   }
 
-  /** Fin du stage après la reprise : fin actuelle + jours de suspension retenus. */
+  /** Fin du stage après la reprise : fin actuelle + jours de suspension saisis dans la décision. */
   nouvelleFin(d: DemandeModif): string | null {
-    const fin = d.stage?.dateFinEffective;
-    if (!fin || !this.dateDebutRetenue || !this.dateRepriseRetenue) return null;
-    const jours = ecartJours(this.dateDebutRetenue, this.dateRepriseRetenue);
-    return jours > 0 ? ajouterJours(fin, jours) : null;
+    return this.finReportee(d, this.dateDebutRetenue, this.dateRepriseRetenue);
+  }
+
+  /** Fin du stage avec la suspension approuvée (même calcul que la reprise côté serveur) ; null sans objet. */
+  finApresSuspension(d: DemandeModif): string | null {
+    if (d.type !== 'SUSPENSION' || d.status !== 'APPROUVEE' || d.stage?.statusStage === 'ANNULE') return null;
+    if (d.repriseLe && !d.dateFinAvantSuspension) return null; // stage déjà arrêté : rien n'a été reporté
+    return this.finReportee(d, d.dateDebutRetenue, d.dateRepriseRetenue);
+  }
+
+  /** Fin d'avant la suspension : après la reprise, la fin du stage est déjà la nouvelle. */
+  finInitiale(d: DemandeModif): string | null {
+    return d.dateFinAvantSuspension || d.stage?.dateFinEffective || null;
+  }
+
+  private finReportee(d: DemandeModif, debut: string | null, reprise: string | null): string | null {
+    const fin = this.finInitiale(d);
+    const jours = this.dureeJours(debut, reprise);
+    return fin && jours > 0 ? ajouterJours(fin, jours) : null;
   }
 
   datesProposeesDifferentes(d: DemandeModif): boolean {
@@ -285,10 +300,11 @@ export class SuspensionsGestion implements OnInit {
     const periode = d.type === 'SUSPENSION'
       ? `du ${this.fr(this.dateDebutRetenue)} à la reprise le ${this.fr(this.dateRepriseRetenue)}`
       : `à compter du ${this.fr(this.dateDebutRetenue)}`;
+    const fin = d.type === 'SUSPENSION' ? this.nouvelleFin(d) : null;
     const ok = await this.confirm.demander({
       titre: approuver ? `Approuver la ${type}` : `Rejeter la demande de ${type}`,
       message: approuver
-        ? `La ${type} du stage de ${this.nom(d)} sera appliquée ${periode}.`
+        ? `La ${type} du stage de ${this.nom(d)} sera appliquée ${periode}.${fin ? ` Le stage se terminera le ${this.fr(fin)} au lieu du ${this.fr(this.finInitiale(d))}.` : ''}`
         : `La demande de ${this.nom(d)} sera rejetée et le candidat prévenu avec le motif.`,
       detail: approuver && this.datesProposeesDifferentes(d)
         ? 'Les dates retenues diffèrent de celles demandées : le candidat en sera informé.'

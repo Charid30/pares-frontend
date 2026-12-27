@@ -108,7 +108,7 @@
             <ng-container *ngIf="demande.decisionModif.status === 'APPROUVEE'; else modifRejetee">
               <ng-container *ngIf="demande.decisionModif.type === 'SUSPENSION'">
                 {{ demande.decisionModif.appliquee ? 'Stage suspendu' : 'Suspension approuvée' }} du {{ demande.decisionModif.dateDebutRetenue | date:'dd/MM/yyyy' }}
-                — reprise le {{ demande.decisionModif.dateRepriseRetenue | date:'dd/MM/yyyy' }} ; la fin du stage sera reportée d'autant.
+                — reprise le {{ demande.decisionModif.dateRepriseRetenue | date:'dd/MM/yyyy' }} ; {{ demande.decisionModif.dateFinReportee ? 'fin du stage reportée au ' + (demande.decisionModif.dateFinReportee | date:'dd/MM/yyyy') : 'la fin du stage sera reportée d\'autant' }}.
               </ng-container>
               <ng-container *ngIf="demande.decisionModif.type === 'ANNULATION'">
                 Annulation approuvée : votre stage s'arrêtera le {{ demande.decisionModif.dateDebutRetenue | date:'dd/MM/yyyy' }}.

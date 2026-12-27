@@ -150,7 +150,7 @@
               <td class="px-4 py-3 text-xs text-gray-700">
                 @if (d.type === 'SUSPENSION') {
                   {{ fr(debut(d)) }} → {{ fr(reprise(d)) }}
-                  <span class="text-gray-400">({{ dureeJours(debut(d), reprise(d)) }} j)</span>
+                  @if (reprise(d)) { <span class="text-gray-400">({{ dureeJours(debut(d), reprise(d)) }} j)</span> }
                 } @else {
                   à partir du {{ fr(debut(d)) }}
                 }
@@ -232,13 +232,13 @@
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div class="rounded-xl bg-gray-50 p-3"><p class="text-gray-400">Stage</p><p class="font-semibold text-gray-800 mt-0.5">{{ d.stage?.domaineStage || '—' }}</p><p class="text-gray-500">{{ d.stage?.typeStage === 'SOUTENANCE' ? 'Soutenance' : 'Perfectionnement' }}</p></div>
           <div class="rounded-xl bg-gray-50 p-3"><p class="text-gray-400">Direction</p><p class="font-semibold text-gray-800 mt-0.5">{{ d.stage?.direction?.nom || '—' }}</p></div>
-          <div class="rounded-xl bg-gray-50 p-3"><p class="text-gray-400">Période du stage</p><p class="font-semibold text-gray-800 mt-0.5">{{ fr(d.stage?.dateDebutEffective) }} → {{ fr(d.stage?.dateFinEffective) }}</p>
-            @if (d.dateFinAvantSuspension && d.repriseLe) { <p class="text-gray-500">fin initiale : {{ fr(d.dateFinAvantSuspension) }}</p> }</div>
+          <div class="rounded-xl bg-gray-50 p-3"><p class="text-gray-400">Période du stage</p><p class="font-semibold text-gray-800 mt-0.5">{{ fr(d.stage?.dateDebutEffective) }} → {{ fr(finInitiale(d)) }}</p>
+            @if (finApresSuspension(d); as fin) { <p class="text-[#c0392b] font-semibold">fin reportée au {{ fr(fin) }}</p> }</div>
           <div class="rounded-xl bg-gray-50 p-3"><p class="text-gray-400">Dates demandées</p>
             <p class="font-semibold text-gray-800 mt-0.5">
-              @if (d.type === 'SUSPENSION') { {{ fr(d.dateDebut) }} → reprise {{ fr(d.dateReprise) }} } @else { à partir du {{ fr(d.dateDebut) }} }
+              @if (d.type === 'SUSPENSION') { {{ fr(d.dateDebut) }} → {{ d.dateReprise ? 'reprise ' + fr(d.dateReprise) : 'reprise non précisée' }} } @else { à partir du {{ fr(d.dateDebut) }} }
             </p>
-            @if (d.type === 'SUSPENSION') { <p class="text-gray-500">{{ dureeJours(d.dateDebut, d.dateReprise) }} jours</p> }</div>
+            @if (d.type === 'SUSPENSION' && d.dateReprise) { <p class="text-gray-500">{{ dureeJours(d.dateDebut, d.dateReprise) }} jours</p> }</div>
         </div>
 
         <!-- Motif et pièce -->
@@ -269,7 +269,14 @@
                 Période retenue :
                 @if (d.type === 'SUSPENSION') { du {{ fr(d.dateDebutRetenue) }} à la reprise le {{ fr(d.dateRepriseRetenue) }} ({{ dureeJours(d.dateDebutRetenue, d.dateRepriseRetenue) }} jours) } @else { à compter du {{ fr(d.dateDebutRetenue) }} }
               </p>
-              @if (datesModifiees(d)) { <p class="text-xs text-[#c0392b] mt-1">Dates différentes de celles demandées.</p> }
+              @if (finApresSuspension(d); as fin) {
+                <p class="text-gray-600 mt-1">Fin du stage : <strong class="text-gray-800">{{ fr(fin) }}</strong> au lieu du {{ fr(finInitiale(d)) }}</p>
+              }
+              @if (datesModifiees(d)) {
+                <p class="text-xs text-[#c0392b] mt-1">
+                  {{ d.type === 'SUSPENSION' && !d.dateReprise ? 'Date de reprise fixée par la DRH : le stagiaire ne l\'avait pas précisée.' : 'Dates différentes de celles demandées.' }}
+                </p>
+              }
             }
             @if (d.reponse_drh) { <p class="text-gray-700 mt-1">Motif : {{ d.reponse_drh }}</p> }
           </div>
@@ -292,6 +299,9 @@
               @if (decision === 'APPROUVEE') {
                 <div class="rounded-xl bg-gray-50 p-4 space-y-3">
                   <p class="text-xs text-gray-600">Dates demandées par le stagiaire, modifiables si vous en proposez d'autres.</p>
+                  @if (d.type === 'SUSPENSION' && !d.dateReprise) {
+                    <p class="text-xs font-semibold text-[#c0392b]">Le stagiaire n'a pas précisé de date de reprise : indiquez-la.</p>
+                  }
                   <div class="grid gap-3" [ngClass]="d.type === 'SUSPENSION' ? 'grid-cols-2' : 'grid-cols-1'">
                     <label class="block">
                       <span class="block text-[11px] font-semibold text-gray-500 mb-1">{{ d.type === 'SUSPENSION' ? 'Début de la suspension' : 'Annulation à compter du' }}</span>
@@ -309,7 +319,7 @@
                   @if (d.type === 'SUSPENSION' && dureeJours(dateDebutRetenue, dateRepriseRetenue) > 0) {
                     <p class="text-xs text-gray-700">
                       Suspension de <strong>{{ dureeJours(dateDebutRetenue, dateRepriseRetenue) }} jours</strong> ;
-                      fin du stage reportée du {{ fr(d.stage?.dateFinEffective) }} au <strong>{{ fr(nouvelleFin(d)) }}</strong>.
+                      fin du stage reportée du {{ fr(finInitiale(d)) }} au <strong>{{ fr(nouvelleFin(d)) }}</strong>.
                     </p>
                   }
                   @if (datesProposeesDifferentes(d)) {

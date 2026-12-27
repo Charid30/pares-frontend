@@ -72,7 +72,7 @@ interface DemandeStage {
   /** Dernière décision de la DRH sur une suspension / annulation */
   decisionModif?: {
     id: number; type: 'SUSPENSION' | 'ANNULATION'; status: 'APPROUVEE' | 'REJETEE';
-    dateDebutRetenue: string | null; dateRepriseRetenue: string | null; motif: string | null;
+    dateDebutRetenue: string | null; dateRepriseRetenue: string | null; dateFinReportee?: string | null; motif: string | null;
     processedDate: string | null; appliquee: boolean; reprise: boolean;
   } | null;
   autorisationRenouvellement: { id: number; expiresAt: string } | null;
