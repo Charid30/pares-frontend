@@ -324,6 +324,12 @@ export class AuthService {
     );
   }
 
+  /** Page « Conventions et attestations » : admin et agents RH (droits portés par un rôle à lecture globale, comme le serveur). */
+  peutGererConventions(): boolean {
+    return this.isAdminUser() || [['STAGE', 'VALIDER'], ['RENOUVELLEMENT', 'VALIDER'], ['STAGE', 'ATTESTER'], ['STAGE', 'CREER']]
+      .some(([module, action]) => this.hasGlobalPermission(module, action));
+  }
+
   /** Direction(s) associée(s) au service de l'agent connecté. */
   getUserDirections(): UserDirectionInfo[] {
     return this.getCurrentUser()?.directions || [];

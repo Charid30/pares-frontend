@@ -6,6 +6,7 @@ import { authGuard } from '../core/guards/auth-guard';
 import { espaceGuard } from '../core/guards/espace-guard';
 import { drhEtapeGuard } from '../core/guards/drh-etape-guard';
 import { noAuthGuard } from '../core/guards/no-auth-guard';
+import { conventionsGuard } from '../core/guards/conventions-guard';
 import { permissionGuard } from '../core/guards/permission-guard';
 import { ouvrirAppGuard } from '../core/guards/ouvrir-app-guard';
 import { CandidatLayout } from '../layouts/candidat-layout/candidat-layout';
@@ -333,8 +334,7 @@ export const routes: Routes = [
             // Conventions et attestations générées (agents RH)
             {
                 path: 'documents-generes',
-                canActivate: [permissionGuard],
-                data: { module: 'STAGE' },
+                canActivate: [conventionsGuard],
                 loadComponent: () => import('../features/dashboard/agent/modules/documents-generes/documents-generes').then(m => m.DocumentsGeneres),
             },
             // Dashboard d'accueil agent
