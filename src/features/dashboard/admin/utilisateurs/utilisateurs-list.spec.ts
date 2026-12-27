@@ -56,6 +56,37 @@ describe('Écrans Agents et Services partagés admin / agent', () => {
     expect(f.componentInstance.rolesAttribuables.length).toBe(2);
   });
 
+  it('rattachement par service : la direction suit, et la liste des directions est recherchable sans accents', () => {
+    const f = creer(UtilisateursList, [], true);
+    const page = f.componentInstance;
+    page.services = [
+      { idservice: 7, accronyme: 'SAD', description: 'Archives', directions: [{ iddirection: 3, nom: 'Financière', accronyme: 'DFC' }] },
+      { idservice: 8, accronyme: 'SEUL', description: 'Sans direction', directions: [] },
+    ];
+    page.directions = [{ iddirection: 3, nom: 'Financière', accronyme: 'DFC' }, { iddirection: 4, nom: 'Juridique', accronyme: 'DJC' }];
+
+    page.openEditModal(page.agents[1]); // rattaché à DSI et DJC
+    page.choisirRattachement('service');
+    page.rechercheRattachement = 'financiere';
+    expect(page.servicesProposes.map((s: any) => s.idservice)).toEqual([7]);
+    page.choisirService(7);
+    f.changeDetectorRef.markForCheck();
+    f.detectChanges();
+    const texte = f.nativeElement.textContent.replace(/\s+/g, ' ');
+    expect(texte).toContain('Direction appliquée : DFC');
+    expect(texte).toContain('(DSI, DJC) : remplacées');
+    expect(page.validateStep(1)).toBe(true);
+    page.choisirService(8);
+    expect(page.validateStep(1)).toBe(false);
+
+    page.choisirRattachement('direction');
+    page.agentInfo.direction_ids = [];
+    page.toggleDirection(3);
+    page.toggleDirection(4);
+    expect(page.agentInfo.direction_ids).toEqual([3, 4]);
+    expect(page.listeOuverte).toBe(true);
+  });
+
   it('services : actions selon les permissions', () => {
     const lecture = creer(ServicesList, ['CONSULTER']);
     expect(lecture.nativeElement.textContent).toContain('103');

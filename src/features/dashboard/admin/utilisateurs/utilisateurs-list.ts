@@ -21,7 +21,7 @@ import { AuthService } from '../../../../core/services/auth.service';
   templateUrl: './utilisateurs-list.html',
   styles: [`
     .step-active {
-      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      background: linear-gradient(135deg, #c0392b 0%, #96281b 100%);
     }
     .step-completed {
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
@@ -300,6 +300,8 @@ export class UtilisateursList implements OnInit, OnDestroy {
   openEditModal(agent: Agent): void {
     this.modalMode = 'edit';
     this.selectedAgent = agent;
+    this.listeOuverte = false;
+    this.rechercheRattachement = '';
     this.currentStep = 1;
     this.stepErrors = {};
 
@@ -353,12 +355,13 @@ export class UtilisateursList implements OnInit, OnDestroy {
     this.showModal = false;
     this.selectedAgent = null;
     this.currentStep = 1;
-    this.showDirectionDropdown = false;
     this.resetForm();
     this.stepErrors = {};
   }
 
   resetForm(): void {
+    this.listeOuverte = false;
+    this.rechercheRattachement = '';
     this.agentInfo = {
       nom: '',
       prenom: '',
@@ -420,6 +423,8 @@ export class UtilisateursList implements OnInit, OnDestroy {
         if (this.agentInfo.rattachementType === 'service') {
           if (!this.agentInfo.service_idservice) {
             this.stepErrors[step].push('Le service est requis');
+          } else if (this.serviceChoisi && !this.serviceChoisi.directions?.length) {
+            this.stepErrors[step].push('Ce service n\'est lié à aucune direction');
           }
         } else if (this.agentInfo.direction_ids.length === 0) {
           this.stepErrors[step].push('Veuillez sélectionner au moins une direction');
@@ -518,22 +523,64 @@ export class UtilisateursList implements OnInit, OnDestroy {
     }
   }
 
-  showDirectionDropdown = false;
+  // ==================== RATTACHEMENT ====================
+  // Listes dans la page de la fenêtre (pas en surimpression : elles étaient coupées en bas de la fenêtre)
+  listeOuverte = false;
+  rechercheRattachement = '';
 
-  toggleDirection(id: number): void {
-    const idx = this.agentInfo.direction_ids.indexOf(id);
-    if (idx === -1) {
-      this.agentInfo.direction_ids = [...this.agentInfo.direction_ids, id];
-    } else {
-      this.agentInfo.direction_ids = this.agentInfo.direction_ids.filter(d => d !== id);
-    }
+  choisirRattachement(type: 'service' | 'direction'): void {
+    this.agentInfo.rattachementType = type;
+    this.listeOuverte = false;
+    this.rechercheRattachement = '';
   }
 
-  addDirection(id: number): void {
-    if (!this.agentInfo.direction_ids.includes(id)) {
+  ouvrirListe(): void {
+    this.listeOuverte = true;
+    this.rechercheRattachement = '';
+    setTimeout(() => document.getElementById('liste-rattachement')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }
+
+  choisirService(id: number): void {
+    this.agentInfo.service_idservice = id;
+    this.listeOuverte = false;
+    this.rechercheRattachement = '';
+  }
+
+  get serviceChoisi(): Service | undefined {
+    return this.services.find(s => s.idservice === this.agentInfo.service_idservice);
+  }
+
+  get servicesProposes(): Service[] {
+    return this.services.filter(s => this.correspond(s.accronyme, s.description, ...(s.directions || []).flatMap(d => [d.accronyme, d.nom])));
+  }
+
+  get directionsProposees(): Direction[] {
+    return this.directions.filter(d => this.correspond(d.accronyme, d.nom));
+  }
+
+  libelleDirections(directions?: Direction[]): string {
+    return (directions || []).map(d => d.accronyme || d.nom).join(', ');
+  }
+
+  /** Modification d'un agent rattaché à des directions que l'on passe sur un service : ses directions actuelles seront retirées. */
+  get directionsRemplacees(): string {
+    const a = this.selectedAgent;
+    if (this.modalMode !== 'edit' || !a || !this.serviceChoisi) return '';
+    return this.libelleDirections(a.directions?.length ? a.directions : (a.directionDirecte ? [a.directionDirecte] : []));
+  }
+
+  /** Recherche sans tenir compte des accents ni des majuscules. */
+  private correspond(...textes: (string | null | undefined)[]): boolean {
+    const simplifier = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    return simplifier(textes.join(' ')).includes(simplifier(this.rechercheRattachement.trim()));
+  }
+
+  toggleDirection(id: number): void {
+    if (this.isDirectionSelected(id)) this.removeDirection(id);
+    else {
       this.agentInfo.direction_ids = [...this.agentInfo.direction_ids, id];
+      this.listeOuverte = true; // on peut en cocher plusieurs à la suite
     }
-    this.showDirectionDropdown = false;
   }
 
   removeDirection(id: number): void {
@@ -542,10 +589,6 @@ export class UtilisateursList implements OnInit, OnDestroy {
 
   isDirectionSelected(id: number): boolean {
     return this.agentInfo.direction_ids.includes(id);
-  }
-
-  getAvailableDirections(): Direction[] {
-    return this.directions.filter(d => !this.agentInfo.direction_ids.includes(d.iddirection));
   }
 
   getDirectionById(id: number): Direction | undefined {
@@ -822,10 +865,11 @@ export class UtilisateursList implements OnInit, OnDestroy {
     return service?.description || service?.accronyme || 'N/A';
   }
 
-  /** Rattachement court (liste) : acronymes des directions, sinon celui du service. */
+  /** Rattachement court (liste) : acronymes des directions, sinon service · direction du service. */
   getRattachementCourt(agent: Agent): string {
     if (agent.directions?.length) return agent.directions.map(d => d.accronyme || d.nom).join(', ');
-    return agent.service?.accronyme || agent.directionDirecte?.accronyme || '—';
+    if (agent.service) return [agent.service.accronyme, this.libelleDirections(agent.service.directions)].filter(Boolean).join(' · ');
+    return agent.directionDirecte?.accronyme || '—';
   }
 
   /** Libellé du rattachement d'un agent : son service, ou ses directions. */
@@ -837,7 +881,7 @@ export class UtilisateursList implements OnInit, OnDestroy {
       return `${agent.directionDirecte.nom} (${agent.directionDirecte.accronyme})`;
     }
     if (agent.service_idservice) {
-      return this.getServiceName(agent.service_idservice);
+      return [this.getServiceName(agent.service_idservice), this.libelleDirections(agent.service?.directions)].filter(Boolean).join(' — ');
     }
     return 'N/A';
   }

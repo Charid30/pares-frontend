@@ -67,6 +67,8 @@ export interface Service {
   idservice: number;
   accronyme: string;
   description: string;
+  /** Direction(s) du service : appliquée(s) à l'agent rattaché à ce service */
+  directions?: Direction[];
 }
 
 export interface Direction {

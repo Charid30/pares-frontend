@@ -406,8 +406,8 @@
                   [disabled]="step > currentStep"
                   class="relative flex items-center justify-center w-8 h-8 rounded-full font-semibold text-xs transition-all flex-shrink-0"
                   [ngClass]="{
-                    'step-completed text-white shadow shadow-green-500/30': getStepStatus(step) === 'completed',
-                    'step-active text-white shadow shadow-blue-500/30':     getStepStatus(step) === 'active',
+                    'step-completed text-white shadow shadow-emerald-500/30': getStepStatus(step) === 'completed',
+                    'step-active text-white shadow shadow-red-500/30':     getStepStatus(step) === 'active',
                     'step-pending text-gray-400':                           getStepStatus(step) === 'pending'
                   }">
             <svg *ngIf="getStepStatus(step) === 'completed'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -471,7 +471,7 @@
             <p class="text-sm font-semibold text-gray-900 truncate">{{ selectedAgent.email || 'N/A' }}</p>
           </div>
           <div class="p-3.5 bg-gray-50 rounded-2xl">
-            <p class="text-[10px] text-gray-400 uppercase tracking-wide mb-1">{{ selectedAgent.directions?.length || selectedAgent.directionDirecte ? 'Direction(s)' : 'Service' }}</p>
+            <p class="text-[10px] text-gray-400 uppercase tracking-wide mb-1">{{ selectedAgent.service_idservice ? 'Service et direction' : 'Direction(s)' }}</p>
             <p class="text-sm font-semibold text-gray-900">{{ getRattachementLabel(selectedAgent) }}</p>
           </div>
           <div class="p-3.5 bg-gray-50 rounded-2xl">
@@ -539,86 +539,90 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1.5">Rattachement <span class="text-red-500">*</span></label>
-          <div class="grid grid-cols-2 gap-2 mb-2">
-            <button type="button" (click)="agentInfo.rattachementType = 'service'"
-                    class="px-4 py-2.5 rounded-xl text-sm font-medium border transition-all"
-                    [class]="agentInfo.rattachementType === 'service'
-                      ? 'bg-gray-50 border-gray-300 text-gray-700'
-                      : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'">
-              Service
+          <p class="block text-xs font-semibold text-gray-600 mb-1.5">Rattachement <span class="text-red-500">*</span></p>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button type="button" (click)="choisirRattachement('service')" [attr.aria-pressed]="agentInfo.rattachementType === 'service'"
+                    class="px-3 py-2 min-h-[44px] rounded-xl border-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+                    [ngClass]="agentInfo.rattachementType === 'service' ? 'border-[#c0392b] bg-red-50 text-[#96281b]' : 'border-gray-200 text-gray-600 [@media(hover:hover)]:hover:border-gray-300'">
+              <span class="block text-sm font-semibold">Service</span>
+              <span class="block text-[11px] opacity-80">sa direction suit automatiquement</span>
             </button>
-            <button type="button" (click)="agentInfo.rattachementType = 'direction'"
-                    class="px-4 py-2.5 rounded-xl text-sm font-medium border transition-all"
-                    [class]="agentInfo.rattachementType === 'direction'
-                      ? 'bg-gray-50 border-gray-300 text-gray-700'
-                      : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'">
-              Direction
+            <button type="button" (click)="choisirRattachement('direction')" [attr.aria-pressed]="agentInfo.rattachementType === 'direction'"
+                    class="px-3 py-2 min-h-[44px] rounded-xl border-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+                    [ngClass]="agentInfo.rattachementType === 'direction' ? 'border-[#c0392b] bg-red-50 text-[#96281b]' : 'border-gray-200 text-gray-600 [@media(hover:hover)]:hover:border-gray-300'">
+              <span class="block text-sm font-semibold">Direction</span>
+              <span class="block text-[11px] opacity-80">une ou plusieurs, sans service</span>
             </button>
           </div>
-          <p class="text-[11px] text-gray-400 mb-2">Choisissez "Direction" pour un agent qui n'appartient à aucun service.</p>
 
-          <select *ngIf="agentInfo.rattachementType === 'service'" [(ngModel)]="agentInfo.service_idservice"
-                  class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-[#c0392b] focus:border-[#c0392b] focus:bg-white transition-all">
-            <option [ngValue]="0" disabled>Sélectionnez un service...</option>
-            <option *ngFor="let service of services" [ngValue]="service.idservice">{{ service.description }} ({{ service.accronyme }})</option>
-          </select>
+          <!-- Rattachement par service : la direction est celle du service -->
+          <ng-container *ngIf="agentInfo.rattachementType === 'service'">
+            <div *ngIf="serviceChoisi as s" class="rounded-xl border border-gray-200 bg-gray-50 p-3 flex items-center gap-3">
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-gray-900">{{ s.accronyme }} <span class="font-normal text-gray-600">— {{ s.description }}</span></p>
+                <p *ngIf="s.directions?.length" class="text-xs text-gray-600 mt-0.5">
+                  Direction appliquée : <strong class="text-[#96281b]">{{ libelleDirections(s.directions) }}</strong>
+                </p>
+                <p *ngIf="!s.directions?.length" class="text-xs text-red-600 mt-0.5">Ce service n'est lié à aucune direction : choisissez-en un autre ou rattachez l'agent à une direction.</p>
+              </div>
+              <button type="button" *ngIf="!listeOuverte" (click)="ouvrirListe()"
+                      class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl border border-gray-200 bg-white text-gray-700 [@media(hover:hover)]:hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">Changer</button>
+            </div>
 
-          <div *ngIf="agentInfo.rattachementType === 'direction'">
+            <div *ngIf="listeOuverte || !serviceChoisi" id="liste-rattachement" class="mt-2 border border-gray-200 rounded-xl overflow-hidden bg-white">
+              <input type="search" [(ngModel)]="rechercheRattachement" placeholder="Rechercher un service ou une direction…" aria-label="Rechercher un service ou une direction…"
+                     class="w-full px-4 py-2.5 border-b border-gray-200 bg-gray-50 text-sm focus:outline-none focus:bg-white">
+              <div class="max-h-56 overflow-y-auto overscroll-contain">
+                <button *ngFor="let s of servicesProposes" type="button" (click)="choisirService(s.idservice)" class="w-full flex items-center gap-3 px-3 py-2 min-h-[44px] text-left border-b border-gray-50 last:border-0 [@media(hover:hover)]:hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-inset">
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-medium text-gray-900">{{ s.accronyme }}</span>
+                    <span class="block text-xs text-gray-500">{{ s.description }}</span>
+                  </span>
+                  <span class="flex-shrink-0 px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold">{{ libelleDirections(s.directions) || 'sans direction' }}</span>
+                </button>
+                <p *ngIf="servicesProposes.length === 0" class="px-4 py-3 text-sm text-gray-400">Aucun service trouvé</p>
+              </div>
+            </div>
 
-            <!-- Chips des directions sélectionnées -->
-            <div class="flex flex-wrap gap-2 mb-3 min-h-[36px]">
-              <span *ngIf="agentInfo.direction_ids.length === 0"
-                    class="text-sm text-gray-400 italic">Aucune direction sélectionnée</span>
+            <p *ngIf="directionsRemplacees as avant" class="mt-2 text-xs text-[#c0392b]">
+              Directions actuelles de l'agent ({{ avant }}) : remplacées par celle du service.
+            </p>
+          </ng-container>
+
+          <!-- Rattachement direct à une ou plusieurs directions -->
+          <ng-container *ngIf="agentInfo.rattachementType === 'direction'">
+            <div *ngIf="agentInfo.direction_ids.length" class="flex flex-wrap gap-2 mb-2">
               <span *ngFor="let id of agentInfo.direction_ids"
-                    class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 bg-gray-100 text-gray-700 text-xs font-semibold rounded-xl">
+                    class="inline-flex items-center gap-1 pl-3 pr-1 bg-gray-100 text-gray-700 text-xs font-semibold rounded-xl" [title]="getDirectionById(id)?.nom || ''">
                 {{ getDirectionById(id)?.accronyme || id }}
-                <button type="button" (click)="removeDirection(id)"
-                        class="flex items-center justify-center w-4 h-4 rounded-full hover:bg-gray-400 transition-colors text-[#c0392b]">
-                  <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/>
-                  </svg>
+                <button type="button" (click)="removeDirection(id)" [attr.aria-label]="'Retirer ' + (getDirectionById(id)?.accronyme || id)"
+                        class="flex items-center justify-center w-9 h-9 lg:w-7 lg:h-7 rounded-lg text-[#c0392b] [@media(hover:hover)]:hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
               </span>
             </div>
 
-            <!-- Bouton Ajouter + dropdown -->
-            <div class="relative" *ngIf="getAvailableDirections().length > 0">
-              <button type="button"
-                      (click)="showDirectionDropdown = !showDirectionDropdown"
-                      class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-50 border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                Ajouter une direction
-              </button>
+            <button type="button" *ngIf="agentInfo.direction_ids.length" (click)="listeOuverte ? listeOuverte = false : ouvrirListe()" [attr.aria-expanded]="listeOuverte"
+                    class="inline-flex items-center gap-2 px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl [@media(hover:hover)]:hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+              {{ listeOuverte ? 'Fermer la liste' : '+ Ajouter une direction' }}
+            </button>
 
-              <!-- Overlay pour fermer le dropdown au clic extérieur -->
-              <div *ngIf="showDirectionDropdown"
-                   class="fixed inset-0 z-10"
-                   (click)="showDirectionDropdown = false"></div>
-
-              <!-- Dropdown -->
-              <div *ngIf="showDirectionDropdown"
-                   class="absolute left-0 top-full mt-1 w-full bg-white border border-gray-200 rounded-2xl shadow-lg z-20 overflow-hidden">
-                <button *ngFor="let d of getAvailableDirections()"
-                        type="button"
-                        (click)="addDirection(d.iddirection)"
-                        class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0">
-                  <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
-                    <span class="text-[10px] font-bold text-[#96281b]">{{ d.accronyme | slice:0:3 }}</span>
-                  </div>
-                  <div class="min-w-0">
-                    <p class="text-sm font-medium text-gray-900 truncate">{{ d.nom }}</p>
-                    <p class="text-xs text-gray-400">{{ d.accronyme }}</p>
-                  </div>
+            <div *ngIf="listeOuverte || !agentInfo.direction_ids.length" id="liste-rattachement" class="mt-2 border border-gray-200 rounded-xl overflow-hidden bg-white">
+              <input type="search" [(ngModel)]="rechercheRattachement" placeholder="Rechercher une direction…" aria-label="Rechercher une direction…"
+                     class="w-full px-4 py-2.5 border-b border-gray-200 bg-gray-50 text-sm focus:outline-none focus:bg-white">
+              <div class="max-h-56 overflow-y-auto overscroll-contain">
+                <button *ngFor="let d of directionsProposees" type="button" (click)="toggleDirection(d.iddirection)" [attr.aria-pressed]="isDirectionSelected(d.iddirection)" class="w-full flex items-center gap-3 px-3 py-2 min-h-[44px] text-left border-b border-gray-50 last:border-0 [@media(hover:hover)]:hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-inset">
+                  <span class="w-5 h-5 flex-shrink-0 rounded-md border-2 flex items-center justify-center text-white text-xs font-bold"
+                        [ngClass]="isDirectionSelected(d.iddirection) ? 'bg-[#c0392b] border-[#c0392b]' : 'border-gray-300'">{{ isDirectionSelected(d.iddirection) ? '✓' : '' }}</span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-medium text-gray-900">{{ d.accronyme }}</span>
+                    <span class="block text-xs text-gray-500">{{ d.nom }}</span>
+                  </span>
                 </button>
+                <p *ngIf="directionsProposees.length === 0" class="px-4 py-3 text-sm text-gray-400">Aucune direction trouvée</p>
               </div>
             </div>
-
-            <p *ngIf="getAvailableDirections().length === 0 && agentInfo.direction_ids.length > 0"
-               class="text-xs text-[#c0392b] font-medium mt-1">Toutes les directions ont été sélectionnées</p>
-          </div>
+          </ng-container>
         </div>
       </div>
 
