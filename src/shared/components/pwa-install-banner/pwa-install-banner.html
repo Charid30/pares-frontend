@@ -27,19 +27,31 @@
         </button>
       </div>
     } @else {
-      <!-- Texte "déjà installée" -->
-      <div class="flex-1 min-w-0">
+      <!-- Site ouvert dans le navigateur alors que l'application est installée -->
+      <div class="flex-1 min-w-0" aria-live="polite">
         <p class="text-sm font-semibold text-gray-800 leading-tight">Application déjà installée</p>
         <p class="text-xs text-gray-500 mt-0.5 leading-tight">
-          Utilisez l'application installée sur votre appareil pour une meilleure expérience.
+          @if (surMobile) {
+            Ouvrez « SONABHY » depuis l'écran d'accueil de votre téléphone.
+          } @else if (ouvertureImpossible) {
+            L'ouverture n'a pas abouti. Lancez « SONABHY Portail » depuis la barre des tâches ou le menu Démarrer.
+          } @else {
+            Continuez dans l'application SONABHY pour une meilleure expérience.
+          }
         </p>
       </div>
-      <!-- Bouton fermer -->
-      <div class="flex flex-col gap-1.5 flex-shrink-0">
-        <button
+      <div class="flex flex-col flex-shrink-0">
+        @if (!surMobile) {
+          <button type="button"
+            (click)="ouvrirApplication()" [disabled]="ouvertureEnCours"
+            class="min-h-[44px] lg:min-h-[36px] bg-[#c0392b] [@media(hover:hover)]:hover:bg-[#96281b] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+            {{ ouvertureEnCours ? 'Ouverture…' : ouvertureImpossible ? 'Réessayer' : 'Ouvrir' }}
+          </button>
+        }
+        <button type="button"
           (click)="dismiss()"
-          class="text-gray-400 hover:text-gray-600 text-xs px-3 py-1.5 rounded-lg transition-colors">
-          OK
+          class="min-h-[44px] lg:min-h-[36px] text-gray-500 [@media(hover:hover)]:hover:text-gray-700 text-xs px-3 py-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+          {{ surMobile ? 'OK' : 'Plus tard' }}
         </button>
       </div>
     }

@@ -1,8 +1,11 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { lienOuvertureApp } from '../../../core/guards/ouvrir-app-guard';
 
 const KEY_DISMISSED = 'pwa_install_dismissed_at';
 const KEY_INSTALLED = 'pwa_installed';
+// Sans réaction du système après ce délai, l'application n'a pas pu être ouverte par le bouton
+const DELAI_OUVERTURE_MS = 2500;
 const DELAY_MS = 24 * 60 * 60 * 1000; // 24 heures
 
 @Component({
@@ -16,6 +19,13 @@ export class PwaInstallBanner implements OnInit, OnDestroy {
   // 'install' = proposer l'installation | 'use-app' = déjà installée, ouvrir l'app
   mode: 'install' | 'use-app' = 'install';
 
+  /** Le bouton « Ouvrir » n'a rien lancé : on explique où trouver l'application */
+  ouvertureImpossible = false;
+  ouvertureEnCours = false;
+  /** Un site ne peut lancer l'application installée que sur ordinateur (« protocol_handlers ») */
+  readonly surMobile = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+  private annulerOuverture: (() => void) | null = null;
   private deferredPrompt: any = null;
   private attenteUseApp: ReturnType<typeof setTimeout> | null = null;
 
@@ -47,8 +57,12 @@ export class PwaInstallBanner implements OnInit, OnDestroy {
     if (typeof window === 'undefined') return;
     this.registerServiceWorker();
 
-    // App déjà ouverte en standalone → rien à faire
-    if (this.isRunningStandalone()) return;
+    // On est DANS l'application : aucun bandeau. On note qu'elle est installée, le navigateur
+    // partage ce témoin (cas d'une installation faite avant l'existence du témoin).
+    if (this.isRunningStandalone()) {
+      localStorage.setItem(KEY_INSTALLED, 'true');
+      return;
+    }
 
     window.addEventListener('beforeinstallprompt', this.handler);
     window.addEventListener('appinstalled', this.surInstallation);
@@ -58,7 +72,7 @@ export class PwaInstallBanner implements OnInit, OnDestroy {
     if (localStorage.getItem(KEY_INSTALLED) === 'true' && !this.isInCooldown()) {
       this.attenteUseApp = setTimeout(() => {
         this.attenteUseApp = null;
-        if (this.deferredPrompt || localStorage.getItem(KEY_INSTALLED) !== 'true') return;
+        if (this.isRunningStandalone() || this.deferredPrompt || localStorage.getItem(KEY_INSTALLED) !== 'true') return;
         this.mode = 'use-app';
         this.visible = true;
         this.cdr.detectChanges();
@@ -70,10 +84,16 @@ export class PwaInstallBanner implements OnInit, OnDestroy {
     window.removeEventListener('beforeinstallprompt', this.handler);
     window.removeEventListener('appinstalled', this.surInstallation);
     if (this.attenteUseApp) clearTimeout(this.attenteUseApp);
+    this.annulerOuverture?.();
   }
 
+  /**
+   * La page est ouverte dans l'application installée. « window-controls-overlay » (barre de titre fusionnée,
+   * voir display_override du manifeste) est un mode à part : « standalone » n'y répond pas.
+   */
   private isRunningStandalone(): boolean {
-    return window.matchMedia('(display-mode: standalone)').matches ||
+    return ['standalone', 'window-controls-overlay', 'minimal-ui']
+             .some(mode => window.matchMedia(`(display-mode: ${mode})`).matches) ||
            (window.navigator as any).standalone === true ||
            document.referrer.includes('android-app://');
   }
@@ -102,6 +122,36 @@ export class PwaInstallBanner implements OnInit, OnDestroy {
       localStorage.setItem(KEY_DISMISSED, Date.now().toString());
     }
     this.cdr.detectChanges();
+  }
+
+  /** Ouvre l'application installée sur la page en cours ; à défaut, explique où la trouver. */
+  ouvrirApplication(): void {
+    if (this.ouvertureEnCours) return;
+    this.ouvertureEnCours = true;
+    this.ouvertureImpossible = false;
+    this.cdr.detectChanges();
+
+    // L'application (ou la demande d'autorisation du navigateur) prend le focus quand le lien aboutit
+    const reussite = () => terminer(true);
+    const terminer = (ouverte: boolean) => {
+      this.annulerOuverture?.();
+      this.ouvertureEnCours = false;
+      this.ouvertureImpossible = !ouverte;
+      if (ouverte) this.visible = false;
+      this.cdr.detectChanges();
+    };
+    const minuterie = setTimeout(() => terminer(false), DELAI_OUVERTURE_MS);
+    this.annulerOuverture = () => {
+      clearTimeout(minuterie);
+      window.removeEventListener('blur', reussite);
+      this.annulerOuverture = null;
+    };
+    window.addEventListener('blur', reussite);
+    this.lancer(lienOuvertureApp(window.location.pathname + window.location.search));
+  }
+
+  protected lancer(lien: string): void {
+    window.location.href = lien;
   }
 
   dismiss(): void {

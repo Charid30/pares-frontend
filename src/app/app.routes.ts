@@ -7,12 +7,15 @@ import { espaceGuard } from '../core/guards/espace-guard';
 import { drhEtapeGuard } from '../core/guards/drh-etape-guard';
 import { noAuthGuard } from '../core/guards/no-auth-guard';
 import { permissionGuard } from '../core/guards/permission-guard';
+import { ouvrirAppGuard } from '../core/guards/ouvrir-app-guard';
 import { CandidatLayout } from '../layouts/candidat-layout/candidat-layout';
 import { AdminLayout } from '../layouts/admin-layout/admin-layout';
 import { AgentLayout } from '../layouts/agent-layout/agent-layout';
 import { DrhLayout } from '../layouts/drh-layout/drh-layout';
 
 export const routes: Routes = [
+    // Ouverture de l'application installée depuis le site (bouton « Ouvrir » du bandeau, manifest.webmanifest)
+    { path: 'ouvrir-app', canActivate: [ouvrirAppGuard], children: [] },
     // Routes publiques (avec navbar et footer)
     // noAuthGuard : si l'utilisateur est déjà connecté, il est redirigé vers son dashboard
     {

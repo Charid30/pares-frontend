@@ -8,6 +8,9 @@
   "display_override": ["window-controls-overlay", "standalone"],
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
+  "protocol_handlers": [
+    { "protocol": "web+sonabhy", "url": "/ouvrir-app?lien=%s" }
+  ],
   "orientation": "portrait-primary",
   "lang": "fr",
   "icons": [
