@@ -1248,11 +1248,19 @@ export class Stages implements OnInit {
    * - EN_COURS : dans les deux semaines précédant la fin
    * - TERMINE / EXPIRE : si une autorisation admin active existe
    */
+  /** Suspension approuvée et pas encore reprise, ou annulation approuvée */
+  modificationBloquante(stage: DemandeStage): boolean {
+    const d = stage.decisionModif;
+    return !!d && d.status === 'APPROUVEE' && (d.type === 'ANNULATION' || !d.reprise);
+  }
+
   peutRenouveler(stage: DemandeStage): boolean {
     // Bloquer si ce stage a déjà un renouvellement (quel que soit son statut) : la suite de la chaîne
     // se demande depuis ce renouvellement ; un rejet se gère via « Re-soumettre ».
     // (`renouvellement` décrit la demande DONT ce stage est issu, pas un renouvellement de ce stage.)
     if (stage.dejaRenouvele) return false;
+    // Suspension approuvée non reprise, ou annulation approuvée : pas de renouvellement (contrôlé aussi par le serveur)
+    if (this.modificationBloquante(stage)) return false;
 
     // Cas TERMINE / EXPIRE : autorisation admin requise
     if (stage.statusStage === 'TERMINE' || stage.statusStage === 'EXPIRE') {

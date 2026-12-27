@@ -82,7 +82,7 @@
   <!-- Tableau -->
   <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
     <!-- Onglets -->
-    <div class="flex gap-1 px-3 pt-3 border-b border-gray-100 overflow-x-auto">
+    <div class="flex gap-1 px-3 pt-3 border-b border-gray-100 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       @for (o of onglets; track o.cle) {
         <button type="button" (click)="onglet.set(o.cle)"
                 class="flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]"

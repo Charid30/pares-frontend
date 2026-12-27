@@ -105,6 +105,8 @@ export const routes: Routes = [
                 path: 'stages',
                 loadComponent: () => import('../features/dashboard/candidat/stages/stages').then(m => m.Stages)
             },
+            // Lien des e-mails et notifications du serveur (« Voir ma demande ») : la page s'appelle « stages »
+            { path: 'mes-stages', redirectTo: 'stages', pathMatch: 'full' },
             {
                 path: 'mes-renouvellements',
                 loadComponent: () => import('../features/dashboard/candidat/mes-renouvellements/mes-renouvellements').then(m => m.MesRenouvellements)
