@@ -156,6 +156,11 @@ export class AdminLayout implements OnInit, OnDestroy {
       route: '/admin/notifications-push'
     },
     {
+      label: 'Décorations',
+      icon: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',
+      route: '/admin/decorations'
+    },
+    {
       label: 'Journal d\'activité',
       icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
       route: '/admin/audit'

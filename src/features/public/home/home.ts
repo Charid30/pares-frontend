@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { Loader } from '../../../shared/components/loader/loader';
+import { DecorationService } from '../../../core/services/decoration.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ScrollRevealDirective } from '../../../shared/directives/scroll-reveal.directive';
 
@@ -14,6 +15,7 @@ import { ScrollRevealDirective } from '../../../shared/directives/scroll-reveal.
 export class Home implements OnInit {
 
   isLoading = false;
+  readonly decoration = inject(DecorationService); // vœux de la fête du jour
 
   constructor(
     private cdr: ChangeDetectorRef,

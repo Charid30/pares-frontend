@@ -1,0 +1,70 @@
+<div class="space-y-5">
+  <div>
+    <h1 class="text-xl font-bold text-gray-900">Décorations</h1>
+    <p class="text-xs text-gray-500 mt-1">Une décoration s'affiche et disparaît seule aux dates choisies, premier et dernier jour inclus.
+      Une seule fête à la fois.</p>
+  </div>
+
+  @if (chargement) {
+    <p class="text-sm text-gray-500">Chargement…</p>
+  } @else if (erreur) {
+    <div class="bg-white rounded-2xl border border-gray-100 p-5 text-sm text-gray-700">
+      {{ erreur }}
+      <button type="button" (click)="charger()" class="ml-2 font-semibold text-[#c0392b] underline">Réessayer</button>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      @for (f of fetes; track f.code) {
+        <section class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-gray-900">{{ f.nom }}</h2>
+              <p class="text-xs text-gray-500 mt-0.5">{{ descriptions[f.code] }}</p>
+            </div>
+            <button type="button" role="switch" [attr.aria-checked]="f.active" [attr.aria-label]="'Activer la décoration ' + f.nom" (click)="f.active = !f.active"
+              class="flex-shrink-0 min-h-[44px] lg:min-h-[36px] flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+              <span class="block w-11 h-6 rounded-full p-0.5 transition-colors" [class.bg-[#c0392b]]="f.active" [class.bg-gray-300]="!f.active">
+                <span class="block w-5 h-5 rounded-full bg-white shadow transition-transform" [class.translate-x-5]="f.active"></span>
+              </span>
+            </button>
+          </div>
+
+          <span class="self-start text-xs font-semibold rounded-full px-2.5 py-1" [class]="classesEtat(f.etat)">{{ libelleEtat(f) }}</span>
+
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block text-xs font-semibold text-gray-700">Du
+              <input type="date" [(ngModel)]="f.dateDebut" class="mt-1 w-full px-3 py-2 min-h-[44px] lg:min-h-[36px] border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#c0392b] focus:ring-2 focus:ring-[#c0392b]/20">
+            </label>
+            <label class="block text-xs font-semibold text-gray-700">Au
+              <input type="date" [(ngModel)]="f.dateFin" [min]="f.dateDebut || ''" class="mt-1 w-full px-3 py-2 min-h-[44px] lg:min-h-[36px] border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#c0392b] focus:ring-2 focus:ring-[#c0392b]/20">
+            </label>
+          </div>
+
+          <label class="block text-xs font-semibold text-gray-700">Où l'afficher
+            <select [(ngModel)]="f.portee" class="mt-1 w-full px-3 py-2 min-h-[44px] lg:min-h-[36px] bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#c0392b] focus:ring-2 focus:ring-[#c0392b]/20">
+              <option value="PARTOUT">Dans tout le portail</option>
+              <option value="ACCUEIL">Accueil et connexion seulement</option>
+            </select>
+          </label>
+
+          <label class="block text-xs font-semibold text-gray-700">Vœux en haut de l'accueil <span class="font-normal text-gray-500">(facultatif)</span>
+            <input type="text" [(ngModel)]="f.message" [maxlength]="MESSAGE_MAX" class="mt-1 w-full px-3 py-2 min-h-[44px] lg:min-h-[36px] border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#c0392b] focus:ring-2 focus:ring-[#c0392b]/20">
+          </label>
+
+          <div class="mt-auto flex gap-2 pt-4 border-t border-gray-100">
+            <button type="button" (click)="basculerApercu(f)" [attr.aria-pressed]="enApercu(f)"
+              class="flex-1 text-xs font-semibold py-2 px-3 min-h-[44px] lg:min-h-[36px] rounded-lg border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+              {{ enApercu(f) ? 'Arrêter l\'aperçu' : 'Aperçu' }}
+            </button>
+            <button type="button" (click)="enregistrer(f)" [disabled]="envoi !== null"
+              class="flex-1 text-xs font-semibold py-2 px-3 min-h-[44px] lg:min-h-[36px] rounded-lg bg-[#c0392b] text-white disabled:opacity-60 [@media(hover:hover)]:hover:bg-[#96281b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b] focus-visible:ring-offset-2">
+              {{ envoi === f.code ? 'Enregistrement…' : 'Enregistrer' }}
+            </button>
+          </div>
+        </section>
+      }
+    </div>
+    <p class="text-xs text-gray-500">L'aperçu n'est visible que sur votre écran et montre le grand décor. Dans les espaces de travail, la décoration
+      se limite à une guirlande sous l'en-tête et à quelques flocons ou confettis.</p>
+  }
+</div>

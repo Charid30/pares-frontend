@@ -277,6 +277,11 @@ export const routes: Routes = [
                 loadComponent: () => import('../features/dashboard/admin/rapports/admin-rapports').then(m => m.AdminRapports)
             },
             // Notifications push envoyées par l'admin (candidats, agents ou tout le monde)
+            // Décorations de fêtes : activation et période
+            {
+                path: 'decorations',
+                loadComponent: () => import('../features/dashboard/admin/decorations/decorations').then(m => m.Decorations)
+            },
             {
                 path: 'notifications-push',
                 loadComponent: () => import('../features/dashboard/admin/notifications-push/admin-notifications-push').then(m => m.AdminNotificationsPush)
