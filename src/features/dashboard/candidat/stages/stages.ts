@@ -280,8 +280,7 @@ export class Stages implements OnInit {
   get calendarDays(): Array<{ day: number | null; dateStr: string | null; isValid: boolean }> {
     const firstDayRaw = new Date(this.calendarYear, this.calendarMonth, 1).getDay(); // 0=dim
     const daysInMonth = new Date(this.calendarYear, this.calendarMonth + 1, 0).getDate();
-    const today       = new Date();
-    today.setHours(0, 0, 0, 0);
+    const premiere    = this.premierDebutPossible;
 
     const cells: Array<{ day: number | null; dateStr: string | null; isValid: boolean }> = [];
 
@@ -292,30 +291,49 @@ export class Stages implements OnInit {
     }
 
     for (let d = 1; d <= daysInMonth; d++) {
-      const date    = new Date(this.calendarYear, this.calendarMonth, d);
       const mm      = String(this.calendarMonth + 1).padStart(2, '0');
       const dd      = String(d).padStart(2, '0');
       const dateStr = `${this.calendarYear}-${mm}-${dd}`;
-      // Valide = 1er du mois seulement (le 15 est réservé aux agents RH), ET strictement futur
-      const isValid = d === 1 && date > today;
+      // Valide = 1er du mois seulement (le 15 est réservé aux agents RH), au moins un mois à l'avance
+      const isValid = d === 1 && dateStr >= premiere;
       cells.push({ day: d, dateStr, isValid });
     }
     return cells;
   }
 
+  /**
+   * Première date possible : une demande se dépose au moins un mois à l'avance (même règle que le serveur,
+   * limitesStage.util.js). Le 28 décembre → 1er février ; le 1er décembre → 1er janvier.
+   */
+  get premierDebutPossible(): string {
+    const d = new Date();
+    const p = new Date(d.getFullYear(), d.getMonth() + (d.getDate() === 1 ? 1 : 2), 1);
+    return `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, '0')}-01`;
+  }
+
+  /** Ouvre le calendrier sur le premier mois possible */
+  private positionnerCalendrier(): void {
+    const [annee, mois] = this.premierDebutPossible.split('-').map(Number);
+    this.calendarYear = annee;
+    this.calendarMonth = mois - 1;
+  }
+
   /** Libellé de la date sélectionnée */
   get selectedDateDisplay(): string {
-    const val = this.demandeForm.get('dateDebutSouhaitee')?.value;
+    return this.libelleDate(this.demandeForm.get('dateDebutSouhaitee')?.value);
+  }
+
+  libelleDate(val: string | null): string {
     if (!val) return '';
     const [y, m, d] = val.split('-');
     const jour = parseInt(d, 10);
-    return `${jour === 1 ? '1er' : jour} ${this.moisLabels[parseInt(m, 10) - 1]} ${y}`;
+    return `${jour === 1 ? '1er' : jour} ${this.moisLabels[parseInt(m, 10) - 1].toLowerCase()} ${y}`;
   }
 
-  /** Peut-on reculer d'un mois ? (pas avant le mois courant) */
+  /** Peut-on reculer d'un mois ? (pas avant le premier mois possible) */
   get canGoPrev(): boolean {
-    const now = new Date();
-    return !(this.calendarYear === now.getFullYear() && this.calendarMonth === now.getMonth());
+    const [annee, mois] = this.premierDebutPossible.split('-').map(Number);
+    return this.calendarYear * 12 + this.calendarMonth > annee * 12 + mois - 1;
   }
 
   /** Libellé affiché d'un niveau d'études (le code BAC_PRO s'affiche « BAC PRO »). */
@@ -502,19 +520,9 @@ export class Stages implements OnInit {
       dateDebutSouhaitee: ['', [Validators.required, this.dateDebutValidator]],
     });
 
-    // Initialiser le calendrier sur le mois prochain par défaut
-    const now = new Date();
-    if (now.getMonth() === 11) {
-      this.calendarMonth = 0;
-      this.calendarYear  = now.getFullYear() + 1;
-    } else {
-      this.calendarMonth = now.getMonth() + 1;
-      this.calendarYear  = now.getFullYear();
-    }
-    // Pré-sélectionner le 1er du mois prochain
-    const mm = String(this.calendarMonth + 1).padStart(2, '0');
-    this.demandeForm.get('dateDebutSouhaitee')
-      ?.setValue(`${this.calendarYear}-${mm}-01`, { emitEvent: false });
+    // Calendrier et date présélectionnée : première date possible
+    this.positionnerCalendrier();
+    this.demandeForm.get('dateDebutSouhaitee')?.setValue(this.premierDebutPossible, { emitEvent: false });
 
     this.rapportForm = this.fb.group({
       titreRapport: ['', [Validators.required, Validators.minLength(5)]],
@@ -983,6 +991,7 @@ export class Stages implements OnInit {
    * Réinitialiser le formulaire
    */
   resetForm(): void {
+    this.positionnerCalendrier();
     this.demandeForm.reset({
       direction_iddirection: '',
       service_idservice: '',
