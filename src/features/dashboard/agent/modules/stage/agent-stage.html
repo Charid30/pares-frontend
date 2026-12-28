@@ -746,7 +746,11 @@
           </div>
           <div class="p-3 bg-gray-50 rounded-xl">
             <p class="text-xs text-gray-400 mb-1">Date de soumission</p>
-            <p class="text-sm font-medium text-gray-900">{{ detailStage.createdDate | date:'dd MMMM yyyy' }}</p>
+            <p class="text-sm font-medium text-gray-900">{{ detailStage.createdDate | date:"dd MMMM yyyy 'à' HH:mm" }}</p>
+          </div>
+          <div *ngIf="detailStage.dateResoumission" class="p-3 bg-gray-50 rounded-xl">
+            <p class="text-xs text-gray-400 mb-1">Date de re-soumission</p>
+            <p class="text-sm font-medium text-gray-900">{{ detailStage.dateResoumission | date:"dd MMMM yyyy 'à' HH:mm" }}</p>
           </div>
           <div class="p-3 bg-gray-50 rounded-xl">
             <p class="text-xs text-gray-400 mb-1">Durée souhaitée</p>

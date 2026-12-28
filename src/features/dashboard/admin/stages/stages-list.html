@@ -646,6 +646,14 @@
               </div>
               <div class="divide-y divide-gray-100">
                 <div class="flex items-center justify-between px-3 py-2.5">
+                  <span class="text-xs text-gray-500">Demande soumise le</span>
+                  <span class="text-xs font-semibold text-gray-800">{{ selectedStage.createdDate | date:"dd/MM/yyyy 'à' HH:mm" }}</span>
+                </div>
+                <div *ngIf="selectedStage.dateResoumission" class="flex items-center justify-between px-3 py-2.5">
+                  <span class="text-xs text-gray-500">Re-soumise le</span>
+                  <span class="text-xs font-semibold text-gray-800">{{ selectedStage.dateResoumission | date:"dd/MM/yyyy 'à' HH:mm" }}</span>
+                </div>
+                <div class="flex items-center justify-between px-3 py-2.5">
                   <span class="text-xs text-gray-500">Début souhaité</span>
                   <span class="text-xs font-semibold text-gray-800">{{ formatDate(selectedStage.dateDebutSouhaitee) }}</span>
                 </div>
