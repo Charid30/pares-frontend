@@ -1,9 +1,9 @@
-// admin-profil-drh.ts — Administration du profil DRH : compte dédié du titulaire (en créer un nouveau supprime
-// le précédent), état de la signature et du cachet (jamais les images), intérims.
+// admin-profil-drh.ts — Administration du profil DRH : titulaire (agent existant, qui garde son compte, ou compte
+// dédié, supprimé au changement de titulaire), état de la signature et du cachet (jamais les images), intérims.
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CompteDrh, DrhService, VueDrh } from '../../../../core/services/drh.service';
+import { CompteDrh, CompteExistantDrh, DrhService, VueDrh } from '../../../../core/services/drh.service';
 import { InterimsDrh } from '../../../../shared/components/interims-drh/interims-drh';
 import { ConfirmService } from '../../../../core/services/confirm.service';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -21,6 +21,13 @@ export class AdminProfilDrh implements OnInit {
   modeIdentite = false;
   compte: CompteDrh = { nom: '', prenom: '', email: '', titre: '', username: '', motDePasse: '' };
   identite: Pick<CompteDrh, 'nom' | 'prenom' | 'email' | 'titre'> = { nom: '', prenom: '', email: '', titre: '' };
+  /** Désignation du titulaire : un agent existant ou un nouveau compte. */
+  source: 'EXISTANT' | 'NOUVEAU' = 'EXISTANT';
+  comptes: CompteExistantDrh[] = [];
+  chargementComptes = false;
+  choisi: CompteExistantDrh | null = null;
+  recherche = '';
+  titreExistant = '';
   erreur = '';
   envoi = false;
 
@@ -53,6 +60,52 @@ export class AdminProfilDrh implements OnInit {
     this.compte = { nom: '', prenom: '', email: '', titre: '', username: '', motDePasse: '' };
     this.modeCompte = true;
     this.erreur = '';
+    this.source = 'EXISTANT';
+    this.choisi = null;
+    this.recherche = '';
+    this.titreExistant = '';
+    this.chargementComptes = true;
+    this.drhService.getComptes().subscribe({
+      next: (res) => { this.comptes = res.data; this.chargementComptes = false; this.cdr.detectChanges(); },
+      error: (err) => { this.chargementComptes = false; this.toastService.erreur(err.error?.message || 'Liste des agents indisponible'); this.cdr.detectChanges(); },
+    });
+  }
+
+  /** Recherche sans tenir compte des accents ni des majuscules. */
+  get comptesProposes(): CompteExistantDrh[] {
+    const simplifier = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const mots = simplifier(this.recherche).split(/\s+/).filter(Boolean);
+    return this.comptes.filter(c => {
+      const texte = simplifier([c.nom, c.prenom, c.matricule, c.username, c.email, c.direction].join(' '));
+      return mots.every(m => texte.includes(m));
+    });
+  }
+
+  /** Ce que devient le titulaire remplacé ou retiré. */
+  private sortDuTitulaire(): string {
+    const t = this.vue?.titulaire;
+    if (!t) return '';
+    return t.compteAgent
+      ? `${t.prenom} ${t.nom} garde son compte d'agent, mais ne signe plus ; sa signature est effacée.`
+      : `Le compte de ${t.prenom} ${t.nom} sera supprimé et sa signature effacée.`;
+  }
+
+  nommerExistant(): void {
+    const c = this.choisi;
+    if (!c) return;
+    const message = [`Nommer ${c.prenom} ${c.nom} DRH ? Son compte, son mot de passe et ses droits d'agent restent les mêmes. Sa signature (et le cachet s'il manque) sera demandée à sa prochaine connexion.`,
+      this.sortDuTitulaire()].filter(Boolean).join(' ');
+    this.demanderConfirmation(this.vue?.titulaire ? 'Changer de DRH' : 'Désigner le DRH', message, 'Nommer', () => {
+      this.envoi = true;
+      this.drhService.nommerExistant({ agentId: c.idagents, titre: this.titreExistant }).subscribe({
+        next: (res) => {
+          this.envoi = false; this.vue = res.data; this.modeCompte = false;
+          this.toastService.succes(`${c.prenom} ${c.nom} est DRH titulaire.`);
+          this.cdr.detectChanges();
+        },
+        error: (err) => { this.envoi = false; this.toastService.erreur(err.error?.message || 'Échec'); this.cdr.detectChanges(); },
+      });
+    });
   }
 
   ouvrirIdentite(): void {
@@ -69,8 +122,8 @@ export class AdminProfilDrh implements OnInit {
     if (c.motDePasse.length < 8) { this.toastService.erreur('Mot de passe de 8 caractères au minimum'); return; }
     const ancien = this.vue?.titulaire;
     const message = ancien
-      ? `Créer le compte de ${c.prenom} ${c.nom} ? Le compte de ${ancien.prenom} ${ancien.nom} sera supprimé et sa signature effacée (le cachet est conservé).`
-      : `Créer le compte de ${c.prenom} ${c.nom} ? Il devra déposer sa signature et le cachet à sa première connexion.`;
+      ? `Créer le compte de ${c.prenom} ${c.nom} ? ${this.sortDuTitulaire()} Le cachet est conservé.`
+      : `Créer le compte de ${c.prenom} ${c.nom} ? La signature et le cachet seront demandés à la première connexion.`;
     this.demanderConfirmation(ancien ? 'Changer de DRH' : 'Créer le compte DRH', message, 'Créer', () => {
       this.envoi = true;
       this.drhService.creerCompte(c).subscribe({
@@ -103,7 +156,7 @@ export class AdminProfilDrh implements OnInit {
   retirer(): void {
     const t = this.vue?.titulaire;
     if (!t) return;
-    this.demanderConfirmation('Retirer le profil DRH', `Retirer ${t.prenom} ${t.nom} ? Son compte sera supprimé et sa signature effacée ; plus personne ne pourra signer.`, 'Retirer', () => {
+    this.demanderConfirmation('Retirer le profil DRH', `Retirer ${t.prenom} ${t.nom} ? ${this.sortDuTitulaire()} Plus personne ne pourra signer.`, 'Retirer', () => {
       this.drhService.retirerTitulaire().subscribe({
         next: (res) => { this.vue = res.data; this.toastService.succes('DRH retiré.'); this.cdr.detectChanges(); },
         error: (err) => { this.toastService.erreur(err.error?.message || 'Échec'); this.cdr.detectChanges(); },

@@ -14,6 +14,11 @@ export interface AgentDrh {
   email?: string;
 }
 
+/** Agent existant pouvant devenir DRH titulaire. */
+export interface CompteExistantDrh extends AgentDrh {
+  username: string;
+}
+
 export interface InterimDrh {
   id: number;
   agent: AgentDrh | null;
@@ -32,6 +37,8 @@ export interface TitulaireDrh {
   email: string;
   titre: string | null;
   username: string | null;
+  /** Agent existant nommé DRH : son compte est conservé s'il est remplacé ou retiré */
+  compteAgent?: boolean;
 }
 
 export interface CompteDrh {
@@ -101,6 +108,14 @@ export class DrhService {
 
   creerCompte(compte: CompteDrh): Observable<Reponse<VueDrh>> {
     return this.http.post<Reponse<VueDrh>>(`${this.apiUrl}/admin/titulaire`, compte);
+  }
+
+  getComptes(): Observable<Reponse<CompteExistantDrh[]>> {
+    return this.http.get<Reponse<CompteExistantDrh[]>>(`${this.apiUrl}/admin/comptes`);
+  }
+
+  nommerExistant(data: { agentId: number; titre: string }): Observable<Reponse<VueDrh>> {
+    return this.http.post<Reponse<VueDrh>>(`${this.apiUrl}/admin/titulaire/existant`, data);
   }
 
   modifierIdentite(identite: Pick<CompteDrh, 'nom' | 'prenom' | 'email' | 'titre'>): Observable<Reponse<VueDrh>> {
