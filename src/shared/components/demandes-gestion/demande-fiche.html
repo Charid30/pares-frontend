@@ -1,0 +1,172 @@
+<div class="fixed inset-0 z-50 bg-black/40 flex justify-end" (click)="!envoi() && ferme.emit()">
+  <section class="bg-white w-full sm:max-w-xl h-full shadow-2xl flex flex-col" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="'Demande de ' + demande().nom">
+
+    <!-- En-tête -->
+    <header class="px-5 py-4 flex items-start justify-between gap-3 flex-shrink-0" style="background:linear-gradient(135deg,#c0392b,#96281b);">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-full bg-white/20 text-white text-sm font-bold flex items-center justify-center flex-shrink-0">{{ demande().initiales }}</div>
+        <div class="min-w-0">
+          <h2 class="text-base font-bold text-white truncate">{{ demande().nom }}</h2>
+          <p class="text-xs text-white/80">Demande {{ config().demande }} · déposée le {{ demande().creeLe | date:'dd/MM/yyyy' }}</p>
+        </div>
+      </div>
+      <button type="button" (click)="ferme.emit()" [disabled]="envoi()" aria-label="Fermer" class="w-11 h-11 lg:w-9 lg:h-9 rounded-xl text-white/80 flex items-center justify-center flex-shrink-0 [@media(hover:hover)]:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </header>
+
+    <div class="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+      <!-- Objet -->
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-2 py-1 rounded-full text-[11px] font-semibold" [ngClass]="classeStatut()">{{ libelleStatut(demande().statut) }}</span>
+          <span class="px-2 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-600">{{ demande().typeLibelle }}</span>
+          @if (demande().urgent) { <span class="px-2 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700">Urgent</span> }
+          @if (ouverte() && age() > 0) { <span class="text-xs text-gray-500">en attente depuis {{ age() }} jour{{ age() > 1 ? 's' : '' }}</span> }
+        </div>
+        <h3 class="text-lg font-bold text-gray-900 leading-snug break-words">{{ demande().objet }}</h3>
+        @if (demande().description) { <p class="mt-2 text-sm text-gray-700 leading-relaxed whitespace-pre-line break-words">{{ demande().description }}</p> }
+      </div>
+
+      <!-- Dates de l'audience ou rendez-vous -->
+      @if (audience()) {
+        <div class="grid grid-cols-2 rounded-xl border border-gray-200 divide-x divide-gray-200">
+          <div class="p-3.5">
+            <p class="text-[11px] font-semibold text-gray-500">Date demandée</p>
+            <p class="mt-1 text-sm font-semibold text-gray-900 tabular-nums">{{ jourFr(demande().souhaitDate) }}</p>
+            <p class="text-xs text-gray-500">à {{ demande().souhaitHeure }}</p>
+          </div>
+          <div class="p-3.5">
+            <p class="text-[11px] font-semibold text-gray-500">Date confirmée</p>
+            @if (demande().rdvDate) {
+              <p class="mt-1 text-sm font-semibold text-green-700 tabular-nums">{{ jourFr(demande().rdvDate) }}</p>
+              <p class="text-xs text-gray-500">à {{ demande().rdvHeure || demande().souhaitHeure }}</p>
+            } @else { <p class="mt-1 text-sm text-gray-400">{{ demande().statut === 'ACCEPTE' ? 'Date demandée retenue' : 'Pas encore fixée' }}</p> }
+          </div>
+        </div>
+      } @else if (demande().rdvDate) {
+        <div class="rounded-xl border border-gray-200 p-3.5">
+          <p class="text-[11px] font-semibold text-gray-500">Rendez-vous</p>
+          <p class="mt-1 text-sm font-semibold text-gray-900 tabular-nums">{{ jourFr(demande().rdvDate) }} @if (demande().rdvHeure) { à {{ demande().rdvHeure }} }</p>
+        </div>
+      }
+
+      @if (demande().reponse) {
+        <div class="rounded-xl p-3.5 border" [ngClass]="demande().statut === config().statutRejete ? 'bg-red-50 border-red-100' : 'bg-gray-50 border-gray-200'">
+          <p class="text-[11px] font-semibold" [ngClass]="demande().statut === config().statutRejete ? 'text-red-700' : 'text-gray-500'">{{ demande().statut === config().statutRejete ? 'Motif du rejet' : 'Commentaire transmis' }}</p>
+          <p class="mt-1 text-sm text-gray-800 whitespace-pre-line break-words">{{ demande().reponse }}</p>
+        </div>
+      }
+
+      <!-- Documents -->
+      <div>
+        <h4 class="text-xs font-bold text-gray-900 mb-2">Documents</h4>
+        @if (demande().pieces.length) {
+          <ul class="rounded-xl border border-gray-200 divide-y divide-gray-100">
+            @for (p of demande().pieces; track p.chemin) {
+              <li class="flex items-center gap-3 p-3">
+                <div class="w-9 h-9 rounded-lg bg-red-50 text-[#c0392b] text-[10px] font-bold flex items-center justify-center flex-shrink-0">PDF</div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-medium text-gray-900 truncate">{{ p.libelle }}</p>
+                  <p class="text-xs text-gray-500 truncate" [title]="p.nom">{{ p.nom }}</p>
+                </div>
+                <button type="button" (click)="voir(p)" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl text-[#c0392b] [@media(hover:hover)]:hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">Voir</button>
+                <button type="button" (click)="telecharger(p)" [attr.aria-label]="'Télécharger ' + p.libelle" title="Télécharger" class="w-11 h-11 lg:w-9 lg:h-9 rounded-xl text-gray-500 flex items-center justify-center [@media(hover:hover)]:hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                </button>
+              </li>
+            }
+          </ul>
+        } @else { <p class="text-sm text-gray-500">{{ audience() ? 'Demande remplie en ligne, sans pièce jointe.' : 'Aucune pièce jointe.' }}</p> }
+      </div>
+
+      <!-- Informations -->
+      <div>
+        <h4 class="text-xs font-bold text-gray-900 mb-2">Informations</h4>
+        <dl class="grid grid-cols-[130px_1fr] gap-y-2.5 text-sm">
+          @for (l of demande().precisions; track l.libelle) { <dt class="text-gray-500">{{ l.libelle }}</dt><dd class="text-gray-900 break-words">{{ l.valeur }}</dd> }
+          <dt class="text-gray-500">E-mail</dt><dd class="text-gray-900 break-all">{{ demande().email || '—' }}</dd>
+          <dt class="text-gray-500">Téléphone</dt><dd class="text-gray-900">{{ demande().telephone || '—' }}</dd>
+          @if (!audience() && demande().deCandidat) {
+            <dt class="text-gray-500">IFU</dt><dd [ngClass]="demande().ifu ? 'text-gray-900' : 'text-amber-700'">{{ demande().ifu || 'Non renseigné' }}</dd>
+          }
+          <dt class="text-gray-500">Direction</dt>
+          <dd class="text-gray-900">
+            {{ demande().direction ? demande().direction!.accronyme + ' — ' + demande().direction!.nom : 'Aucune' }}
+            @if (demande().transferePar) { <span class="block text-xs text-gray-500">{{ demande().transferePar.startsWith('Migration') ? 'Affectée automatiquement' : 'Redirigée par ' + demande().transferePar }} @if (demande().transfereLe) { le {{ demande().transfereLe | date:'dd/MM/yyyy' }} }</span> }
+          </dd>
+          <dt class="text-gray-500">Mise à jour</dt><dd class="text-gray-900 tabular-nums">{{ demande().majLe | date:'dd/MM/yyyy à HH:mm' }}</dd>
+        </dl>
+        @if (peutRediriger() && !redirection() && !decision()) {
+          <button type="button" (click)="ouvrirRedirection()" class="mt-3 text-xs font-semibold text-[#c0392b] min-h-[44px] lg:min-h-0 [@media(hover:hover)]:hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">Rediriger vers une autre direction</button>
+        }
+      </div>
+    </div>
+
+    <!-- Pied : décision -->
+    <footer class="border-t border-gray-200 bg-gray-50 px-5 py-4 flex-shrink-0 max-h-[60vh] overflow-y-auto">
+      @if (redirection()) {
+        <p class="text-sm font-bold text-gray-900 mb-3">Rediriger la demande</p>
+        <label class="block text-xs font-semibold text-gray-600 mb-1" for="dfDir">Direction concernée</label>
+        <select id="dfDir" [ngModel]="directionCible()" (ngModelChange)="directionCible.set($event)" class="w-full px-3 py-2 min-h-[44px] lg:min-h-[36px] rounded-xl text-xs border border-gray-200 bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]">
+          <option [ngValue]="null">Sélectionner la direction</option>
+          @for (d of directionsCibles(); track d.iddirection) { <option [ngValue]="d.iddirection">{{ d.accronyme }} — {{ d.nom }}</option> }
+        </select>
+        @if (erreur()) { <p class="mt-2 text-xs text-red-600" role="alert">{{ erreur() }}</p> }
+        <div class="flex justify-end gap-2 mt-3">
+          <button type="button" (click)="annuler()" [disabled]="envoi()" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-white border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-100">Annuler</button>
+          <button type="button" (click)="rediriger(directionCible())" [disabled]="!directionCible() || envoi()" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-[#c0392b] text-white disabled:opacity-50 [@media(hover:hover)]:hover:bg-[#96281b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">{{ envoi() ? 'Envoi…' : 'Rediriger' }}</button>
+        </div>
+      } @else if (decision() && !question()) {
+        <p class="text-sm font-bold text-gray-900 mb-3">{{ libelleDecision() }}</p>
+        @if (decision() === 'VALIDER') {
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1" for="dfDate">{{ audience() ? "Date de l'audience" : 'Date de rendez-vous (facultatif)' }}</label>
+              <input id="dfDate" type="date" [ngModel]="date()" (ngModelChange)="date.set($event || '')" class="w-full px-3 py-2 min-h-[44px] lg:min-h-[36px] rounded-xl text-xs border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1" for="dfHeure">{{ audience() ? 'Heure' : 'Heure (facultatif)' }}</label>
+              <input id="dfHeure" type="time" [ngModel]="heure()" (ngModelChange)="heure.set($event || '')" class="w-full px-3 py-2 min-h-[44px] lg:min-h-[36px] rounded-xl text-xs border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]">
+            </div>
+          </div>
+          @if (datePassee()) { <p class="mt-2 text-xs text-amber-700">Cette date est déjà passée.</p> }
+          @else if (audience() && !date()) { <p class="mt-2 text-xs text-amber-700">La date demandée ({{ jourFr(demande().souhaitDate) }}) est passée : proposez-en une nouvelle.</p> }
+        }
+        @if (decision() === 'REJETER' || (decision() === 'VALIDER' && audience())) {
+          <label class="block text-xs font-semibold text-gray-600 mb-1" [class.mt-3]="decision() === 'VALIDER'" for="dfTexte">{{ decision() === 'REJETER' ? 'Motif du rejet, transmis au demandeur' : 'Commentaire pour le demandeur (facultatif)' }}</label>
+          <textarea id="dfTexte" rows="3" [ngModel]="texte()" (ngModelChange)="texte.set($event)" class="w-full px-3 py-2 rounded-xl text-sm border border-gray-200 bg-white resize-none focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]"></textarea>
+        }
+        @if (decision() === 'EN_TRAITEMENT') { <p class="text-xs text-gray-600">La demande est prise en charge ; la décision pourra être rendue plus tard.</p> }
+        @if (erreur()) { <p class="mt-2 text-xs text-red-600" role="alert">{{ erreur() }}</p> }
+        <div class="flex justify-end gap-2 mt-3">
+          <button type="button" (click)="annuler()" [disabled]="envoi()" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-white border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-100">Annuler</button>
+          <button type="button" (click)="enregistrer()" [disabled]="envoi()" class="px-4 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-[#c0392b] text-white disabled:opacity-50 [@media(hover:hover)]:hover:bg-[#96281b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">{{ envoi() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+        </div>
+      } @else {
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          @if (droits().supprimer) { <button type="button" (click)="supprimer()" [disabled]="envoi()" class="mr-auto px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl text-red-700 [@media(hover:hover)]:hover:bg-red-50">Supprimer</button> }
+          @if (droits().modifier) { <button type="button" (click)="modifier.emit()" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-white border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-100">Modifier</button> }
+          @if (peutRevenir()) { <button type="button" (click)="revenir()" [disabled]="envoi()" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-white border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-100">Statut précédent</button> }
+          @if (peutRemettre()) { <button type="button" (click)="remettreEnAttente()" [disabled]="envoi()" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-white border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-100">Remettre en attente</button> }
+          @if (peutReprogrammer()) { <button type="button" (click)="preparer('VALIDER')" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-[#c0392b] text-white [@media(hover:hover)]:hover:bg-[#96281b]">Modifier la date</button> }
+          @if (peutCorriger()) {
+            @if (demande().statut === 'VALIDEE' && droits().rejeter) { <button type="button" (click)="preparer('REJETER')" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-white border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-100">Rejeter finalement</button> }
+            @if (demande().statut === 'REJETEE' && droits().valider) { <button type="button" (click)="preparer('VALIDER')" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-white border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-100">Valider finalement</button> }
+            @if (droits().valider) { <button type="button" (click)="preparer('EN_TRAITEMENT')" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-white border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-100">Remettre en traitement</button> }
+          }
+          @if (peutPrendre()) { <button type="button" (click)="preparer('EN_TRAITEMENT')" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-white border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-100">Prendre en traitement</button> }
+          @if (peutRejeter()) { <button type="button" (click)="preparer('REJETER')" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-white border border-[#c0392b] text-[#c0392b] [@media(hover:hover)]:hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">Rejeter</button> }
+          @if (peutValider()) { <button type="button" (click)="preparer('VALIDER')" class="px-4 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-[#c0392b] text-white [@media(hover:hover)]:hover:bg-[#96281b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">{{ config().verbeValider }}</button> }
+          @if (!peutValider() && !peutRejeter() && !peutReprogrammer()) { <button type="button" (click)="ferme.emit()" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-white border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-100">Fermer</button> }
+        </div>
+      }
+    </footer>
+  </section>
+</div>
+
+<app-direction-concernee [ouvert]="question()" [directionActuelleId]="demande().direction?.iddirection" [directions]="directions()" [soumission]="envoi()" [erreur]="erreur()"
+                         (oui)="questionOui()" (rediriger)="rediriger($event, false)" (annuler)="questionAnnuler()" />
+@if (apercu(); as a) {
+  <app-apercu-pdf [source]="a.source" [titre]="a.piece.libelle + ' — ' + demande().nom" [nomFichier]="a.piece.nom" (ferme)="apercu.set(null)" />
+}

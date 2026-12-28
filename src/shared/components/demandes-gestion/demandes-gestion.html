@@ -1,0 +1,288 @@
+<!-- Offres commerciales, aides sociales, audiences : écran commun admin et agents (modèle de la liste des stages) -->
+@if (!droits().consulter) {
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
+    <p class="text-sm font-semibold text-gray-800">Accès non autorisé</p>
+    <p class="text-xs text-gray-500 mt-1">Votre rôle ne permet pas de consulter ces demandes.</p>
+  </div>
+} @else {
+  <div class="space-y-4 md:space-y-6">
+
+    <!-- En-tête -->
+    <div class="flex items-start sm:items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">{{ config().titre }}</h1>
+        <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+          <span class="font-semibold text-gray-700 tabular-nums">{{ demandes().length }}</span>
+          demande{{ demandes().length > 1 ? 's' : '' }} {{ config().demande }}
+          @if (vues()[0].nombre) { · <span class="font-semibold text-gray-700 tabular-nums">{{ vues()[0].nombre }}</span> à traiter }
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <!-- Filtres -->
+        <div class="relative">
+          <button type="button" (click)="showFiltres.set(!showFiltres())" title="Filtrer la liste" [attr.aria-expanded]="showFiltres()" aria-label="Filtres"
+                  class="relative flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-medium rounded-xl border shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+                  [ngClass]="filtresActifs().length ? 'bg-red-50 border-red-200 text-[#c0392b]' : 'bg-white border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-50'">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            <span class="hidden sm:inline">Filtres</span>
+            @if (filtresActifs().length) {
+              <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center bg-[#c0392b]">{{ filtresActifs().length }}</span>
+            }
+          </button>
+          @if (showFiltres()) {
+            <div class="fixed inset-0 z-30" (click)="showFiltres.set(false)"></div>
+            <div class="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-gray-100 z-40 overflow-hidden">
+              <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                <p class="text-xs font-bold text-gray-700 uppercase tracking-wide">Filtrer</p>
+                @if (filtresActifs().length) {
+                  <button type="button" (click)="effacerFiltres()" class="text-[11px] font-semibold text-[#c0392b] [@media(hover:hover)]:hover:text-[#96281b]">Réinitialiser</button>
+                }
+              </div>
+              <div class="p-4 space-y-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-gray-500 mb-1" for="dgStatut">Statut</label>
+                  <select id="dgStatut" [ngModel]="filtreStatut()" (ngModelChange)="choisirStatut($event)" class="w-full px-3 py-2 rounded-xl text-xs border border-gray-200 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]">
+                    <option value="">Tous les statuts</option>
+                    @for (s of statuts(); track s) { <option [value]="s">{{ libelleStatut(s) }}</option> }
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-gray-500 mb-1" for="dgType">{{ module() === 'AUDIENCE' ? 'Mode de dépôt' : 'Type' }}</label>
+                  <select id="dgType" [ngModel]="filtreType()" (ngModelChange)="filtreType.set($event); page.set(1)" class="w-full px-3 py-2 rounded-xl text-xs border border-gray-200 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]">
+                    <option value="">Tous</option>
+                    @for (t of types(); track t.cle) { <option [value]="t.cle">{{ t.libelle }}</option> }
+                  </select>
+                </div>
+                @if (directionsPresentes().length > 1) {
+                  <div>
+                    <label class="block text-[11px] font-semibold text-gray-500 mb-1" for="dgDir">Direction</label>
+                    <select id="dgDir" [ngModel]="filtreDirection()" (ngModelChange)="filtreDirection.set($event); page.set(1)" class="w-full px-3 py-2 rounded-xl text-xs border border-gray-200 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]">
+                      <option [ngValue]="null">Toutes les directions</option>
+                      @for (d of directionsPresentes(); track d.iddirection) { <option [ngValue]="d.iddirection">{{ d.accronyme }} — {{ d.nom }}</option> }
+                    </select>
+                  </div>
+                }
+                <div>
+                  <p class="text-[11px] font-semibold text-gray-500 mb-1">{{ module() === 'AUDIENCE' ? "Date de l'audience" : 'Date de dépôt' }}</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input type="date" aria-label="Du" [ngModel]="filtreDu()" (ngModelChange)="filtreDu.set($event || ''); page.set(1)" class="w-full px-2 py-2 rounded-xl text-xs border border-gray-200 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]">
+                    <input type="date" aria-label="Au" [ngModel]="filtreAu()" (ngModelChange)="filtreAu.set($event || ''); page.set(1)" class="w-full px-2 py-2 rounded-xl text-xs border border-gray-200 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-[#c0392b]">
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Exporter -->
+        <div class="relative">
+          <button type="button" (click)="showExport.set(!showExport())" [disabled]="exportEnCours()" [attr.aria-expanded]="showExport()" aria-label="Exporter"
+                  class="flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl shadow-sm transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+                  [ngClass]="droits().creer ? 'bg-white border border-gray-200 text-gray-700 [@media(hover:hover)]:hover:bg-gray-50' : 'bg-[#c0392b] text-white [@media(hover:hover)]:hover:bg-[#96281b]'">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span class="hidden sm:inline">{{ exportEnCours() ? 'Préparation…' : 'Exporter' }}</span>
+            <svg class="w-3.5 h-3.5 transition-transform" [class.rotate-180]="showExport()" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          @if (showExport()) {
+            <div class="fixed inset-0 z-30" (click)="showExport.set(false)"></div>
+            <div class="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 z-40 py-1.5 overflow-hidden">
+              <button type="button" (click)="exporter('csv')" class="w-full px-4 py-2 min-h-[44px] lg:min-h-[36px] text-xs text-gray-700 text-left [@media(hover:hover)]:hover:bg-gray-50">Liste complète (Excel, CSV)</button>
+              <button type="button" (click)="exporter('pdf')" class="w-full px-4 py-2 min-h-[44px] lg:min-h-[36px] text-xs text-gray-700 text-left [@media(hover:hover)]:hover:bg-gray-50">Rapport avec statistiques (PDF)</button>
+            </div>
+          }
+        </div>
+
+        @if (droits().creer) {
+          <button type="button" (click)="formulaire.set({ demande: null })"
+                  class="flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl shadow-sm bg-[#c0392b] text-white [@media(hover:hover)]:hover:bg-[#96281b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span class="hidden sm:inline">Nouvelle {{ module() === 'OFFRE' ? 'offre' : 'aide' }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Indicateurs -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+      @for (v of vues(); track v.cle) {
+        @if (v.carte; as c) {
+          <button type="button" (click)="choisirVue(v.cle)" [attr.aria-pressed]="vue() === v.cle"
+                  class="text-left rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">
+            <app-stat-card [label]="v.libelle" [value]="v.nombre" [sublabel]="c.sous" [accent]="c.accent" [iconPath]="c.icone" [active]="vue() === v.cle" />
+          </button>
+        }
+      }
+    </div>
+
+    <!-- Liste -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div class="flex gap-1 px-3 pt-2 border-b border-gray-100 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
+        @for (v of vues(); track v.cle) {
+          <button type="button" role="tab" [attr.aria-selected]="vue() === v.cle" (click)="choisirVue(v.cle)"
+                  class="flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-xs font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#c0392b]"
+                  [ngClass]="vue() === v.cle ? 'border-[#c0392b] text-[#c0392b]' : 'border-transparent text-gray-500 [@media(hover:hover)]:hover:text-gray-800'">
+            {{ v.libelle }}
+            <span class="min-w-[18px] px-1.5 py-0.5 rounded-full text-[10px] tabular-nums text-center" [ngClass]="vue() === v.cle ? 'bg-red-50 text-[#c0392b]' : 'bg-gray-100 text-gray-500'">{{ v.nombre }}</span>
+          </button>
+        }
+      </div>
+
+      @if (filtresActifs().length || recherche()) {
+        <div class="flex flex-wrap items-center gap-2 px-4 py-2.5 bg-gray-50 border-b border-gray-100 text-[11px] text-gray-600">
+          <span><strong class="tabular-nums">{{ liste().length }}</strong> résultat{{ liste().length > 1 ? 's' : '' }}</span>
+          @if (recherche()) { <span class="px-2 py-1 rounded-lg bg-white border border-gray-200">« {{ recherche() }} »</span> }
+          @for (f of filtresActifs(); track f.libelle) {
+            <button type="button" (click)="f.retirer()" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-gray-200 [@media(hover:hover)]:hover:border-[#c0392b]" [attr.aria-label]="'Retirer le filtre ' + f.libelle">
+              {{ f.libelle }} <span aria-hidden="true" class="text-gray-400">✕</span>
+            </button>
+          }
+          @if (filtresActifs().length) { <button type="button" (click)="effacerFiltres()" class="font-semibold text-[#c0392b]">Tout effacer</button> }
+        </div>
+      }
+
+      @if (chargement() && !demandes().length) {
+        <div class="divide-y divide-gray-100" role="status" aria-label="Chargement des demandes">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="flex items-center gap-3 px-4 py-4 animate-pulse">
+              <div class="w-9 h-9 rounded-full bg-gray-100"></div>
+              <div class="flex-1 space-y-2"><div class="h-3 w-1/3 rounded bg-gray-100"></div><div class="h-2.5 w-1/2 rounded bg-gray-100"></div></div>
+              <div class="h-5 w-20 rounded-full bg-gray-100"></div>
+            </div>
+          }
+        </div>
+      } @else if (erreur()) {
+        <div class="p-10 text-center">
+          <p class="text-sm text-red-600">{{ erreur() }}</p>
+          <button type="button" (click)="charger()" class="mt-3 px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs font-semibold rounded-xl bg-[#c0392b] text-white [@media(hover:hover)]:hover:bg-[#96281b]">Réessayer</button>
+        </div>
+      } @else if (!liste().length) {
+        <div class="p-12 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+          </div>
+          <p class="text-sm font-medium text-gray-700">Aucune demande ici</p>
+          <p class="text-xs text-gray-500 mt-1">{{ filtresActifs().length || recherche() ? 'Aucun résultat avec ces critères.' : 'Les demandes de cette rubrique apparaîtront ici.' }}</p>
+        </div>
+      } @else {
+        <!-- Ordinateur -->
+        <div class="hidden lg:block">
+          <table class="w-full text-sm table-fixed">
+            <thead class="bg-gray-50/70 text-[11px] uppercase tracking-wide text-gray-500">
+              <tr>
+                <th class="text-left font-semibold px-4 py-3 w-[25%]" [attr.aria-sort]="tri() === 'nom' ? (croissant() ? 'ascending' : 'descending') : 'none'">
+                  <button type="button" (click)="trier('nom')" class="uppercase tracking-wide font-semibold [@media(hover:hover)]:hover:text-gray-800">Demandeur {{ tri() === 'nom' ? (croissant() ? '↑' : '↓') : '' }}</button>
+                </th>
+                <th class="text-left font-semibold px-4 py-3">Objet</th>
+                <th class="text-left font-semibold px-4 py-3 w-[9%]">Direction</th>
+                @if (module() === 'AUDIENCE') { <th class="text-left font-semibold px-4 py-3 w-[14%]">Audience</th> }
+                <th class="text-left font-semibold px-4 py-3 w-[13%]" [attr.aria-sort]="tri() === 'date' ? (croissant() ? 'ascending' : 'descending') : 'none'">
+                  <button type="button" (click)="trier('date')" class="uppercase tracking-wide font-semibold [@media(hover:hover)]:hover:text-gray-800">Déposée le {{ tri() === 'date' ? (croissant() ? '↑' : '↓') : '' }}</button>
+                </th>
+                <th class="text-left font-semibold px-4 py-3 w-[13%]">Statut</th>
+                <th class="px-4 py-3 w-[104px]"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              @for (d of lignes(); track d.id) {
+                <tr class="cursor-pointer transition-colors [@media(hover:hover)]:hover:bg-gray-50" [class.bg-red-50]="ouverteId() === d.id" (click)="ouverteId.set(d.id)">
+                  <td class="px-4 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-gray-100 text-gray-600 text-xs font-bold flex items-center justify-center flex-shrink-0">{{ d.initiales }}</div>
+                      <div class="min-w-0">
+                        <p class="font-semibold text-gray-900 truncate" [title]="d.nom">{{ d.nom }}</p>
+                        <p class="text-xs text-gray-500 truncate">{{ d.telephone || d.email }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <p class="text-gray-900 truncate" [title]="d.objet">{{ d.objet }}</p>
+                    <p class="text-xs text-gray-500 mt-0.5 flex items-center gap-2 min-w-0">
+                      <span class="truncate">{{ d.typeLibelle }}</span>
+                      @if (d.urgent) { <span class="px-1.5 py-0.5 rounded bg-red-50 text-red-700 text-[10px] font-bold flex-shrink-0">Urgent</span> }
+                      @if (d.pieces.length) {
+                        <span class="flex items-center gap-1 text-gray-400 flex-shrink-0" [title]="d.pieces.length + ' pièce(s) jointe(s)'">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>{{ d.pieces.length }}
+                        </span>
+                      }
+                    </p>
+                  </td>
+                  <td class="px-4 py-3.5 text-xs font-medium text-gray-700 truncate" [title]="d.direction?.nom || ''">{{ d.direction?.accronyme || '—' }}</td>
+                  @if (module() === 'AUDIENCE') {
+                    <td class="px-4 py-3.5 text-xs">
+                      <p class="font-medium tabular-nums" [ngClass]="enRetard(d) ? 'text-orange-700' : 'text-gray-800'">{{ jourFr(dateRetenue(d)) }}</p>
+                      <p class="text-gray-500 mt-0.5">{{ d.rdvHeure || d.souhaitHeure }} · {{ d.rdvDate ? 'confirmée' : 'demandée' }}</p>
+                    </td>
+                  }
+                  <td class="px-4 py-3.5 text-xs">
+                    <p class="text-gray-800 tabular-nums">{{ d.creeLe | date:'dd/MM/yyyy' }}</p>
+                    <p class="mt-0.5" [ngClass]="enRetard(d) && module() !== 'AUDIENCE' ? 'text-orange-700 font-medium' : 'text-gray-500'">{{ ageTexte(d) }}</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap" [ngClass]="classeStatut(d)">
+                      <span class="w-1.5 h-1.5 rounded-full" [ngClass]="classePoint(d)"></span>{{ libelleStatut(d.statut) }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 text-right">
+                    <button type="button" (click)="$event.stopPropagation(); ouverteId.set(d.id)" [attr.aria-label]="(aDecider(d) ? 'Traiter' : 'Voir') + ' la demande de ' + d.nom"
+                            class="px-3 py-2 text-xs font-semibold rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]"
+                            [ngClass]="aDecider(d) ? 'border-[#c0392b] text-[#c0392b] bg-white [@media(hover:hover)]:hover:bg-[#c0392b] [@media(hover:hover)]:hover:text-white' : 'border-gray-200 text-gray-700 bg-white [@media(hover:hover)]:hover:bg-gray-100'">
+                      {{ aDecider(d) ? 'Traiter' : 'Voir' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Téléphone et tablette -->
+        <ul class="lg:hidden divide-y divide-gray-100">
+          @for (d of lignes(); track d.id) {
+            <li>
+              <button type="button" (click)="ouverteId.set(d.id)" class="w-full text-left p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#c0392b]">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-full bg-gray-100 text-gray-600 text-xs font-bold flex items-center justify-center flex-shrink-0">{{ d.initiales }}</div>
+                    <div class="min-w-0">
+                      <p class="font-semibold text-sm text-gray-900 truncate">{{ d.nom }}</p>
+                      <p class="text-xs text-gray-500 truncate">{{ d.typeLibelle }} · {{ d.direction?.accronyme || 'sans direction' }}</p>
+                    </div>
+                  </div>
+                  <span class="flex-shrink-0 px-2 py-1 rounded-full text-[11px] font-semibold" [ngClass]="classeStatut(d)">{{ libelleStatut(d.statut) }}</span>
+                </div>
+                <p class="mt-2.5 text-sm text-gray-800 line-clamp-2">
+                  @if (d.urgent) { <span class="px-1.5 py-0.5 mr-1 rounded bg-red-50 text-red-700 text-[10px] font-bold">Urgent</span> }{{ d.objet }}
+                </p>
+                <p class="mt-1.5 text-xs" [ngClass]="enRetard(d) ? 'text-orange-700' : 'text-gray-500'">
+                  @if (module() === 'AUDIENCE') { Audience {{ d.rdvDate ? 'confirmée' : 'demandée' }} : {{ jourFr(dateRetenue(d)) }} à {{ d.rdvHeure || d.souhaitHeure }} }
+                  @else { Déposée le {{ d.creeLe | date:'dd/MM/yyyy' }}, {{ ageTexte(d) }} }
+                </p>
+              </button>
+            </li>
+          }
+        </ul>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between gap-3 px-4 py-3 border-t border-gray-100 text-xs text-gray-500">
+          <span class="tabular-nums">{{ etendue() }} sur {{ liste().length }}</span>
+          @if (nbPages() > 1) {
+            <div class="flex items-center gap-2">
+              <button type="button" (click)="page.set(pageVue() - 1)" [disabled]="pageVue() === 1" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] rounded-xl border border-gray-200 font-medium text-gray-700 disabled:opacity-40 [@media(hover:hover)]:hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">Précédent</button>
+              <span class="tabular-nums">{{ pageVue() }} / {{ nbPages() }}</span>
+              <button type="button" (click)="page.set(pageVue() + 1)" [disabled]="pageVue() === nbPages()" class="px-3 py-2 min-h-[44px] lg:min-h-[36px] rounded-xl border border-gray-200 font-medium text-gray-700 disabled:opacity-40 [@media(hover:hover)]:hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0392b]">Suivant</button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (ouverte(); as d) {
+  <app-demande-fiche [demande]="d" [module]="module()" [droits]="droits()" [directions]="directions()" [espace]="espace()"
+                     (modifiee)="actualiser()" (modifier)="formulaire.set({ demande: d })" (ferme)="ouverteId.set(null)" />
+}
+@if (formulaire(); as f) {
+  <app-demande-formulaire [module]="module()" [demande]="f.demande" (enregistre)="actualiser()" (ferme)="formulaire.set(null)" />
+}

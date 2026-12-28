@@ -3,6 +3,7 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { Observable } from 'rxjs';
 import { DocumentGenereService } from '../../../core/services/document-genere.service';
 
 @Component({
@@ -36,7 +37,10 @@ import { DocumentGenereService } from '../../../core/services/document-genere.se
   `,
 })
 export class ApercuPdf implements OnChanges, OnDestroy {
-  @Input({ required: true }) documentId!: number;
+  /** Document généré (convention, attestation)… */
+  @Input() documentId?: number;
+  /** … ou tout autre PDF protégé : la requête qui le lit. */
+  @Input() source?: Observable<Blob>;
   @Input() titre = 'Document';
   @Input() nomFichier = 'document.pdf';
   @Output() ferme = new EventEmitter<void>();
@@ -49,7 +53,8 @@ export class ApercuPdf implements OnChanges, OnDestroy {
   constructor(private service: DocumentGenereService, private sanitizer: DomSanitizer, private cdr: ChangeDetectorRef) {}
 
   ngOnChanges(): void {
-    this.service.apercu(this.documentId).subscribe({
+    const lecture = this.source ?? (this.documentId ? this.service.apercu(this.documentId) : null);
+    lecture?.subscribe({
       next: (blob) => {
         this.liberer();
         this.blobUrl = URL.createObjectURL(blob);
