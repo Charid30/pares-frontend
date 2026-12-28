@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { enArrierePlan } from './alerte.service';
 import { environment } from '../../environments/environment';
 
 export interface MenuBadges {
@@ -45,7 +46,7 @@ export class AdminDashboardService {
    * Récupérer les badges pour le menu (compteurs d'actions en attente)
    */
   getMenuBadges(): Observable<{ success: boolean; data: MenuBadges }> {
-    return this.http.get<{ success: boolean; data: MenuBadges }>(`${this.apiUrl}/admin/dashboard/badges`);
+    return this.http.get<{ success: boolean; data: MenuBadges }>(`${this.apiUrl}/admin/dashboard/badges`, { context: enArrierePlan() });
   }
 
   /**
@@ -59,6 +60,6 @@ export class AdminDashboardService {
    * Récupérer les activités récentes (≤ 3 jours) pour la cloche
    */
   getRecentActivities(): Observable<{ success: boolean; data: any[] }> {
-    return this.http.get<{ success: boolean; data: any[] }>(`${this.apiUrl}/admin/dashboard/recent-activities`);
+    return this.http.get<{ success: boolean; data: any[] }>(`${this.apiUrl}/admin/dashboard/recent-activities`, { context: enArrierePlan() });
   }
 }

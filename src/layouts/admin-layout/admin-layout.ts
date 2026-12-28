@@ -8,8 +8,8 @@ import { NotificationService } from '../../core/services/notification.service';
 import { SearchService } from '../../core/services/search.service';
 import { NotificationBellComponent } from '../../shared/components/notification-bell/notification-bell';
 import { CommonModule } from '@angular/common';
-import { Subscription, interval } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { EMPTY, Subscription, interval } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 
 interface MenuItem {
   label: string;
@@ -227,9 +227,9 @@ export class AdminLayout implements OnInit, OnDestroy {
     this.loadMenuBadges();
     this.loadRecentActivities();
 
-    // Rafraîchir badges toutes les 30 secondes
+    // Rafraîchir badges toutes les 30 secondes (une erreur ne doit pas arrêter le rafraîchissement)
     this.badgesSubscription = interval(30000).pipe(
-      switchMap(() => this.dashboardService.getMenuBadges())
+      switchMap(() => this.dashboardService.getMenuBadges().pipe(catchError(() => EMPTY)))
     ).subscribe({
       next: (response) => {
         if (response.success) {
@@ -242,7 +242,7 @@ export class AdminLayout implements OnInit, OnDestroy {
 
     // Rafraîchir les activités récentes toutes les 30 secondes
     this.activitiesSubscription = interval(30000).pipe(
-      switchMap(() => this.dashboardService.getRecentActivities())
+      switchMap(() => this.dashboardService.getRecentActivities().pipe(catchError(() => EMPTY)))
     ).subscribe({
       next: (r) => {
         if (r.success) { this.recentActivities = r.data || []; this.cdr.detectChanges(); }

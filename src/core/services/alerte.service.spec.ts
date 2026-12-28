@@ -4,7 +4,7 @@ import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { errorInterceptor } from '../interceptors/error-interceptor';
-import { GestionErreurs } from './alerte.service';
+import { GestionErreurs, enArrierePlan } from './alerte.service';
 import { ToastService } from './toast.service';
 
 describe('Quand quelque chose bloque', () => {
@@ -16,6 +16,7 @@ describe('Quand quelque chose bloque', () => {
   const titres = () => toast.toasts().map((t) => t.titre);
 
   beforeEach(() => {
+    vi.useFakeTimers();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]), provideHttpClient(withInterceptors([errorInterceptor])), provideHttpClientTesting(),
@@ -31,15 +32,48 @@ describe('Quand quelque chose bloque', () => {
       warn: vi.spyOn(console, 'warn').mockImplementation(() => {}),
     };
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  /** Échec de la requête et de ses deux nouvelles tentatives. */
+  const echouer = (url: string, status: number) => {
+    for (const attente of [1000, 3000, 0]) {
+      serveur.expectOne(url).error(new ProgressEvent('error'), { status });
+      vi.advanceTimersByTime(attente);
+    }
+  };
 
   it('serveur injoignable : un seul message même si plusieurs requêtes échouent, chacune tracée', () => {
     for (const url of ['/api/a', '/api/b']) {
       http.get(url).subscribe({ error: () => {} });
-      serveur.expectOne(url).error(new ProgressEvent('error'), { status: 0 });
+      echouer(url, 0);
     }
     expect(titres()).toEqual(['Connexion au serveur']);
     expect(journal.error).toHaveBeenCalledTimes(2);
+  });
+
+  it('coupure passagère : la lecture est retentée, aucun message', () => {
+    let recu: any;
+    http.get('/api/a').subscribe((r) => (recu = r));
+    serveur.expectOne('/api/a').flush('', { status: 502, statusText: 'Bad Gateway' });
+    vi.advanceTimersByTime(1000);
+    serveur.expectOne('/api/a').flush({ ok: true });
+    expect(recu).toEqual({ ok: true });
+    expect(titres()).toEqual([]);
+  });
+
+  it('écriture : jamais renvoyée, message immédiat avec le code', () => {
+    http.post('/api/a', {}).subscribe({ error: () => {} });
+    serveur.expectOne('/api/a').flush('', { status: 503, statusText: 'Indisponible' });
+    expect(toast.toasts()[0].message).toContain('erreur 503');
+    vi.advanceTimersByTime(10_000);
+    serveur.expectNone('/api/a');
+  });
+
+  it('rafraîchissement automatique : tracé dans la console, sans message', () => {
+    http.get('/api/a', { context: enArrierePlan() }).subscribe({ error: () => {} });
+    echouer('/api/a', 503);
+    expect(titres()).toEqual([]);
+    expect(journal.error).toHaveBeenCalledTimes(1);
   });
 
   it('erreur ignorée par l\'écran : tracée sans paramètres ni jeton, sans message', () => {

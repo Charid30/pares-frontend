@@ -33,6 +33,13 @@
             ],
             "styles": [
               "src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "jszip",
+              "file-saver",
+              "tesseract.js",
+              "regenerator-runtime",
+              "is-electron"
             ]
           },
           "configurations": {
@@ -46,7 +53,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "800kB",
                   "maximumError": "1MB"
                 },
                 {

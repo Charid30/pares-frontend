@@ -1,10 +1,15 @@
 // alerte.service.ts — Quand quelque chose bloque : un message clair à l'écran et une ligne « [PORTAIL] » dans la console (F12).
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpContext, HttpContextToken, HttpErrorResponse } from '@angular/common/http';
 import { ErrorHandler, Injectable, inject } from '@angular/core';
 import { estFichierManquant } from '../utils/nouvelle-version';
 import { ToastService } from './toast.service';
 
 const DELAI_REPETITION_MS = 60_000; // les écrans interrogent le serveur en boucle : un même message, une fois par minute
+const DELAI_REPETITION_PANNE_MS = 5 * 60_000; // panne du serveur : toute l'application est touchée, un rappel toutes les 5 minutes suffit
+
+/** Rafraîchissement automatique (badges, cloche) : l'échec est tracé dans la console, sans déranger l'utilisateur. */
+export const EN_ARRIERE_PLAN = new HttpContextToken<boolean>(() => false);
+export const enArrierePlan = (): HttpContext => new HttpContext().set(EN_ARRIERE_PLAN, true);
 
 /** Message pour une panne qui ne vient pas de l'utilisateur ; null si l'erreur a sa propre explication (identifiants, droits…). */
 export function messagePanne(erreur: any): string | null {
@@ -13,7 +18,8 @@ export function messagePanne(erreur: any): string | null {
   if (erreur.status === 0) return 'Impossible de contacter le serveur. Vérifiez votre connexion.';
   // 200 en erreur : une page HTML (maintenance) reçue à la place des données
   if ([200, 502, 503, 504].includes(erreur.status)) {
-    return 'Le portail est momentanément indisponible (mise à jour ou maintenance). Réessayez dans quelques minutes.';
+    return 'Le portail est momentanément indisponible (mise à jour ou maintenance). Réessayez dans quelques minutes.'
+      + (erreur.status === 200 ? '' : ` (erreur ${erreur.status})`);
   }
   return null;
 }
@@ -29,11 +35,15 @@ export class AlerteService {
   private derniers = new Map<string, number>();
 
   /** Affiche le message, sauf s'il vient de l'être. */
-  afficher(titre: string, message = ''): void {
+  afficher(titre: string, message = '', delaiRepetition = DELAI_REPETITION_MS): void {
     const maintenant = Date.now();
-    if (maintenant - (this.derniers.get(titre) ?? -Infinity) < DELAI_REPETITION_MS) return;
+    if (maintenant - (this.derniers.get(titre) ?? -Infinity) < delaiRepetition) return;
     this.derniers.set(titre, maintenant);
     this.toast.erreur(titre, message);
+  }
+
+  afficherPanne(message: string): void {
+    this.afficher('Connexion au serveur', message, DELAI_REPETITION_PANNE_MS);
   }
 
   /** Requête refusée ou échouée : toujours tracée, même quand l'écran ignore l'erreur. */

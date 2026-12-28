@@ -1,8 +1,9 @@
 // src/core/services/notification.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, interval, Subscription } from 'rxjs';
-import { switchMap, startWith } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, interval, Subscription } from 'rxjs';
+import { catchError, switchMap, startWith } from 'rxjs/operators';
+import { enArrierePlan } from './alerte.service';
 import { environment } from '../../environments/environment';
 
 export interface Notification {
@@ -49,7 +50,9 @@ export class NotificationService {
     this.stopPolling();
     this.pollSub = interval(intervalMs).pipe(
       startWith(0),          // charge immédiatement au démarrage
-      switchMap(() => this.http.get<UnreadCountResponse>(`${this.api}/unread-count`))
+      switchMap(() => this.http.get<UnreadCountResponse>(`${this.api}/unread-count`, { context: enArrierePlan() }).pipe(
+        catchError(() => EMPTY), // une erreur ne doit pas arrêter le rafraîchissement
+      ))
     ).subscribe({
       next: (res) => {
         if (res.success) this._unreadCount$.next(res.data.count);
