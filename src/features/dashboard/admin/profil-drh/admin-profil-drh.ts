@@ -153,6 +153,18 @@ export class AdminProfilDrh implements OnInit {
     });
   }
 
+  supprimerImage(type: 'signature' | 'cachet'): void {
+    const cachet = type === 'cachet';
+    this.demanderConfirmation(cachet ? 'Supprimer le cachet' : 'Supprimer la signature du titulaire',
+      `L'image sera effacée définitivement et redemandée au DRH titulaire. ${cachet ? 'Aucun document ne pourra être signé' : 'Le titulaire ne pourra signer aucun document'} d'ici là. Les documents déjà signés ne changent pas.`,
+      'Supprimer', () => {
+        this.drhService.supprimerImageAdmin(type).subscribe({
+          next: (res) => { this.vue = res.data; this.toastService.succes(cachet ? 'Cachet supprimé.' : 'Signature supprimée.'); this.cdr.detectChanges(); },
+          error: (err) => { this.toastService.erreur(err.error?.message || 'Échec'); this.cdr.detectChanges(); },
+        });
+      }, true);
+  }
+
   retirer(): void {
     const t = this.vue?.titulaire;
     if (!t) return;

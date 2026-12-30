@@ -5,7 +5,7 @@
 const TAILLE_MAX = 800;
 const MARGE = 8;
 
-export function chargerImage(fichier: File): Promise<HTMLImageElement> {
+export function chargerImage(fichier: Blob): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(fichier);
     const img = new Image();
@@ -15,12 +15,48 @@ export function chargerImage(fichier: File): Promise<HTMLImageElement> {
   });
 }
 
+/** Partie effacée à la gomme, en pixels de l'image réduite (avant recadrage) : elle reste valable si le seuil change. */
+export type Effacement =
+  | { type: 'trait'; rayon: number; points: { x: number; y: number }[] }
+  | { type: 'zone'; x: number; y: number; l: number; h: number };
+
+/** Image prête : toile recadrée et position de son coin dans l'image réduite. */
+export interface ImagePreparee { toile: HTMLCanvasElement; x0: number; y0: number }
+
+export function appliquerEffacement(ctx: CanvasRenderingContext2D, e: Effacement): void {
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  if (e.type === 'zone') {
+    ctx.fillRect(e.x, e.y, e.l, e.h);
+  } else if (e.points.length) {
+    const [p, ...suite] = e.points;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, e.rayon, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = e.rayon * 2;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    suite.forEach(q => ctx.lineTo(q.x, q.y));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export const enPng = (toile: HTMLCanvasElement): Promise<Blob | null> => new Promise(resolve => toile.toBlob(b => resolve(b), 'image/png'));
+
 /**
  * @param img    Photo d'origine
  * @param seuil  0–255 : un pixel plus clair que ce seuil devient transparent (fond du papier)
  * @returns PNG (fond transparent, recadré) ou null si rien ne reste (seuil trop bas)
  */
 export function preparerImage(img: HTMLImageElement, seuil: number): Promise<Blob | null> {
+  const prete = preparerToile(img, seuil);
+  return prete ? enPng(prete.toile) : Promise.resolve(null);
+}
+
+/** Même préparation, avec les parties effacées. `seuil` null : image déjà détourée, le fond n'est pas retraité. */
+export function preparerToile(img: HTMLImageElement, seuil: number | null, effacements: Effacement[] = []): ImagePreparee | null {
   const echelle = Math.min(1, TAILLE_MAX / Math.max(img.naturalWidth, img.naturalHeight));
   const l = Math.max(1, Math.round(img.naturalWidth * echelle));
   const h = Math.max(1, Math.round(img.naturalHeight * echelle));
@@ -30,6 +66,7 @@ export function preparerImage(img: HTMLImageElement, seuil: number): Promise<Blo
   source.height = h;
   const ctx = source.getContext('2d', { willReadFrequently: true })!;
   ctx.drawImage(img, 0, 0, l, h);
+  effacements.forEach(e => appliquerEffacement(ctx, e));
   const donnees = ctx.getImageData(0, 0, l, h);
   const px = donnees.data;
 
@@ -37,12 +74,13 @@ export function preparerImage(img: HTMLImageElement, seuil: number): Promise<Blo
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < l; x++) {
       const i = (y * l + x) * 4;
+      if (!px[i + 3]) continue; // déjà transparent (gomme, image détourée)
       const luminance = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-      if (luminance >= seuil) {
+      if (seuil !== null && luminance >= seuil) {
         px[i + 3] = 0;
       } else {
         // Bord adouci : les pixels proches du seuil restent semi-transparents
-        const ecart = seuil - luminance;
+        const ecart = seuil === null ? 40 : seuil - luminance;
         if (ecart < 40) px[i + 3] = Math.round(px[i + 3] * (ecart / 40));
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
@@ -51,7 +89,7 @@ export function preparerImage(img: HTMLImageElement, seuil: number): Promise<Blo
       }
     }
   }
-  if (maxX < 0) return Promise.resolve(null);
+  if (maxX < 0) return null;
   ctx.putImageData(donnees, 0, 0);
 
   const x0 = Math.max(0, minX - MARGE), y0 = Math.max(0, minY - MARGE);
@@ -60,5 +98,5 @@ export function preparerImage(img: HTMLImageElement, seuil: number): Promise<Blo
   sortie.width = x1 - x0;
   sortie.height = y1 - y0;
   sortie.getContext('2d')!.drawImage(source, x0, y0, sortie.width, sortie.height, 0, 0, sortie.width, sortie.height);
-  return new Promise(resolve => sortie.toBlob(b => resolve(b), 'image/png'));
+  return { toile: sortie, x0, y0 };
 }

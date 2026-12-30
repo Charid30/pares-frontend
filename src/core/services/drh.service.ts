@@ -89,6 +89,15 @@ export class DrhService {
     return this.http.post<Reponse<EtatDrh>>(`${this.apiUrl}/${type}`, form);
   }
 
+  supprimerImage(type: 'signature' | 'cachet', motDePasse: string): Observable<Reponse<EtatDrh>> {
+    return this.http.put<Reponse<EtatDrh>>(`${this.apiUrl}/${type}/supprimer`, { motDePasse });
+  }
+
+  /** Admin : supprime sans la voir la signature du titulaire ou le cachet. */
+  supprimerImageAdmin(type: 'signature' | 'cachet'): Observable<Reponse<VueDrh>> {
+    return this.http.put<Reponse<VueDrh>>(`${this.apiUrl}/admin/${type}/supprimer`, {});
+  }
+
   getAgents(admin = false): Observable<Reponse<AgentDrh[]>> {
     return this.http.get<Reponse<AgentDrh[]>>(`${this.apiUrl}${admin ? '/admin' : ''}/agents`);
   }

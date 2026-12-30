@@ -39,4 +39,27 @@ describe('AdminProfilDrh', () => {
     expect(messages[0]).toContain('Zoé SAWADOGO garde son compte');
     expect(nommes).toEqual([{ agentId: 1, titre: 'Officier' }]);
   });
+
+  it('supprime le cachet après confirmation, sans jamais afficher l\'image', async () => {
+    const supprimes: string[] = [];
+    TestBed.configureTestingModule({
+      imports: [AdminProfilDrh],
+      providers: [
+        { provide: DrhService, useValue: {
+          getVueAdmin: () => of({ data: { ...vueVide, titulaire, cachetDeposeLe: '2026-12-01' } }), getAgents: () => of({ data: [] }),
+          supprimerImageAdmin: (t: string) => { supprimes.push(t); return of({ data: { ...vueVide, titulaire } }); },
+        } },
+        { provide: ConfirmService, useValue: { demander: () => Promise.resolve(true) } },
+      ],
+    });
+    const f = TestBed.createComponent(AdminProfilDrh);
+    f.detectChanges();
+    const boutons = () => (Array.from(f.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]).filter(b => b.textContent!.trim() === 'Supprimer');
+    expect(boutons().length).toBe(1); // aucune signature déposée : seul le cachet se supprime
+    boutons()[0].click();
+    await Promise.resolve();
+    expect(supprimes).toEqual(['cachet']);
+    f.detectChanges();
+    expect(boutons().length).toBe(0);
+  });
 });
